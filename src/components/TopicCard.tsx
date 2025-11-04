@@ -1,24 +1,19 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, CheckCircle2 } from "lucide-react";
+import { CheckCircle2, BookOpenText } from "lucide-react";
 import { LucideIcon } from "lucide-react";
-
-interface Resource {
-  title: string;
-  url: string;
-  type: "article" | "video" | "course" | "practice";
-}
 
 interface TopicCardProps {
   icon: LucideIcon;
   title: string;
   description: string;
   difficulty: "Beginner" | "Intermediate" | "Advanced";
-  resources: Resource[];
   color: string;
+  onLearnClick: () => void;
+  sections: number;
 }
 
-export const TopicCard = ({ icon: Icon, title, description, difficulty, resources, color }: TopicCardProps) => {
+export const TopicCard = ({ icon: Icon, title, description, difficulty, color, onLearnClick, sections }: TopicCardProps) => {
   const difficultyColors = {
     Beginner: "bg-green-500/10 text-green-600 border-green-500/20",
     Intermediate: "bg-amber-500/10 text-amber-600 border-amber-500/20",
@@ -47,30 +42,26 @@ export const TopicCard = ({ icon: Icon, title, description, difficulty, resource
         <div className="space-y-2 pt-2">
           <div className="flex items-center gap-2 text-sm font-medium text-card-foreground">
             <CheckCircle2 className="h-4 w-4 text-secondary" />
-            Top Resources
+            What You'll Learn
           </div>
-          <div className="space-y-1.5">
-            {resources.slice(0, 3).map((resource, index) => (
-              <a
-                key={index}
-                href={resource.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors group/link"
-              >
-                <span className="text-sm text-muted-foreground group-hover/link:text-card-foreground transition-colors">
-                  {resource.title}
-                </span>
-                <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover/link:opacity-100 transition-opacity" />
-              </a>
-            ))}
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <BookOpenText className="h-4 w-4" />
+              <span>{sections} sections</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Practice problems</span>
+            </div>
           </div>
+          <p className="text-sm text-muted-foreground">
+            Complete tutorials, code examples, and hands-on practice - all in one place
+          </p>
         </div>
 
         <Button 
-          variant="outline" 
-          className="w-full mt-4 border-border hover:border-primary hover:text-primary transition-colors"
-          onClick={() => window.open(resources[0]?.url, '_blank')}
+          className="w-full mt-4 bg-primary hover:bg-primary/90 text-primary-foreground transition-colors"
+          onClick={onLearnClick}
         >
           Start Learning
         </Button>
