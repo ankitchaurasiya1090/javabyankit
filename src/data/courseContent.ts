@@ -1205,8 +1205,1582 @@ public class CollectionsComprehensive {
           "Override equals() and hashCode() when using custom objects in HashSet/HashMap",
           "Use immutable collections when you don't want modifications"
         ]
+      },
+      {
+        title: "Exception Handling - Robust Error Management",
+        content: `Exception handling is crucial for building robust, production-grade applications. It allows programs to gracefully handle runtime errors and maintain application stability.
+
+**Exception Hierarchy:**
+
+Throwable (root class)
+├── Error (System-level errors, not meant to be caught)
+│   ├── OutOfMemoryError
+│   ├── StackOverflowError
+│   └── VirtualMachineError
+│
+└── Exception (Application-level exceptions)
+    ├── RuntimeException (Unchecked Exceptions)
+    │   ├── NullPointerException
+    │   ├── ArrayIndexOutOfBoundsException
+    │   ├── ArithmeticException
+    │   ├── ClassCastException
+    │   └── IllegalArgumentException
+    │
+    └── Checked Exceptions (Must be handled)
+        ├── IOException
+        ├── SQLException
+        ├── ClassNotFoundException
+        └── InterruptedException
+
+**Checked vs Unchecked Exceptions:**
+
+**Checked Exceptions:**
+- Checked at compile-time
+- Must be either caught or declared in method signature using throws
+- Represent recoverable conditions (file not found, network error)
+- Examples: IOException, SQLException, FileNotFoundException
+
+**Unchecked Exceptions (RuntimeException):**
+- Not checked at compile-time
+- Usually indicate programming errors
+- Don't need to be explicitly handled
+- Examples: NullPointerException, ArrayIndexOutOfBoundsException
+
+**Exception Handling Keywords:**
+- **try**: Contains code that might throw an exception
+- **catch**: Handles specific exception types
+- **finally**: Always executes, regardless of exception occurrence
+- **throw**: Manually throws an exception
+- **throws**: Declares exceptions that a method might throw
+
+**Best Practices:**
+1. Catch specific exceptions, not generic Exception
+2. Never leave catch blocks empty
+3. Use finally for resource cleanup (or try-with-resources)
+4. Don't catch Error or Throwable
+5. Create custom exceptions for domain-specific errors
+6. Log exceptions with proper context
+7. Don't use exceptions for control flow
+8. Rethrow exceptions when you can't handle them properly
+
+**Try-with-resources (Java 7+):**
+Automatically closes resources that implement AutoCloseable interface, eliminating need for finally blocks for resource management.`,
+        codeExample: `import java.io.*;
+import java.util.*;
+
+public class ExceptionHandlingComplete {
+    
+    // ========== BASIC TRY-CATCH-FINALLY ==========
+    
+    public static void basicExceptionHandling() {
+        System.out.println("\\n=== Basic Exception Handling ===");
+        
+        try {
+            int[] numbers = {1, 2, 3};
+            System.out.println(numbers[5]);  // ArrayIndexOutOfBoundsException
+        } catch (ArrayIndexOutOfBoundsException e) {
+            System.out.println("Array index out of bounds: " + e.getMessage());
+            e.printStackTrace();  // Print stack trace for debugging
+        } finally {
+            // Always executes, even if exception occurs
+            System.out.println("Finally block executed");
+        }
+        
+        System.out.println("Program continues...");
+    }
+    
+    // ========== MULTIPLE CATCH BLOCKS ==========
+    
+    public static void multipleCatchBlocks(String input) {
+        try {
+            int number = Integer.parseInt(input);  // NumberFormatException
+            int result = 100 / number;             // ArithmeticException
+            int[] arr = new int[number];           // NegativeArraySizeException
+            System.out.println("Result: " + result);
+            
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid number format: " + input);
+            
+        } catch (ArithmeticException e) {
+            System.out.println("Cannot divide by zero");
+            
+        } catch (NegativeArraySizeException e) {
+            System.out.println("Array size cannot be negative");
+            
+        } catch (Exception e) {
+            // Generic catch-all (should be last)
+            System.out.println("Unknown error: " + e.getMessage());
+        }
+    }
+    
+    // ========== MULTI-CATCH (Java 7+) ==========
+    
+    public static void multiCatch(String input) {
+        try {
+            int number = Integer.parseInt(input);
+            int result = 100 / number;
+            System.out.println(result);
+            
+        } catch (NumberFormatException | ArithmeticException e) {
+            // Handle multiple exceptions in single block
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+    
+    // ========== TRY-WITH-RESOURCES ==========
+    
+    /**
+     * Try-with-resources automatically closes resources
+     * Resources must implement AutoCloseable interface
+     */
+    public static void readFileWithResources(String filename) {
+        // Resources declared in try() are auto-closed
+        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+            // No need for finally block to close reader!
+            
+        } catch (FileNotFoundException e) {
+            System.out.println("File not found: " + filename);
+            
+        } catch (IOException e) {
+            System.out.println("Error reading file: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Multiple resources in try-with-resources
+     */
+    public static void copyFile(String source, String destination) {
+        try (
+            FileInputStream fis = new FileInputStream(source);
+            FileOutputStream fos = new FileOutputStream(destination)
+        ) {
+            byte[] buffer = new byte[1024];
+            int length;
+            while ((length = fis.read(buffer)) > 0) {
+                fos.write(buffer, 0, length);
+            }
+            System.out.println("File copied successfully");
+            
+        } catch (IOException e) {
+            System.out.println("Copy failed: " + e.getMessage());
+        }
+        // Both streams automatically closed
+    }
+    
+    // ========== THROWING EXCEPTIONS ==========
+    
+    /**
+     * Method that throws checked exception
+     * Must declare using 'throws' keyword
+     */
+    public static void validateAge(int age) throws InvalidAgeException {
+        if (age < 0) {
+            throw new InvalidAgeException("Age cannot be negative: " + age);
+        }
+        if (age > 150) {
+            throw new InvalidAgeException("Age too high: " + age);
+        }
+        System.out.println("Valid age: " + age);
+    }
+    
+    /**
+     * Method that throws unchecked exception
+     * No need to declare in method signature
+     */
+    public static int divide(int a, int b) {
+        if (b == 0) {
+            throw new IllegalArgumentException("Divisor cannot be zero");
+        }
+        return a / b;
+    }
+    
+    // ========== EXCEPTION CHAINING ==========
+    
+    public static void processData(String data) throws DataProcessingException {
+        try {
+            // Some processing that might fail
+            int value = Integer.parseInt(data);
+            performComplexOperation(value);
+            
+        } catch (NumberFormatException e) {
+            // Wrap low-level exception in domain-specific exception
+            throw new DataProcessingException("Failed to process data: " + data, e);
+            
+        } catch (Exception e) {
+            throw new DataProcessingException("Unexpected error", e);
+        }
+    }
+    
+    private static void performComplexOperation(int value) {
+        if (value < 0) {
+            throw new IllegalArgumentException("Value must be positive");
+        }
+        // Complex operation logic
+    }
+    
+    // ========== CUSTOM EXCEPTIONS ==========
+    
+    /**
+     * Custom checked exception
+     * Extends Exception class
+     */
+    static class InvalidAgeException extends Exception {
+        private int age;
+        
+        public InvalidAgeException(String message) {
+            super(message);
+        }
+        
+        public InvalidAgeException(String message, int age) {
+            super(message);
+            this.age = age;
+        }
+        
+        public int getAge() {
+            return age;
+        }
+    }
+    
+    /**
+     * Custom unchecked exception
+     * Extends RuntimeException
+     */
+    static class DataProcessingException extends RuntimeException {
+        public DataProcessingException(String message) {
+            super(message);
+        }
+        
+        public DataProcessingException(String message, Throwable cause) {
+            super(message, cause);  // Exception chaining
+        }
+    }
+    
+    // ========== SUPPRESSED EXCEPTIONS ==========
+    
+    /**
+     * Demonstrates suppressed exceptions in try-with-resources
+     */
+    static class Resource implements AutoCloseable {
+        private String name;
+        private boolean failOnClose;
+        
+        public Resource(String name, boolean failOnClose) {
+            this.name = name;
+            this.failOnClose = failOnClose;
+            System.out.println("Opening resource: " + name);
+        }
+        
+        public void doWork() throws Exception {
+            System.out.println("Working with: " + name);
+            throw new Exception("Error in doWork");
+        }
+        
+        @Override
+        public void close() throws Exception {
+            System.out.println("Closing resource: " + name);
+            if (failOnClose) {
+                throw new Exception("Error closing " + name);
+            }
+        }
+    }
+    
+    public static void demonstrateSuppressedExceptions() {
+        try (Resource res = new Resource("MyResource", true)) {
+            res.doWork();  // Throws exception
+            
+        } catch (Exception e) {
+            System.out.println("Main exception: " + e.getMessage());
+            
+            // Get suppressed exceptions (from close())
+            Throwable[] suppressed = e.getSuppressed();
+            for (Throwable t : suppressed) {
+                System.out.println("Suppressed: " + t.getMessage());
+            }
+        }
+    }
+    
+    // ========== BEST PRACTICES EXAMPLES ==========
+    
+    /**
+     * ❌ BAD: Empty catch block
+     */
+    public static void badPractice1() {
+        try {
+            int result = 10 / 0;
+        } catch (ArithmeticException e) {
+            // Empty - silently swallows exception
+        }
+    }
+    
+    /**
+     * ✅ GOOD: Proper exception handling
+     */
+    public static void goodPractice1() {
+        try {
+            int result = 10 / 0;
+        } catch (ArithmeticException e) {
+            System.err.println("Division error: " + e.getMessage());
+            // Log the exception
+            // Or rethrow if can't handle
+        }
+    }
+    
+    /**
+     * ❌ BAD: Catching generic Exception
+     */
+    public static void badPractice2() throws Exception {
+        try {
+            // Some code
+        } catch (Exception e) {
+            throw e;  // Loses specific exception type
+        }
+    }
+    
+    /**
+     * ✅ GOOD: Catch specific exceptions
+     */
+    public static void goodPractice2() throws IOException {
+        try {
+            FileReader reader = new FileReader("file.txt");
+        } catch (FileNotFoundException e) {
+            // Handle file not found specifically
+            throw new IOException("Config file missing", e);
+        }
+    }
+    
+    /**
+     * ✅ GOOD: Using Optional to avoid NullPointerException
+     */
+    public static void usingOptional(String input) {
+        Optional<String> optional = Optional.ofNullable(input);
+        
+        // Safe way to handle potentially null values
+        String result = optional
+            .map(String::toUpperCase)
+            .orElse("DEFAULT_VALUE");
+        
+        System.out.println(result);
+    }
+    
+    // ========== TESTING EXCEPTIONS IN METHODS ==========
+    
+    public static void main(String[] args) {
+        // Basic exception handling
+        basicExceptionHandling();
+        
+        // Multiple catches
+        multipleCatchBlocks("abc");
+        multipleCatchBlocks("0");
+        
+        // Try-with-resources
+        readFileWithResources("data.txt");
+        
+        // Custom exceptions
+        try {
+            validateAge(200);
+        } catch (InvalidAgeException e) {
+            System.out.println("Validation failed: " + e.getMessage());
+        }
+        
+        // Exception chaining
+        try {
+            processData("invalid");
+        } catch (DataProcessingException e) {
+            System.out.println("Processing error: " + e.getMessage());
+            System.out.println("Cause: " + e.getCause());
+        }
+    }
+}
+
+/**
+ * Real-world example: Bank Transaction with proper exception handling
+ */
+class BankService {
+    
+    public void transfer(Account from, Account to, double amount) 
+            throws InsufficientFundsException, AccountNotFoundException {
+        
+        try {
+            validateAccount(from);
+            validateAccount(to);
+            
+            if (from.getBalance() < amount) {
+                throw new InsufficientFundsException(
+                    "Insufficient funds in account: " + from.getId(),
+                    amount,
+                    from.getBalance()
+                );
+            }
+            
+            from.withdraw(amount);
+            to.deposit(amount);
+            
+            logTransaction(from, to, amount);
+            
+        } catch (DatabaseException e) {
+            // Rollback transaction
+            rollback(from, to, amount);
+            throw new TransactionFailedException("Transfer failed", e);
+        }
+    }
+    
+    private void validateAccount(Account account) throws AccountNotFoundException {
+        if (account == null || !account.isActive()) {
+            throw new AccountNotFoundException("Account not found or inactive");
+        }
+    }
+    
+    private void logTransaction(Account from, Account to, double amount) {
+        // Log transaction details
+    }
+    
+    private void rollback(Account from, Account to, double amount) {
+        // Rollback logic
+    }
+}
+
+// Custom business exceptions
+class InsufficientFundsException extends Exception {
+    private double requested;
+    private double available;
+    
+    public InsufficientFundsException(String message, double requested, double available) {
+        super(message);
+        this.requested = requested;
+        this.available = available;
+    }
+    
+    public double getShortfall() {
+        return requested - available;
+    }
+}
+
+class AccountNotFoundException extends Exception {
+    public AccountNotFoundException(String message) {
+        super(message);
+    }
+}
+
+class TransactionFailedException extends RuntimeException {
+    public TransactionFailedException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
+
+class DatabaseException extends Exception {
+    public DatabaseException(String message) {
+        super(message);
+    }
+}
+
+class Account {
+    private String id;
+    private double balance;
+    private boolean active;
+    
+    public Account(String id, double balance) {
+        this.id = id;
+        this.balance = balance;
+        this.active = true;
+    }
+    
+    public String getId() { return id; }
+    public double getBalance() { return balance; }
+    public boolean isActive() { return active; }
+    
+    public void withdraw(double amount) { balance -= amount; }
+    public void deposit(double amount) { balance += amount; }
+}`,
+        keyPoints: [
+          "Checked exceptions must be caught or declared; unchecked exceptions don't",
+          "Use try-with-resources for automatic resource management",
+          "Never leave catch blocks empty - always log or handle exceptions",
+          "Create custom exceptions for domain-specific errors",
+          "Catch specific exceptions, not generic Exception",
+          "finally block always executes, use for cleanup",
+          "Exception chaining preserves original cause (use constructor with Throwable)",
+          "Don't use exceptions for control flow (use if-else instead)",
+          "NullPointerException can be avoided using Optional (Java 8+)",
+          "Suppressed exceptions occur when both try and close() throw exceptions"
+        ]
+      },
+      {
+        title: "Multithreading and Concurrency",
+        image: multithreading,
+        content: `Multithreading is crucial for building high-performance applications that can utilize modern multi-core processors. Understanding concurrency is essential for SDE roles at top tech companies.
+
+**What is Multithreading?**
+Multithreading allows concurrent execution of two or more parts of a program to maximize CPU utilization. Each part is called a thread.
+
+**Thread vs Process:**
+- **Process**: Independent program with its own memory space
+- **Thread**: Lightweight subprocess, shares memory with other threads in same process
+
+**Benefits of Multithreading:**
+- Better CPU utilization
+- Responsive user interfaces
+- Simplified program structure for concurrent operations
+- Efficient resource sharing
+
+**Thread Lifecycle States:**
+1. **NEW**: Thread object created but not started
+2. **RUNNABLE**: Thread ready to run (may be running or waiting for CPU)
+3. **BLOCKED**: Thread waiting for monitor lock
+4. **WAITING**: Thread waiting indefinitely for another thread
+5. **TIMED_WAITING**: Thread waiting for specified time
+6. **TERMINATED**: Thread completed execution
+
+**Creating Threads:**
+1. Extending Thread class
+2. Implementing Runnable interface (preferred - allows extending other classes)
+3. Implementing Callable interface (returns value, can throw exceptions)
+4. Using Lambda expressions (Java 8+)
+5. Using Thread Pools and ExecutorService
+
+**Synchronization:**
+When multiple threads access shared resources, synchronization prevents data inconsistency.
+
+**Methods:**
+- **synchronized keyword**: On methods or blocks
+- **Lock interface**: More flexible than synchronized
+- **Volatile keyword**: Ensures visibility across threads
+- **Atomic classes**: Lock-free thread-safe operations
+
+**Inter-thread Communication:**
+- wait(): Thread waits until notified
+- notify(): Wakes up one waiting thread
+- notifyAll(): Wakes up all waiting threads
+
+**Thread Safety Issues:**
+1. **Race Condition**: Multiple threads access shared data simultaneously
+2. **Deadlock**: Two+ threads waiting for each other indefinitely
+3. **Starvation**: Thread never gets CPU time
+4. **Livelock**: Threads keep changing state in response to each other
+
+**Java Concurrency Utilities (java.util.concurrent):**
+- **ExecutorService**: Manage thread pools
+- **CountDownLatch**: Wait for multiple threads to complete
+- **CyclicBarrier**: Synchronization point for threads
+- **Semaphore**: Control access to shared resource
+- **Concurrent Collections**: Thread-safe collections
+- **CompletableFuture**: Asynchronous programming (Java 8+)`,
+        codeExample: `import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+
+public class MultithreadingComplete {
+    
+    // ========== CREATING THREADS ==========
+    
+    // Method 1: Extending Thread class
+    static class MyThread extends Thread {
+        @Override
+        public void run() {
+            for (int i = 0; i < 5; i++) {
+                System.out.println(Thread.currentThread().getName() + ": " + i);
+                try {
+                    Thread.sleep(100);  // Sleep for 100ms
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+    
+    // Method 2: Implementing Runnable (preferred)
+    static class MyRunnable implements Runnable {
+        @Override
+        public void run() {
+            for (int i = 0; i < 5; i++) {
+                System.out.println(Thread.currentThread().getName() + ": " + i);
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+    
+    // Method 3: Implementing Callable (can return value)
+    static class MyCallable implements Callable<Integer> {
+        @Override
+        public Integer call() throws Exception {
+            int sum = 0;
+            for (int i = 1; i <= 5; i++) {
+                sum += i;
+                Thread.sleep(100);
+            }
+            return sum;
+        }
+    }
+    
+    public static void createThreadsDemo() throws Exception {
+        System.out.println("\\n=== Creating Threads ===");
+        
+        // Using Thread class
+        MyThread thread1 = new MyThread();
+        thread1.start();  // Don't call run() directly!
+        
+        // Using Runnable
+        Thread thread2 = new Thread(new MyRunnable());
+        thread2.start();
+        
+        // Using Lambda (Java 8+)
+        Thread thread3 = new Thread(() -> {
+            for (int i = 0; i < 5; i++) {
+                System.out.println("Lambda thread: " + i);
+            }
+        });
+        thread3.start();
+        
+        // Using Callable with FutureTask
+        MyCallable callable = new MyCallable();
+        FutureTask<Integer> futureTask = new FutureTask<>(callable);
+        Thread thread4 = new Thread(futureTask);
+        thread4.start();
+        
+        // Get result from Callable (blocks until complete)
+        Integer result = futureTask.get();
+        System.out.println("Callable result: " + result);
+    }
+    
+    // ========== SYNCHRONIZATION - RACE CONDITION ==========
+    
+    /**
+     * Without synchronization - Race condition
+     */
+    static class Counter {
+        private int count = 0;
+        
+        // Not thread-safe
+        public void increment() {
+            count++;  // Three operations: read, increment, write
+        }
+        
+        public int getCount() {
+            return count;
+        }
+    }
+    
+    /**
+     * With synchronization - Thread-safe
+     */
+    static class SynchronizedCounter {
+        private int count = 0;
+        
+        // Method-level synchronization
+        public synchronized void increment() {
+            count++;
+        }
+        
+        public synchronized int getCount() {
+            return count;
+        }
+    }
+    
+    /**
+     * Block-level synchronization (more granular)
+     */
+    static class BlockSynchronizedCounter {
+        private int count = 0;
+        private final Object lock = new Object();
+        
+        public void increment() {
+            // Only critical section is synchronized
+            synchronized(lock) {
+                count++;
+            }
+        }
+        
+        public int getCount() {
+            synchronized(lock) {
+                return count;
+            }
+        }
+    }
+    
+    public static void synchronizationDemo() throws InterruptedException {
+        System.out.println("\\n=== Synchronization Demo ===");
+        
+        // Without synchronization
+        Counter unsafeCounter = new Counter();
+        Thread[] threads1 = new Thread[10];
+        for (int i = 0; i < 10; i++) {
+            threads1[i] = new Thread(() -> {
+                for (int j = 0; j < 1000; j++) {
+                    unsafeCounter.increment();
+                }
+            });
+            threads1[i].start();
+        }
+        
+        for (Thread t : threads1) t.join();
+        System.out.println("Unsafe count: " + unsafeCounter.getCount() + " (should be 10000)");
+        
+        // With synchronization
+        SynchronizedCounter safeCounter = new SynchronizedCounter();
+        Thread[] threads2 = new Thread[10];
+        for (int i = 0; i < 10; i++) {
+            threads2[i] = new Thread(() -> {
+                for (int j = 0; j < 1000; j++) {
+                    safeCounter.increment();
+                }
+            });
+            threads2[i].start();
+        }
+        
+        for (Thread t : threads2) t.join();
+        System.out.println("Safe count: " + safeCounter.getCount() + " (correct: 10000)");
+    }
+    
+    // ========== LOCK INTERFACE ==========
+    
+    static class ReentrantLockCounter {
+        private int count = 0;
+        private final Lock lock = new ReentrantLock();
+        
+        public void increment() {
+            lock.lock();  // Acquire lock
+            try {
+                count++;
+            } finally {
+                lock.unlock();  // Always unlock in finally block
+            }
+        }
+        
+        public boolean tryIncrementWithTimeout() {
+            try {
+                // Try to acquire lock with timeout
+                if (lock.tryLock(100, TimeUnit.MILLISECONDS)) {
+                    try {
+                        count++;
+                        return true;
+                    } finally {
+                        lock.unlock();
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return false;
+        }
+        
+        public int getCount() {
+            lock.lock();
+            try {
+                return count;
+            } finally {
+                lock.unlock();
+            }
+        }
+    }
+    
+    // ========== READWRITE LOCK ==========
+    
+    static class SharedResource {
+        private int value = 0;
+        private final ReadWriteLock rwLock = new ReentrantReadWriteLock();
+        private final Lock readLock = rwLock.readLock();
+        private final Lock writeLock = rwLock.writeLock();
+        
+        // Multiple threads can read simultaneously
+        public int read() {
+            readLock.lock();
+            try {
+                return value;
+            } finally {
+                readLock.unlock();
+            }
+        }
+        
+        // Only one thread can write
+        public void write(int newValue) {
+            writeLock.lock();
+            try {
+                value = newValue;
+            } finally {
+                writeLock.unlock();
+            }
+        }
+    }
+    
+    // ========== ATOMIC CLASSES ==========
+    
+    static class AtomicCounter {
+        private AtomicInteger count = new AtomicInteger(0);
+        
+        // Lock-free, thread-safe operations
+        public void increment() {
+            count.incrementAndGet();
+        }
+        
+        public void add(int delta) {
+            count.addAndGet(delta);
+        }
+        
+        public int getCount() {
+            return count.get();
+        }
+        
+        // Compare and swap operation
+        public boolean compareAndSet(int expect, int update) {
+            return count.compareAndSet(expect, update);
+        }
+    }
+    
+    // ========== PRODUCER-CONSUMER PATTERN ==========
+    
+    static class ProducerConsumer {
+        private final Queue<Integer> queue = new LinkedList<>();
+        private final int MAX_SIZE = 10;
+        private final Object lock = new Object();
+        
+        // Producer adds items to queue
+        public void produce(int value) throws InterruptedException {
+            synchronized(lock) {
+                // Wait if queue is full
+                while (queue.size() == MAX_SIZE) {
+                    System.out.println("Queue full, producer waiting...");
+                    lock.wait();
+                }
+                
+                queue.add(value);
+                System.out.println("Produced: " + value);
+                
+                // Notify consumer
+                lock.notifyAll();
+            }
+        }
+        
+        // Consumer removes items from queue
+        public int consume() throws InterruptedException {
+            synchronized(lock) {
+                // Wait if queue is empty
+                while (queue.isEmpty()) {
+                    System.out.println("Queue empty, consumer waiting...");
+                    lock.wait();
+                }
+                
+                int value = queue.poll();
+                System.out.println("Consumed: " + value);
+                
+                // Notify producer
+                lock.notifyAll();
+                
+                return value;
+            }
+        }
+    }
+    
+    // ========== EXECUTOR SERVICE ==========
+    
+    public static void executorServiceDemo() throws InterruptedException {
+        System.out.println("\\n=== ExecutorService Demo ===");
+        
+        // Fixed thread pool with 3 threads
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        
+        // Submit multiple tasks
+        for (int i = 0; i < 10; i++) {
+            final int taskId = i;
+            executor.submit(() -> {
+                System.out.println("Task " + taskId + " executed by " + 
+                                 Thread.currentThread().getName());
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+        }
+        
+        executor.shutdown();  // Stop accepting new tasks
+        executor.awaitTermination(1, TimeUnit.MINUTES);  // Wait for completion
+        
+        System.out.println("All tasks completed");
+    }
+    
+    // ========== CALLABLE AND FUTURE ==========
+    
+    public static void callableAndFutureDemo() throws Exception {
+        System.out.println("\\n=== Callable and Future Demo ===");
+        
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        
+        // Submit Callable tasks that return values
+        List<Future<Integer>> futures = new ArrayList<>();
+        
+        for (int i = 1; i <= 5; i++) {
+            final int num = i;
+            Future<Integer> future = executor.submit(() -> {
+                Thread.sleep(1000);
+                return num * num;  // Return square
+            });
+            futures.add(future);
+        }
+        
+        // Get results
+        for (int i = 0; i < futures.size(); i++) {
+            Integer result = futures.get(i).get();  // Blocks until result available
+            System.out.println("Result " + i + ": " + result);
+        }
+        
+        executor.shutdown();
+    }
+    
+    // ========== COUNTDOWNLATCH ==========
+    
+    public static void countDownLatchDemo() throws InterruptedException {
+        System.out.println("\\n=== CountDownLatch Demo ===");
+        
+        int numWorkers = 3;
+        CountDownLatch latch = new CountDownLatch(numWorkers);
+        
+        for (int i = 0; i < numWorkers; i++) {
+            final int workerId = i;
+            new Thread(() -> {
+                System.out.println("Worker " + workerId + " working...");
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+                System.out.println("Worker " + workerId + " finished");
+                latch.countDown();  // Decrease count
+            }).start();
+        }
+        
+        System.out.println("Main thread waiting for workers...");
+        latch.await();  // Wait until count reaches 0
+        System.out.println("All workers finished. Continue main thread");
+    }
+    
+    // ========== CYCLIC BARRIER ==========
+    
+    public static void cyclicBarrierDemo() {
+        System.out.println("\\n=== CyclicBarrier Demo ===");
+        
+        int numThreads = 3;
+        CyclicBarrier barrier = new CyclicBarrier(numThreads, () -> {
+            // Barrier action - runs when all threads reach barrier
+            System.out.println("All threads reached barrier. Proceeding...");
+        });
+        
+        for (int i = 0; i < numThreads; i++) {
+            final int threadId = i;
+            new Thread(() -> {
+                try {
+                    System.out.println("Thread " + threadId + " doing work part 1");
+                    Thread.sleep(1000);
+                    
+                    System.out.println("Thread " + threadId + " waiting at barrier");
+                    barrier.await();  // Wait for all threads
+                    
+                    System.out.println("Thread " + threadId + " doing work part 2");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }).start();
+        }
+    }
+    
+    // ========== SEMAPHORE ==========
+    
+    static class SharedResourceWithSemaphore {
+        private final Semaphore semaphore = new Semaphore(2);  // Allow 2 concurrent access
+        
+        public void accessResource(int threadId) {
+            try {
+                System.out.println("Thread " + threadId + " waiting for permit");
+                semaphore.acquire();  // Acquire permit
+                
+                System.out.println("Thread " + threadId + " got permit, accessing resource");
+                Thread.sleep(2000);  // Simulate work
+                
+                System.out.println("Thread " + threadId + " releasing permit");
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            } finally {
+                semaphore.release();  // Release permit
+            }
+        }
+    }
+    
+    public static void semaphoreDemo() {
+        System.out.println("\\n=== Semaphore Demo ===");
+        
+        SharedResourceWithSemaphore resource = new SharedResourceWithSemaphore();
+        
+        for (int i = 0; i < 5; i++) {
+            final int threadId = i;
+            new Thread(() -> resource.accessResource(threadId)).start();
+        }
+    }
+    
+    // ========== DEADLOCK EXAMPLE ==========
+    
+    static class DeadlockDemo {
+        private final Object lock1 = new Object();
+        private final Object lock2 = new Object();
+        
+        public void method1() {
+            synchronized(lock1) {
+                System.out.println(Thread.currentThread().getName() + " acquired lock1");
+                
+                try { Thread.sleep(100); } catch (InterruptedException e) {}
+                
+                synchronized(lock2) {
+                    System.out.println(Thread.currentThread().getName() + " acquired lock2");
+                }
+            }
+        }
+        
+        public void method2() {
+            synchronized(lock2) {
+                System.out.println(Thread.currentThread().getName() + " acquired lock2");
+                
+                try { Thread.sleep(100); } catch (InterruptedException e) {}
+                
+                synchronized(lock1) {
+                    System.out.println(Thread.currentThread().getName() + " acquired lock1");
+                }
+            }
+        }
+        
+        // This will cause deadlock
+        public void createDeadlock() {
+            Thread t1 = new Thread(this::method1, "Thread-1");
+            Thread t2 = new Thread(this::method2, "Thread-2");
+            
+            t1.start();
+            t2.start();
+            
+            // Deadlock occurs: t1 waits for lock2, t2 waits for lock1
+        }
+    }
+    
+    public static void main(String[] args) throws Exception {
+        createThreadsDemo();
+        synchronizationDemo();
+        executorServiceDemo();
+        callableAndFutureDemo();
+        countDownLatchDemo();
+        cyclicBarrierDemo();
+        semaphoreDemo();
+    }
+}`,
+        keyPoints: [
+          "Use Runnable instead of extending Thread (allows extending other classes)",
+          "Always call start(), never run() directly (run() doesn't create new thread)",
+          "Synchronize access to shared mutable data to prevent race conditions",
+          "Use Lock interface for more control than synchronized keyword",
+          "Atomic classes provide lock-free thread-safe operations",
+          "ExecutorService manages thread pools efficiently",
+          "Callable returns value and can throw exceptions, Runnable cannot",
+          "CountDownLatch: wait for N operations, CyclicBarrier: synchronization point",
+          "Semaphore controls concurrent access to limited resources",
+          "Avoid deadlock by acquiring locks in consistent order",
+          "Use volatile for visibility, not for atomic operations"
+        ]
+      },
+      {
+        title: "Java 8+ Modern Features - Functional Programming",
+        content: `Java 8 introduced revolutionary features that transformed Java into a modern, functional programming language. These features are extensively used in production code and frequently asked in interviews.
+
+**Lambda Expressions:**
+Lambda expressions enable functional programming by treating functions as method arguments or code as data. They provide a clear and concise way to implement functional interfaces.
+
+**Syntax:** (parameters) -> expression or (parameters) -> { statements; }
+
+**Functional Interfaces:**
+Interface with exactly one abstract method (SAM - Single Abstract Method). Can have multiple default or static methods.
+
+**Common Functional Interfaces:**
+- **Function<T, R>**: Takes input T, returns R. Method: R apply(T t)
+- **Predicate<T>**: Takes input T, returns boolean. Method: boolean test(T t)
+- **Consumer<T>**: Takes input T, returns nothing. Method: void accept(T t)
+- **Supplier<T>**: Takes no input, returns T. Method: T get()
+- **BiFunction<T, U, R>**: Takes two inputs, returns R
+- **UnaryOperator<T>**: Function where input and output are same type
+- **BinaryOperator<T>**: BiFunction where both inputs and output are same type
+
+**Stream API:**
+Process collections in a declarative way. Supports functional-style operations like map, filter, reduce.
+
+**Stream Operations:**
+- **Intermediate**: Return stream, lazy evaluation (map, filter, sorted, distinct, limit, skip)
+- **Terminal**: Trigger computation, return non-stream result (forEach, collect, reduce, count, anyMatch, allMatch)
+
+**Method References:**
+Shorthand notation for lambda expressions calling existing methods.
+
+**Types:**
+- Static method: ClassName::staticMethod
+- Instance method of object: object::instanceMethod
+- Instance method of arbitrary object: ClassName::instanceMethod
+- Constructor: ClassName::new
+
+**Optional Class:**
+Container object to handle null values gracefully, avoiding NullPointerException.
+
+**Methods:**
+- of(), ofNullable(), empty()
+- isPresent(), isEmpty()
+- get(), orElse(), orElseGet(), orElseThrow()
+- ifPresent(), ifPresentOrElse()
+- map(), flatMap(), filter()
+
+**Default Methods:**
+Interfaces can have method implementations using 'default' keyword. Allows adding new methods to interfaces without breaking existing implementations.
+
+**Stream Collectors:**
+Powerful terminal operations for collecting stream elements into collections or other forms.
+
+**New Date/Time API (java.time):**
+Immutable and thread-safe date-time classes replacing problematic Date and Calendar.
+
+**Key Classes:**
+- LocalDate, LocalTime, LocalDateTime
+- ZonedDateTime
+- Instant
+- Duration, Period`,
+        codeExample: `import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+
+public class Java8FeaturesComplete {
+    
+    // ========== LAMBDA EXPRESSIONS ==========
+    
+    public static void lambdaBasics() {
+        System.out.println("\\n=== Lambda Expressions ===");
+        
+        // Old way - Anonymous class
+        Runnable oldRunnable = new Runnable() {
+            @Override
+            public void run() {
+                System.out.println("Old way");
+            }
+        };
+        
+        // Lambda way
+        Runnable lambdaRunnable = () -> System.out.println("Lambda way");
+        
+        // Lambda with parameters
+        Comparator<String> oldComparator = new Comparator<String>() {
+            @Override
+            public int compare(String s1, String s2) {
+                return s1.length() - s2.length();
+            }
+        };
+        
+        // Lambda comparator
+        Comparator<String> lambdaComparator = (s1, s2) -> s1.length() - s2.length();
+        
+        // Lambda with multiple statements
+        BiFunction<Integer, Integer, Integer> calculator = (a, b) -> {
+            int sum = a + b;
+            int product = a * b;
+            return sum + product;
+        };
+        
+        System.out.println("Calculator result: " + calculator.apply(3, 4));
+    }
+    
+    // ========== FUNCTIONAL INTERFACES ==========
+    
+    public static void functionalInterfacesDemo() {
+        System.out.println("\\n=== Functional Interfaces ===");
+        
+        // Predicate - boolean test(T t)
+        Predicate<Integer> isEven = num -> num % 2 == 0;
+        Predicate<Integer> isPositive = num -> num > 0;
+        Predicate<Integer> isEvenAndPositive = isEven.and(isPositive);
+        
+        System.out.println("Is 4 even? " + isEven.test(4));
+        System.out.println("Is 4 even and positive? " + isEvenAndPositive.test(4));
+        
+        // Function - R apply(T t)
+        Function<String, Integer> stringLength = str -> str.length();
+        Function<Integer, Integer> square = num -> num * num;
+        Function<String, Integer> lengthSquared = stringLength.andThen(square);
+        
+        System.out.println("Length squared of 'Java': " + lengthSquared.apply("Java"));
+        
+        // Consumer - void accept(T t)
+        Consumer<String> printer = str -> System.out.println("Value: " + str);
+        Consumer<String> upperPrinter = str -> System.out.println("Upper: " + str.toUpperCase());
+        Consumer<String> combined = printer.andThen(upperPrinter);
+        
+        combined.accept("hello");
+        
+        // Supplier - T get()
+        Supplier<Double> randomSupplier = () -> Math.random();
+        Supplier<LocalDateTime> dateSupplier = LocalDateTime::now;
+        
+        System.out.println("Random: " + randomSupplier.get());
+        System.out.println("Current time: " + dateSupplier.get());
+        
+        // BiFunction - R apply(T t, U u)
+        BiFunction<String, String, String> concatenate = (s1, s2) -> s1 + s2;
+        System.out.println("Concatenated: " + concatenate.apply("Hello", "World"));
+        
+        // UnaryOperator - T apply(T t)
+        UnaryOperator<Integer> doubleValue = x -> x * 2;
+        System.out.println("Double of 5: " + doubleValue.apply(5));
+        
+        // BinaryOperator - T apply(T t, T t)
+        BinaryOperator<Integer> sum = (a, b) -> a + b;
+        System.out.println("Sum: " + sum.apply(10, 20));
+    }
+    
+    // ========== STREAM API - BASIC OPERATIONS ==========
+    
+    public static void streamBasics() {
+        System.out.println("\\n=== Stream API Basics ===");
+        
+        List<Integer> numbers = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        
+        // filter - select elements matching condition
+        List<Integer> evenNumbers = numbers.stream()
+            .filter(n -> n % 2 == 0)
+            .collect(Collectors.toList());
+        System.out.println("Even numbers: " + evenNumbers);
+        
+        // map - transform each element
+        List<Integer> squares = numbers.stream()
+            .map(n -> n * n)
+            .collect(Collectors.toList());
+        System.out.println("Squares: " + squares);
+        
+        // sorted - sort elements
+        List<Integer> sortedDesc = numbers.stream()
+            .sorted(Comparator.reverseOrder())
+            .collect(Collectors.toList());
+        System.out.println("Sorted descending: " + sortedDesc);
+        
+        // distinct - remove duplicates
+        List<Integer> duplicates = Arrays.asList(1, 2, 2, 3, 3, 3, 4);
+        List<Integer> unique = duplicates.stream()
+            .distinct()
+            .collect(Collectors.toList());
+        System.out.println("Unique: " + unique);
+        
+        // limit - take first n elements
+        List<Integer> first3 = numbers.stream()
+            .limit(3)
+            .collect(Collectors.toList());
+        System.out.println("First 3: " + first3);
+        
+        // skip - skip first n elements
+        List<Integer> skip5 = numbers.stream()
+            .skip(5)
+            .collect(Collectors.toList());
+        System.out.println("Skip first 5: " + skip5);
+        
+        // forEach - perform action on each element
+        System.out.print("Printing: ");
+        numbers.stream()
+            .filter(n -> n > 5)
+            .forEach(n -> System.out.print(n + " "));
+        System.out.println();
+    }
+    
+    // ========== STREAM API - ADVANCED OPERATIONS ==========
+    
+    public static void streamAdvanced() {
+        System.out.println("\\n=== Stream API Advanced ===");
+        
+        List<String> words = Arrays.asList("Java", "Python", "JavaScript", "C++", "Go");
+        
+        // reduce - combine elements
+        Optional<Integer> totalLength = words.stream()
+            .map(String::length)
+            .reduce((a, b) -> a + b);
+        System.out.println("Total length: " + totalLength.orElse(0));
+        
+        // reduce with identity
+        int sum = Arrays.asList(1, 2, 3, 4, 5).stream()
+            .reduce(0, (a, b) -> a + b);
+        System.out.println("Sum: " + sum);
+        
+        // count - count elements
+        long count = words.stream()
+            .filter(w -> w.length() > 4)
+            .count();
+        System.out.println("Words with length > 4: " + count);
+        
+        // anyMatch, allMatch, noneMatch
+        boolean hasLongWord = words.stream().anyMatch(w -> w.length() > 10);
+        boolean allUpperCase = words.stream().allMatch(w -> w.equals(w.toUpperCase()));
+        boolean noEmptyString = words.stream().noneMatch(String::isEmpty);
+        
+        System.out.println("Has long word: " + hasLongWord);
+        System.out.println("All uppercase: " + allUpperCase);
+        System.out.println("No empty strings: " + noEmptyString);
+        
+        // findFirst, findAny
+        Optional<String> firstPython = words.stream()
+            .filter(w -> w.startsWith("P"))
+            .findFirst();
+        System.out.println("First word starting with P: " + firstPython.orElse("None"));
+        
+        // min, max
+        Optional<String> shortest = words.stream()
+            .min(Comparator.comparingInt(String::length));
+        Optional<String> longest = words.stream()
+            .max(Comparator.comparingInt(String::length));
+        
+        System.out.println("Shortest: " + shortest.orElse(""));
+        System.out.println("Longest: " + longest.orElse(""));
+    }
+    
+    // ========== COMPLEX STREAM EXAMPLE ==========
+    
+    static class Employee {
+        String name;
+        String department;
+        int age;
+        double salary;
+        
+        Employee(String name, String dept, int age, double salary) {
+            this.name = name;
+            this.department = dept;
+            this.age = age;
+            this.salary = salary;
+        }
+        
+        @Override
+        public String toString() {
+            return name + " (" + department + ", $" + salary + ")";
+        }
+    }
+    
+    public static void complexStreamExample() {
+        System.out.println("\\n=== Complex Stream Example ===");
+        
+        List<Employee> employees = Arrays.asList(
+            new Employee("Alice", "IT", 28, 75000),
+            new Employee("Bob", "HR", 35, 60000),
+            new Employee("Charlie", "IT", 32, 80000),
+            new Employee("David", "Finance", 45, 90000),
+            new Employee("Eve", "IT", 29, 72000),
+            new Employee("Frank", "HR", 38, 65000)
+        );
+        
+        // Find average salary by department
+        Map<String, Double> avgSalaryByDept = employees.stream()
+            .collect(Collectors.groupingBy(
+                e -> e.department,
+                Collectors.averagingDouble(e -> e.salary)
+            ));
+        System.out.println("Average salary by department: " + avgSalaryByDept);
+        
+        // Find top 2 highest paid employees
+        List<Employee> topPaid = employees.stream()
+            .sorted(Comparator.comparingDouble((Employee e) -> e.salary).reversed())
+            .limit(2)
+            .collect(Collectors.toList());
+        System.out.println("Top 2 highest paid: " + topPaid);
+        
+        // Group employees by department
+        Map<String, List<Employee>> byDepartment = employees.stream()
+            .collect(Collectors.groupingBy(e -> e.department));
+        System.out.println("Employees by department: " + byDepartment);
+        
+        // Count employees by department
+        Map<String, Long> countByDept = employees.stream()
+            .collect(Collectors.groupingBy(
+                e -> e.department,
+                Collectors.counting()
+            ));
+        System.out.println("Employee count by department: " + countByDept);
+        
+        // Get names of IT employees with salary > 70000
+        List<String> itHighEarners = employees.stream()
+            .filter(e -> e.department.equals("IT"))
+            .filter(e -> e.salary > 70000)
+            .map(e -> e.name)
+            .collect(Collectors.toList());
+        System.out.println("IT high earners: " + itHighEarners);
+        
+        // Partition employees by age threshold
+        Map<Boolean, List<Employee>> partitioned = employees.stream()
+            .collect(Collectors.partitioningBy(e -> e.age >= 35));
+        System.out.println("Employees 35+: " + partitioned.get(true).size());
+        System.out.println("Employees <35: " + partitioned.get(false).size());
+    }
+    
+    // ========== METHOD REFERENCES ==========
+    
+    public static void methodReferencesDemo() {
+        System.out.println("\\n=== Method References ===");
+        
+        List<String> names = Arrays.asList("Alice", "Bob", "Charlie");
+        
+        // Lambda
+        names.forEach(name -> System.out.println(name));
+        
+        // Method reference - instance method
+        names.forEach(System.out::println);
+        
+        // Static method reference
+        List<Integer> numbers = Arrays.asList(1, 2, 3, 4, 5);
+        numbers.stream()
+            .map(String::valueOf)  // Integer::toString would also work
+            .forEach(System.out::println);
+        
+        // Constructor reference
+        Supplier<List<String>> listSupplier = ArrayList::new;
+        List<String> newList = listSupplier.get();
+        
+        // Instance method of arbitrary object
+        List<String> sortedNames = names.stream()
+            .sorted(String::compareToIgnoreCase)
+            .collect(Collectors.toList());
+        System.out.println("Sorted: " + sortedNames);
+    }
+    
+    // ========== OPTIONAL CLASS ==========
+    
+    public static void optionalDemo() {
+        System.out.println("\\n=== Optional Demo ===");
+        
+        // Creating Optional
+        Optional<String> nonEmpty = Optional.of("Hello");
+        Optional<String> nullable = Optional.ofNullable(null);
+        Optional<String> empty = Optional.empty();
+        
+        // isPresent, isEmpty
+        System.out.println("nonEmpty present: " + nonEmpty.isPresent());
+        System.out.println("nullable empty: " + nullable.isEmpty());
+        
+        // get() - throws exception if empty
+        try {
+            String value = nonEmpty.get();
+            System.out.println("Value: " + value);
+        } catch (NoSuchElementException e) {
+            System.out.println("Value not present");
+        }
+        
+        // orElse - provide default value
+        String result1 = nullable.orElse("Default");
+        System.out.println("Result with orElse: " + result1);
+        
+        // orElseGet - provide default using Supplier
+        String result2 = nullable.orElseGet(() -> "Computed Default");
+        
+        // orElseThrow - throw custom exception
+        try {
+            String result3 = nullable.orElseThrow(() -> 
+                new IllegalArgumentException("Value required"));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Exception: " + e.getMessage());
+        }
+        
+        // ifPresent - perform action if present
+        nonEmpty.ifPresent(val -> System.out.println("Value present: " + val));
+        
+        // map - transform value if present
+        Optional<Integer> length = nonEmpty.map(String::length);
+        System.out.println("Length: " + length.orElse(0));
+        
+        // flatMap - when mapping function returns Optional
+        Optional<String> upper = nonEmpty.flatMap(s -> Optional.of(s.toUpperCase()));
+        System.out.println("Upper: " + upper.orElse(""));
+        
+        // filter - filter based on predicate
+        Optional<String> filtered = nonEmpty.filter(s -> s.length() > 3);
+        System.out.println("Filtered: " + filtered.orElse("Too short"));
+    }
+    
+    // ========== DATE TIME API ==========
+    
+    public static void dateTimeAPIDemo() {
+        System.out.println("\\n=== Date Time API ===");
+        
+        // LocalDate - date without time
+        LocalDate today = LocalDate.now();
+        LocalDate birthday = LocalDate.of(1990, 5, 15);
+        
+        System.out.println("Today: " + today);
+        System.out.println("Birthday: " + birthday);
+        
+        // Date arithmetic
+        LocalDate nextWeek = today.plusWeeks(1);
+        LocalDate lastYear = today.minusYears(1);
+        
+        // LocalTime - time without date
+        LocalTime now = LocalTime.now();
+        LocalTime meetingTime = LocalTime.of(14, 30);
+        
+        System.out.println("Current time: " + now);
+        System.out.println("Meeting time: " + meetingTime);
+        
+        // LocalDateTime - date and time
+        LocalDateTime currentDateTime = LocalDateTime.now();
+        LocalDateTime specificDateTime = LocalDateTime.of(2024, 12, 25, 18, 30);
+        
+        System.out.println("Current date-time: " + currentDateTime);
+        
+        // Formatting
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+        String formatted = currentDateTime.format(formatter);
+        System.out.println("Formatted: " + formatted);
+        
+        // Parsing
+        LocalDate parsed = LocalDate.parse("2024-12-25");
+        System.out.println("Parsed date: " + parsed);
+        
+        // Period - date-based amount of time
+        Period period = Period.between(birthday, today);
+        System.out.println("Age: " + period.getYears() + " years");
+        
+        // Duration - time-based amount of time
+        LocalTime start = LocalTime.of(9, 0);
+        LocalTime end = LocalTime.of(17, 30);
+        Duration duration = Duration.between(start, end);
+        System.out.println("Work hours: " + duration.toHours());
+        
+        // ZonedDateTime - with timezone
+        ZonedDateTime zonedNow = ZonedDateTime.now();
+        ZonedDateTime tokyo = ZonedDateTime.now(ZoneId.of("Asia/Tokyo"));
+        
+        System.out.println("Current zone: " + zonedNow);
+        System.out.println("Tokyo time: " + tokyo);
+    }
+    
+    public static void main(String[] args) {
+        lambdaBasics();
+        functionalInterfacesDemo();
+        streamBasics();
+        streamAdvanced();
+        complexStreamExample();
+        methodReferencesDemo();
+        optionalDemo();
+        dateTimeAPIDemo();
+    }
+}`,
+        keyPoints: [
+          "Lambda syntax: (params) -> expression or (params) -> { statements }",
+          "Functional interface has exactly one abstract method (SAM)",
+          "Streams are lazy - intermediate operations only execute when terminal operation called",
+          "Use map() for transformation, filter() for selection, reduce() for aggregation",
+          "Method references are shorthand for lambdas calling existing methods",
+          "Optional prevents NullPointerException, use orElse() or orElseGet() for defaults",
+          "Never call Optional.get() without checking isPresent()",
+          "LocalDate/LocalTime/LocalDateTime are immutable and thread-safe",
+          "Use collect(Collectors.toList()) to convert stream to list",
+          "Parallel streams can improve performance but aren't always faster"
+        ]
       }
-    ],
     practiceProblems: [
       { 
         title: "Two Sum",
