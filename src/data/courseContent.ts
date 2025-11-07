@@ -2781,6 +2781,7 @@ public class Java8FeaturesComplete {
           "Parallel streams can improve performance but aren't always faster"
         ]
       }
+    ],
     practiceProblems: [
       { 
         title: "Two Sum",
@@ -2805,6 +2806,2037 @@ public class Java8FeaturesComplete {
         difficulty: "Hard", 
         description: "Implement Least Recently Used cache with O(1) get and put operations.",
         solution: "Use HashMap + Doubly LinkedList. HashMap for O(1) lookup, LinkedList for O(1) insertion/deletion"
+      }
+    ],
+    practiceProblems: [
+      { 
+        title: "Find First Unique Character",
+        difficulty: "Easy", 
+        description: "Given a string, find the first non-repeating character and return its index. If it doesn't exist, return -1.",
+        solution: "Use HashMap to store character frequencies, then iterate string to find first char with frequency 1. Time: O(n), Space: O(1) since max 256 characters."
+      },
+      { 
+        title: "Design Thread-Safe Singleton",
+        difficulty: "Medium", 
+        description: "Implement a thread-safe Singleton pattern with lazy initialization.",
+        solution: "Use double-checked locking with volatile keyword or enum-based singleton. Time: O(1), Space: O(1)"
+      },
+      { 
+        title: "Implement Custom BlockingQueue",
+        difficulty: "Hard", 
+        description: "Design a thread-safe blocking queue that blocks on put() when full and take() when empty.",
+        solution: "Use ReentrantLock with Condition variables for signaling. Handle thread interruption properly. Time: O(1) for put/take, Space: O(capacity)"
+      },
+      { 
+        title: "Functional Programming Challenge",
+        difficulty: "Medium", 
+        description: "Given a list of transactions, find the top 3 cities by total transaction amount using Java 8 Streams.",
+        solution: "Use groupingBy to group by city, summingDouble for totals, sorted with reverseOrder, and limit(3). Time: O(n log n), Space: O(n)"
+      }
+    ]
+  },
+  "file-io": {
+    overview: "Master File I/O operations in Java - essential for working with files, directories, and streams. Understanding I/O is crucial for backend development, data processing, and interview questions.",
+    sections: [
+      {
+        title: "Java I/O Fundamentals - Byte and Character Streams",
+        content: `Java I/O (Input/Output) is used to process input and produce output. Java uses streams to perform I/O operations, which can be byte-based or character-based.
+
+**Stream Hierarchy:**
+
+**Byte Streams:**
+- Work with raw binary data (images, videos, etc.)
+- InputStream (abstract base class for reading bytes)
+- OutputStream (abstract base class for writing bytes)
+- Common classes: FileInputStream, FileOutputStream, BufferedInputStream, BufferedOutputStream, DataInputStream, DataOutputStream
+
+**Character Streams:**
+- Work with text data (uses Unicode)
+- Reader (abstract base class for reading characters)
+- Writer (abstract base class for writing characters)
+- Common classes: FileReader, FileWriter, BufferedReader, BufferedWriter, PrintWriter
+
+**Why Character Streams?**
+Character streams automatically handle character encoding/decoding, making them better for text file operations.
+
+**Buffered Streams:**
+Buffer data to reduce number of I/O operations, significantly improving performance. Always use buffered streams for file operations in production.
+
+**File Class:**
+Represents file/directory path. Used for file operations like creating, deleting, checking existence, listing files.
+
+**Path and Files (NIO.2):**
+Modern API for file operations introduced in Java 7. More powerful and flexible than File class.
+
+**Serialization:**
+Process of converting object state to byte stream for storage or transmission. Object must implement Serializable interface.`,
+        codeExample: `import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+public class FileIOComplete {
+    
+    // ========== BASIC FILE WRITING/READING ==========
+    
+    /**
+     * Writing to file using FileWriter
+     * FileWriter writes characters, not bytes
+     */
+    public static void writeWithFileWriter() {
+        try (FileWriter writer = new FileWriter("output.txt")) {
+            writer.write("Hello, World!\\n");
+            writer.write("Java File I/O");
+            System.out.println("Written to file successfully");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Reading from file using FileReader
+     */
+    public static void readWithFileReader() {
+        try (FileReader reader = new FileReader("output.txt")) {
+            int character;
+            while ((character = reader.read()) != -1) {
+                System.out.print((char) character);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    // ========== BUFFERED STREAMS (RECOMMENDED) ==========
+    
+    /**
+     * Writing with BufferedWriter - much faster for large files
+     * Buffers data in memory before writing to disk
+     */
+    public static void writeWithBufferedWriter() {
+        try (BufferedWriter writer = new BufferedWriter(
+                new FileWriter("buffered_output.txt"))) {
+            
+            writer.write("Line 1: Using BufferedWriter");
+            writer.newLine();  // Platform-independent line separator
+            writer.write("Line 2: Much better performance");
+            writer.newLine();
+            writer.write("Line 3: Always use buffered streams!");
+            
+            System.out.println("Written using BufferedWriter");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Reading with BufferedReader - reads line by line efficiently
+     */
+    public static void readWithBufferedReader() {
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader("buffered_output.txt"))) {
+            
+            String line;
+            int lineNumber = 1;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(lineNumber++ + ": " + line);
+            }
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Reading all lines at once
+     */
+    public static List<String> readAllLines(String filename) throws IOException {
+        List<String> lines = new ArrayList<>();
+        
+        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                lines.add(line);
+            }
+        }
+        
+        return lines;
+    }
+    
+    // ========== BYTE STREAMS (FOR BINARY DATA) ==========
+    
+    /**
+     * Copy file using byte streams - works for any file type
+     * Use this for images, videos, PDFs, etc.
+     */
+    public static void copyFileUsingByteStreams(String source, String destination) {
+        try (
+            FileInputStream fis = new FileInputStream(source);
+            BufferedInputStream bis = new BufferedInputStream(fis);
+            FileOutputStream fos = new FileOutputStream(destination);
+            BufferedOutputStream bos = new BufferedOutputStream(fos)
+        ) {
+            byte[] buffer = new byte[8192];  // 8KB buffer
+            int bytesRead;
+            
+            while ((bytesRead = bis.read(buffer)) != -1) {
+                bos.write(buffer, 0, bytesRead);
+            }
+            
+            System.out.println("File copied successfully");
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * DataInputStream/DataOutputStream - read/write primitive types
+     */
+    public static void dataStreamExample() {
+        String filename = "primitives.dat";
+        
+        // Writing primitive data types
+        try (DataOutputStream dos = new DataOutputStream(
+                new FileOutputStream(filename))) {
+            
+            dos.writeInt(100);
+            dos.writeDouble(3.14159);
+            dos.writeBoolean(true);
+            dos.writeUTF("Java");  // Modified UTF-8 string
+            
+            System.out.println("Primitive data written");
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        
+        // Reading primitive data types (must read in same order!)
+        try (DataInputStream dis = new DataInputStream(
+                new FileInputStream(filename))) {
+            
+            int intValue = dis.readInt();
+            double doubleValue = dis.readDouble();
+            boolean boolValue = dis.readBoolean();
+            String stringValue = dis.readUTF();
+            
+            System.out.println("Read: " + intValue + ", " + doubleValue + 
+                             ", " + boolValue + ", " + stringValue);
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    // ========== FILE CLASS OPERATIONS ==========
+    
+    public static void fileClassOperations() {
+        File file = new File("test.txt");
+        
+        // Check if file exists
+        if (file.exists()) {
+            System.out.println("File exists!");
+            
+            // File properties
+            System.out.println("Name: " + file.getName());
+            System.out.println("Path: " + file.getAbsolutePath());
+            System.out.println("Size: " + file.length() + " bytes");
+            System.out.println("Is Directory: " + file.isDirectory());
+            System.out.println("Is File: " + file.isFile());
+            System.out.println("Can Read: " + file.canRead());
+            System.out.println("Can Write: " + file.canWrite());
+            System.out.println("Last Modified: " + new Date(file.lastModified()));
+        } else {
+            System.out.println("File doesn't exist");
+            
+            // Create new file
+            try {
+                if (file.createNewFile()) {
+                    System.out.println("File created: " + file.getName());
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        
+        // Working with directories
+        File directory = new File("mydir");
+        
+        // Create directory
+        if (directory.mkdir()) {
+            System.out.println("Directory created");
+        }
+        
+        // Create nested directories
+        File nestedDir = new File("parent/child/grandchild");
+        if (nestedDir.mkdirs()) {
+            System.out.println("Nested directories created");
+        }
+        
+        // List files in directory
+        File currentDir = new File(".");
+        String[] files = currentDir.list();
+        System.out.println("\\nFiles in current directory:");
+        for (String filename : files) {
+            System.out.println(filename);
+        }
+        
+        // List files with filter
+        File[] javaFiles = currentDir.listFiles((dir, name) -> name.endsWith(".java"));
+        System.out.println("\\n.java files: " + javaFiles.length);
+        
+        // Delete file
+        if (file.delete()) {
+            System.out.println("File deleted");
+        }
+    }
+    
+    // ========== NIO.2 - MODERN FILE API ==========
+    
+    /**
+     * Java 7+ Files class - Modern API for file operations
+     * Easier to use, better exception handling, more features
+     */
+    public static void nio2Examples() {
+        Path path = Paths.get("nio_example.txt");
+        
+        try {
+            // Write to file
+            List<String> lines = Arrays.asList(
+                "First line",
+                "Second line",
+                "Third line"
+            );
+            Files.write(path, lines, StandardOpenOption.CREATE);
+            
+            // Read all lines
+            List<String> readLines = Files.readAllLines(path);
+            System.out.println("Read lines: " + readLines);
+            
+            // Read all bytes
+            byte[] bytes = Files.readAllBytes(path);
+            System.out.println("File size: " + bytes.length + " bytes");
+            
+            // Copy file
+            Path destination = Paths.get("nio_copy.txt");
+            Files.copy(path, destination, StandardCopyOption.REPLACE_EXISTING);
+            
+            // Move/Rename file
+            Path newPath = Paths.get("nio_renamed.txt");
+            Files.move(destination, newPath, StandardCopyOption.REPLACE_EXISTING);
+            
+            // Delete file
+            Files.deleteIfExists(newPath);
+            
+            // File attributes
+            System.out.println("Size: " + Files.size(path));
+            System.out.println("Is Directory: " + Files.isDirectory(path));
+            System.out.println("Is Regular File: " + Files.isRegularFile(path));
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Walking directory tree using NIO.2
+     */
+    public static void walkDirectoryTree() {
+        Path start = Paths.get(".");
+        
+        try {
+            // List all .java files recursively
+            Files.walk(start)
+                .filter(path -> path.toString().endsWith(".java"))
+                .forEach(System.out::println);
+                
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    // ========== SERIALIZATION ==========
+    
+    /**
+     * Serialization - converting object to byte stream
+     */
+    static class Person implements Serializable {
+        private static final long serialVersionUID = 1L;
+        
+        private String name;
+        private int age;
+        private transient String password;  // transient = won't be serialized
+        
+        public Person(String name, int age, String password) {
+            this.name = name;
+            this.age = age;
+            this.password = password;
+        }
+        
+        @Override
+        public String toString() {
+            return "Person{name='" + name + "', age=" + age + 
+                   ", password='" + password + "'}";
+        }
+    }
+    
+    public static void serializationExample() {
+        String filename = "person.ser";
+        
+        // Serialize object
+        Person person = new Person("John", 30, "secret123");
+        
+        try (ObjectOutputStream oos = new ObjectOutputStream(
+                new FileOutputStream(filename))) {
+            
+            oos.writeObject(person);
+            System.out.println("Object serialized: " + person);
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        
+        // Deserialize object
+        try (ObjectInputStream ois = new ObjectInputStream(
+                new FileInputStream(filename))) {
+            
+            Person deserializedPerson = (Person) ois.readObject();
+            System.out.println("Object deserialized: " + deserializedPerson);
+            System.out.println("Notice: password is null (transient)");
+            
+        } catch (IOException | ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    // ========== BEST PRACTICES ==========
+    
+    /**
+     * ✅ GOOD: Using try-with-resources
+     * Automatically closes resources, even if exception occurs
+     */
+    public static void goodPractice1() {
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader("file.txt"))) {
+            
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+            
+            // No need to close manually - automatic!
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * ✅ GOOD: Handling large files efficiently
+     * Use buffered streams and process line by line
+     */
+    public static void processLargeFile(String filename) {
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader(filename), 16384)) {  // 16KB buffer
+            
+            String line;
+            int lineCount = 0;
+            
+            while ((line = reader.readLine()) != null) {
+                // Process one line at a time - memory efficient
+                processLine(line);
+                lineCount++;
+                
+                if (lineCount % 10000 == 0) {
+                    System.out.println("Processed " + lineCount + " lines");
+                }
+            }
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    private static void processLine(String line) {
+        // Process individual line
+    }
+    
+    /**
+     * ✅ GOOD: Modern Java - Using Files.lines() with streams
+     */
+    public static void modernFileProcessing(String filename) {
+        try {
+            // Process file using Java 8 streams - efficient and elegant
+            Files.lines(Paths.get(filename))
+                .filter(line -> !line.trim().isEmpty())
+                .map(String::toUpperCase)
+                .forEach(System.out::println);
+                
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    public static void main(String[] args) {
+        writeWithFileWriter();
+        readWithFileReader();
+        writeWithBufferedWriter();
+        readWithBufferedReader();
+        dataStreamExample();
+        fileClassOperations();
+        nio2Examples();
+        serializationExample();
+    }
+}`,
+        keyPoints: [
+          "Always use buffered streams (BufferedReader/Writer) for better performance",
+          "Use try-with-resources to automatically close streams and avoid resource leaks",
+          "Character streams (Reader/Writer) for text files, byte streams for binary files",
+          "Files class (NIO.2) is modern alternative to File class - use it for new code",
+          "transient keyword prevents field from being serialized",
+          "serialVersionUID ensures compatibility during deserialization",
+          "BufferedReader.readLine() returns null when end of file is reached",
+          "FileWriter overwrites file by default; use append=true to append",
+          "DataInputStream/OutputStream maintain data types but require reading in same order",
+          "Files.lines() returns Stream<String> for functional-style file processing"
+        ]
+      }
+    ],
+    practiceProblems: [
+      { 
+        title: "Count Word Frequency",
+        difficulty: "Easy", 
+        description: "Read a text file and count the frequency of each word. Output the top 10 most frequent words.",
+        solution: "Use HashMap to store word counts. Read file line by line with BufferedReader, split by spaces, count words. Sort by frequency. Time: O(n log n), Space: O(n)"
+      },
+      { 
+        title: "Merge Large Files",
+        difficulty: "Medium", 
+        description: "Merge multiple large sorted files into one sorted file without loading entire files into memory.",
+        solution: "Use priority queue with BufferedReader for each file. Read one line at a time from each file, maintain heap for current smallest. Time: O(n log k) where k=num files, Space: O(k)"
+      },
+      { 
+        title: "Implement Custom Serialization",
+        difficulty: "Hard", 
+        description: "Create a class with custom serialization logic using writeObject() and readObject() methods.",
+        solution: "Override writeObject() and readObject() methods. Handle versioning, encryption, compression. Must call defaultWriteObject()/defaultReadObject() for default fields."
+      }
+    ]
+  },
+  "generics": {
+    overview: "Generics enable type-safe code by allowing you to write classes, interfaces, and methods that work with different types while providing compile-time type safety. Essential for writing reusable, type-safe code.",
+    sections: [
+      {
+        title: "Generics Fundamentals - Type Parameters and Type Safety",
+        content: `Generics provide type safety at compile time and eliminate the need for type casting. They enable you to write flexible, reusable code that works with different types while catching type errors at compile time.
+
+**Why Generics?**
+
+**Without Generics (Old Way):**
+\`\`\`java
+List list = new ArrayList();
+list.add("Hello");
+list.add(100);  // Allowed! Runtime error waiting to happen
+String str = (String) list.get(1);  // ClassCastException at runtime
+\`\`\`
+
+**With Generics:**
+\`\`\`java
+List<String> list = new ArrayList<>();
+list.add("Hello");
+list.add(100);  // Compile error! Type safety
+String str = list.get(0);  // No casting needed
+\`\`\`
+
+**Benefits:**
+- Type safety at compile time
+- Eliminates type casting
+- Better code readability
+- Catches bugs early
+- Enables generic algorithms
+
+**Generic Class Syntax:**
+\`\`\`java
+class ClassName<T> {
+    private T data;
+    public T getData() { return data; }
+}
+\`\`\`
+
+**Type Parameter Naming Conventions:**
+- E - Element (used extensively by collections)
+- K - Key
+- N - Number
+- T - Type
+- V - Value
+- S, U, V etc. - 2nd, 3rd, 4th types
+
+**Bounded Type Parameters:**
+Restrict the types that can be used as type arguments.
+
+**Upper Bound:** <T extends ClassName>
+- T must be a subtype of ClassName
+- Can access methods of ClassName
+
+**Lower Bound (Wildcards):** <? super ClassName>
+- Used in method parameters
+- Accepts ClassName or its supertypes
+
+**Wildcards:**
+- **? (Unbounded wildcard)**: Represents unknown type
+- **? extends T (Upper bounded)**: T or any subtype of T
+- **? super T (Lower bounded)**: T or any supertype of T
+
+**Type Erasure:**
+Java implements generics using type erasure - generic type information is removed at runtime. Bytecode contains only raw types.
+
+**Implications:**
+- Cannot create instances of type parameters: new T()
+- Cannot create arrays of parameterized types: new ArrayList<String>[10]
+- Cannot use primitives: List<int> (use List<Integer>)
+- All generic instances share same class: list1.getClass() == list2.getClass()`,
+        codeExample: `import java.util.*;
+
+// ========== GENERIC CLASSES ==========
+
+/**
+ * Simple generic class with one type parameter
+ */
+class Box<T> {
+    private T content;
+    
+    public Box(T content) {
+        this.content = content;
+    }
+    
+    public T getContent() {
+        return content;
+    }
+    
+    public void setContent(T content) {
+        this.content = content;
+    }
+    
+    @Override
+    public String toString() {
+        return "Box containing: " + content;
+    }
+}
+
+/**
+ * Generic class with multiple type parameters
+ */
+class Pair<K, V> {
+    private K key;
+    private V value;
+    
+    public Pair(K key, V value) {
+        this.key = key;
+        this.value = value;
+    }
+    
+    public K getKey() { return key; }
+    public V getValue() { return value; }
+    
+    @Override
+    public String toString() {
+        return key + " = " + value;
+    }
+}
+
+// ========== BOUNDED TYPE PARAMETERS ==========
+
+/**
+ * Generic class with upper bound - T must be a Number or its subclass
+ */
+class NumberBox<T extends Number> {
+    private T number;
+    
+    public NumberBox(T number) {
+        this.number = number;
+    }
+    
+    // Can call Number methods because of upper bound
+    public double getDoubleValue() {
+        return number.doubleValue();
+    }
+    
+    public boolean isPositive() {
+        return number.doubleValue() > 0;
+    }
+}
+
+/**
+ * Multiple bounds - T must extend Comparable AND implement Serializable
+ */
+class SortableBox<T extends Comparable<T> & java.io.Serializable> {
+    private T item;
+    
+    public SortableBox(T item) {
+        this.item = item;
+    }
+    
+    // Can use Comparable methods
+    public int compareTo(SortableBox<T> other) {
+        return this.item.compareTo(other.item);
+    }
+}
+
+// ========== GENERIC INTERFACES ==========
+
+interface Container<T> {
+    void add(T item);
+    T get(int index);
+    int size();
+}
+
+class SimpleContainer<T> implements Container<T> {
+    private List<T> items = new ArrayList<>();
+    
+    @Override
+    public void add(T item) {
+        items.add(item);
+    }
+    
+    @Override
+    public T get(int index) {
+        return items.get(index);
+    }
+    
+    @Override
+    public int size() {
+        return items.size();
+    }
+}
+
+// ========== GENERIC METHODS ==========
+
+public class GenericsComplete {
+    
+    /**
+     * Generic method - type parameter before return type
+     */
+    public static <T> void printArray(T[] array) {
+        for (T element : array) {
+            System.out.print(element + " ");
+        }
+        System.out.println();
+    }
+    
+    /**
+     * Generic method with bounded type parameter
+     * Only works with Comparable types
+     */
+    public static <T extends Comparable<T>> T findMax(T[] array) {
+        if (array == null || array.length == 0) {
+            return null;
+        }
+        
+        T max = array[0];
+        for (int i = 1; i < array.length; i++) {
+            if (array[i].compareTo(max) > 0) {
+                max = array[i];
+            }
+        }
+        return max;
+    }
+    
+    /**
+     * Generic method with multiple type parameters
+     */
+    public static <K, V> void printMap(Map<K, V> map) {
+        for (Map.Entry<K, V> entry : map.entrySet()) {
+            System.out.println(entry.getKey() + " -> " + entry.getValue());
+        }
+    }
+    
+    // ========== WILDCARDS ==========
+    
+    /**
+     * Unbounded wildcard - accepts any List type
+     * Can only read (as Object) and add null
+     */
+    public static void printList(List<?> list) {
+        for (Object element : list) {
+            System.out.print(element + " ");
+        }
+        System.out.println();
+    }
+    
+    /**
+     * Upper bounded wildcard - accepts List of Number or its subtypes
+     * PRODUCER (we get data FROM the list)
+     */
+    public static double sumOfList(List<? extends Number> list) {
+        double sum = 0.0;
+        for (Number num : list) {
+            sum += num.doubleValue();
+        }
+        return sum;
+    }
+    
+    /**
+     * Lower bounded wildcard - accepts List of Integer or its supertypes
+     * CONSUMER (we put data INTO the list)
+     */
+    public static void addNumbers(List<? super Integer> list) {
+        for (int i = 1; i <= 5; i++) {
+            list.add(i);  // Can add Integer or its subtypes
+        }
+    }
+    
+    /**
+     * PECS Principle: Producer Extends, Consumer Super
+     * 
+     * Use <? extends T> when you only GET values (Producer)
+     * Use <? super T> when you only PUT values (Consumer)
+     */
+    public static <T> void copy(List<? extends T> source, List<? super T> destination) {
+        for (T item : source) {
+            destination.add(item);
+        }
+    }
+    
+    // ========== REAL-WORLD EXAMPLES ==========
+    
+    /**
+     * Generic Stack implementation
+     */
+    static class GenericStack<E> {
+        private List<E> elements = new ArrayList<>();
+        
+        public void push(E element) {
+            elements.add(element);
+        }
+        
+        public E pop() {
+            if (isEmpty()) {
+                throw new EmptyStackException();
+            }
+            return elements.remove(elements.size() - 1);
+        }
+        
+        public E peek() {
+            if (isEmpty()) {
+                throw new EmptyStackException();
+            }
+            return elements.get(elements.size() - 1);
+        }
+        
+        public boolean isEmpty() {
+            return elements.isEmpty();
+        }
+        
+        public int size() {
+            return elements.size();
+        }
+    }
+    
+    /**
+     * Generic Binary Search Tree Node
+     */
+    static class TreeNode<T extends Comparable<T>> {
+        T data;
+        TreeNode<T> left;
+        TreeNode<T> right;
+        
+        public TreeNode(T data) {
+            this.data = data;
+        }
+        
+        public void insert(T value) {
+            if (value.compareTo(this.data) < 0) {
+                if (left == null) {
+                    left = new TreeNode<>(value);
+                } else {
+                    left.insert(value);
+                }
+            } else {
+                if (right == null) {
+                    right = new TreeNode<>(value);
+                } else {
+                    right.insert(value);
+                }
+            }
+        }
+        
+        public boolean contains(T value) {
+            if (value.compareTo(this.data) == 0) {
+                return true;
+            } else if (value.compareTo(this.data) < 0) {
+                return left != null && left.contains(value);
+            } else {
+                return right != null && right.contains(value);
+            }
+        }
+    }
+    
+    /**
+     * Generic Repository pattern (common in enterprise applications)
+     */
+    interface Repository<T, ID> {
+        T findById(ID id);
+        List<T> findAll();
+        void save(T entity);
+        void delete(ID id);
+    }
+    
+    static class InMemoryRepository<T, ID> implements Repository<T, ID> {
+        private Map<ID, T> storage = new HashMap<>();
+        
+        @Override
+        public T findById(ID id) {
+            return storage.get(id);
+        }
+        
+        @Override
+        public List<T> findAll() {
+            return new ArrayList<>(storage.values());
+        }
+        
+        @Override
+        public void save(T entity) {
+            // In real app, would extract ID from entity
+            // For demo, using hashCode as ID
+            storage.put((ID) Integer.valueOf(entity.hashCode()), entity);
+        }
+        
+        @Override
+        public void delete(ID id) {
+            storage.remove(id);
+        }
+    }
+    
+    // ========== DEMONSTRATION ==========
+    
+    public static void main(String[] args) {
+        System.out.println("=== Generic Classes ===");
+        
+        // Box with different types
+        Box<String> stringBox = new Box<>("Hello");
+        Box<Integer> intBox = new Box<>(100);
+        Box<Double> doubleBox = new Box<>(3.14);
+        
+        System.out.println(stringBox);
+        System.out.println(intBox);
+        System.out.println(doubleBox);
+        
+        // Pair
+        Pair<String, Integer> person = new Pair<>("Alice", 25);
+        Pair<Integer, String> reversePerson = new Pair<>(1, "Bob");
+        System.out.println(person);
+        
+        // NumberBox - only accepts Numbers
+        NumberBox<Integer> intNumberBox = new NumberBox<>(100);
+        NumberBox<Double> doubleNumberBox = new NumberBox<>(3.14);
+        System.out.println("Double value: " + intNumberBox.getDoubleValue());
+        
+        System.out.println("\\n=== Generic Methods ===");
+        
+        // Generic method with different array types
+        Integer[] intArray = {1, 2, 3, 4, 5};
+        String[] stringArray = {"Java", "Python", "JavaScript"};
+        
+        printArray(intArray);
+        printArray(stringArray);
+        
+        // Find max
+        System.out.println("Max integer: " + findMax(intArray));
+        System.out.println("Max string: " + findMax(stringArray));
+        
+        System.out.println("\\n=== Wildcards ===");
+        
+        // Unbounded wildcard
+        List<Integer> intList = Arrays.asList(1, 2, 3);
+        List<String> stringList = Arrays.asList("a", "b", "c");
+        printList(intList);
+        printList(stringList);
+        
+        // Upper bounded wildcard
+        List<Integer> integers = Arrays.asList(1, 2, 3, 4, 5);
+        List<Double> doubles = Arrays.asList(1.1, 2.2, 3.3);
+        System.out.println("Sum of integers: " + sumOfList(integers));
+        System.out.println("Sum of doubles: " + sumOfList(doubles));
+        
+        // Lower bounded wildcard
+        List<Number> numbers = new ArrayList<>();
+        addNumbers(numbers);
+        System.out.println("Numbers: " + numbers);
+        
+        // Copy with PECS
+        List<Integer> source = Arrays.asList(1, 2, 3);
+        List<Number> destination = new ArrayList<>();
+        copy(source, destination);
+        System.out.println("Copied: " + destination);
+        
+        System.out.println("\\n=== Generic Stack ===");
+        
+        GenericStack<String> stack = new GenericStack<>();
+        stack.push("First");
+        stack.push("Second");
+        stack.push("Third");
+        
+        System.out.println("Stack size: " + stack.size());
+        System.out.println("Peek: " + stack.peek());
+        System.out.println("Pop: " + stack.pop());
+        System.out.println("Pop: " + stack.pop());
+        
+        System.out.println("\\n=== Generic BST ===");
+        
+        TreeNode<Integer> root = new TreeNode<>(50);
+        root.insert(30);
+        root.insert(70);
+        root.insert(20);
+        root.insert(40);
+        
+        System.out.println("Contains 30: " + root.contains(30));
+        System.out.println("Contains 100: " + root.contains(100));
+    }
+}`,
+        keyPoints: [
+          "Generics provide compile-time type safety and eliminate casting",
+          "Type parameters use conventions: E (Element), K (Key), V (Value), T (Type)",
+          "Upper bound: <T extends Class> restricts T to Class or its subtypes",
+          "Lower bound: <? super Class> used in method parameters, accepts Class or supertypes",
+          "PECS principle: Producer Extends, Consumer Super",
+          "Use <? extends T> when you only read (producer), <? super T> when you only write (consumer)",
+          "Type erasure means generic type info is removed at runtime",
+          "Cannot create generic arrays: new T[10] is illegal",
+          "Cannot use primitives with generics: List<int> is illegal, use List<Integer>",
+          "Generic methods have type parameter before return type: <T> T methodName()",
+          "Wildcards (?) represent unknown type, used for more flexible method parameters"
+        ]
+      }
+    ],
+    practiceProblems: [
+      { 
+        title: "Generic Min/Max Finder",
+        difficulty: "Easy", 
+        description: "Write a generic method that finds both minimum and maximum values in an array of any Comparable type.",
+        solution: "Use bounded type parameter <T extends Comparable<T>>. Return Pair<T, T> with min and max. Iterate once through array. Time: O(n), Space: O(1)"
+      },
+      { 
+        title: "Generic LRU Cache",
+        difficulty: "Medium", 
+        description: "Implement a generic LRU Cache with get() and put() operations in O(1) time.",
+        solution: "Use HashMap<K, Node<K, V>> + DoublyLinkedList. Generic class: class LRUCache<K, V>. HashMap for O(1) lookup, LinkedList for O(1) insertion/deletion. Time: O(1) for both operations, Space: O(capacity)"
+      },
+      { 
+        title: "Type-Safe Builder Pattern",
+        difficulty: "Hard", 
+        description: "Implement a generic Builder pattern that ensures all required fields are set at compile time using type parameters.",
+        solution: "Use multiple type parameters to track state. Each builder method returns builder with updated type parameter. Final build() only available when all required fields are set. Leverages Java's type system for compile-time safety."
+      }
+    ]
+  },
+  "annotations": {
+    overview: "Annotations provide metadata about code that can be processed at compile-time or runtime. They're essential for frameworks like Spring, Hibernate, JUnit, and modern Java development.",
+    sections: [
+      {
+        title: "Annotations and Reflection - Meta-programming in Java",
+        content: `Annotations are a form of metadata that provide data about a program but are not part of the program itself. Reflection allows inspection and manipulation of classes, methods, and fields at runtime.
+
+**What are Annotations?**
+Annotations (@) provide information to:
+- Compiler: Detect errors (@Override, @Deprecated, @SuppressWarnings)
+- Build tools: Generate code or XML files
+- Runtime: Process annotations via reflection
+
+**Built-in Annotations:**
+
+**@Override:**
+Indicates method overrides superclass method. Compiler error if it doesn't.
+
+**@Deprecated:**
+Marks code as outdated. Compiler warning when used.
+
+**@SuppressWarnings:**
+Suppresses compiler warnings (use sparingly).
+
+**@FunctionalInterface:**
+Ensures interface has exactly one abstract method.
+
+**@SafeVarargs:**
+Suppresses warnings about varargs with generics.
+
+**Meta-Annotations:**
+Annotations that annotate other annotations.
+
+**@Retention:**
+- SOURCE: Discarded by compiler
+- CLASS: Recorded in .class but not available at runtime
+- RUNTIME: Available at runtime via reflection
+
+**@Target:**
+Specifies where annotation can be applied:
+- TYPE (class, interface, enum)
+- FIELD, METHOD, PARAMETER
+- CONSTRUCTOR, LOCAL_VARIABLE
+- ANNOTATION_TYPE, PACKAGE
+
+**@Documented:**
+Include annotation in JavaDoc.
+
+**@Inherited:**
+Annotation is inherited by subclasses.
+
+**@Repeatable:**
+Annotation can be applied multiple times.
+
+**Creating Custom Annotations:**
+\`\`\`java
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface MyAnnotation {
+    String value();
+    int priority() default 0;
+}
+\`\`\`
+
+**Reflection API:**
+Allows inspection of classes, interfaces, fields, and methods at runtime.
+
+**Key Classes:**
+- Class<?> - represents classes and interfaces
+- Method - represents methods
+- Field - represents fields
+- Constructor - represents constructors
+- Parameter - represents method parameters
+
+**Common Reflection Operations:**
+- Get class information
+- Invoke methods dynamically
+- Access/modify private fields
+- Create instances dynamically
+- Process annotations at runtime
+
+**Use Cases:**
+- Frameworks (Spring dependency injection)
+- Testing frameworks (JUnit test discovery)
+- Serialization/Deserialization (JSON, XML)
+- ORM frameworks (Hibernate entity mapping)
+- Dependency injection
+- AOP (Aspect-Oriented Programming)
+
+**Performance Considerations:**
+Reflection is slower than direct code. Cache reflected objects when possible.`,
+        codeExample: `import java.lang.annotation.*;
+import java.lang.reflect.*;
+import java.util.*;
+
+// ========== BUILT-IN ANNOTATIONS ==========
+
+class Parent {
+    public void display() {
+        System.out.println("Parent display");
+    }
+    
+    @Deprecated
+    public void oldMethod() {
+        System.out.println("This method is deprecated");
+    }
+}
+
+class Child extends Parent {
+    // @Override ensures we're actually overriding
+    @Override
+    public void display() {
+        System.out.println("Child display");
+    }
+    
+    // Would cause compile error if uncommented (not overriding anything)
+    // @Override
+    // public void displayy() { }
+}
+
+@FunctionalInterface
+interface Calculator {
+    int calculate(int a, int b);
+    
+    // Having another abstract method would cause compile error
+    // int calculate2(int a);
+}
+
+// ========== CUSTOM ANNOTATIONS ==========
+
+/**
+ * Method-level annotation for API endpoints
+ */
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+@interface Route {
+    String path();
+    String method() default "GET";
+}
+
+/**
+ * Class-level annotation for dependency injection
+ */
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE)
+@interface Component {
+    String value() default "";
+}
+
+/**
+ * Field-level annotation for validation
+ */
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.FIELD)
+@interface NotNull {
+    String message() default "Field cannot be null";
+}
+
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.FIELD)
+@interface Range {
+    int min();
+    int max();
+    String message() default "Value out of range";
+}
+
+/**
+ * Test annotation (like JUnit)
+ */
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+@interface Test {
+    String description() default "";
+    boolean enabled() default true;
+}
+
+// ========== USING CUSTOM ANNOTATIONS ==========
+
+@Component("userService")
+class UserService {
+    
+    @Route(path = "/users", method = "GET")
+    public List<User> getAllUsers() {
+        return new ArrayList<>();
+    }
+    
+    @Route(path = "/users/{id}", method = "GET")
+    public User getUserById(int id) {
+        return new User("User" + id, id);
+    }
+    
+    @Route(path = "/users", method = "POST")
+    public User createUser(User user) {
+        return user;
+    }
+}
+
+class User {
+    @NotNull(message = "Name cannot be null")
+    private String name;
+    
+    @Range(min = 18, max = 100, message = "Age must be between 18 and 100")
+    private int age;
+    
+    public User(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+    
+    public String getName() { return name; }
+    public int getAge() { return age; }
+}
+
+// ========== REFLECTION BASICS ==========
+
+public class AnnotationsAndReflection {
+    
+    public static void reflectionBasics() throws Exception {
+        System.out.println("=== Reflection Basics ===\\n");
+        
+        // Get Class object
+        Class<?> clazz = User.class;
+        
+        // Class information
+        System.out.println("Class name: " + clazz.getName());
+        System.out.println("Simple name: " + clazz.getSimpleName());
+        System.out.println("Package: " + clazz.getPackage().getName());
+        System.out.println("Is interface: " + clazz.isInterface());
+        
+        // Get constructors
+        System.out.println("\\nConstructors:");
+        Constructor<?>[] constructors = clazz.getDeclaredConstructors();
+        for (Constructor<?> constructor : constructors) {
+            System.out.println("  " + constructor);
+        }
+        
+        // Get fields
+        System.out.println("\\nFields:");
+        Field[] fields = clazz.getDeclaredFields();
+        for (Field field : fields) {
+            System.out.println("  " + field.getName() + " : " + field.getType().getSimpleName());
+        }
+        
+        // Get methods
+        System.out.println("\\nMethods:");
+        Method[] methods = clazz.getDeclaredMethods();
+        for (Method method : methods) {
+            System.out.println("  " + method.getName() + "()");
+        }
+        
+        // Create instance using reflection
+        Constructor<?> constructor = clazz.getConstructor(String.class, int.class);
+        Object user = constructor.newInstance("John", 25);
+        System.out.println("\\nCreated instance: " + user);
+        
+        // Access private field using reflection
+        Field nameField = clazz.getDeclaredField("name");
+        nameField.setAccessible(true);  // Bypass private access
+        String name = (String) nameField.get(user);
+        System.out.println("Name (via reflection): " + name);
+        
+        // Modify private field
+        nameField.set(user, "Jane");
+        System.out.println("Modified name: " + nameField.get(user));
+        
+        // Invoke method using reflection
+        Method getNameMethod = clazz.getMethod("getName");
+        String returnedName = (String) getNameMethod.invoke(user);
+        System.out.println("getName() result: " + returnedName);
+    }
+    
+    // ========== PROCESSING ANNOTATIONS ==========
+    
+    public static void processAnnotations() {
+        System.out.println("\\n=== Processing Annotations ===\\n");
+        
+        Class<?> clazz = UserService.class;
+        
+        // Check if class has annotation
+        if (clazz.isAnnotationPresent(Component.class)) {
+            Component component = clazz.getAnnotation(Component.class);
+            System.out.println("Found @Component: " + component.value());
+        }
+        
+        // Process method annotations
+        System.out.println("\\nAPI Routes:");
+        Method[] methods = clazz.getDeclaredMethods();
+        for (Method method : methods) {
+            if (method.isAnnotationPresent(Route.class)) {
+                Route route = method.getAnnotation(Route.class);
+                System.out.println(route.method() + " " + route.path() + 
+                                 " -> " + method.getName() + "()");
+            }
+        }
+        
+        // Validate object using field annotations
+        System.out.println("\\n=== Validation ===");
+        User validUser = new User("John", 25);
+        User invalidUser = new User(null, 150);
+        
+        System.out.println("Valid user: " + validate(validUser));
+        System.out.println("Invalid user: " + validate(invalidUser));
+    }
+    
+    /**
+     * Simple validation using reflection and annotations
+     */
+    public static boolean validate(Object obj) {
+        Class<?> clazz = obj.getClass();
+        Field[] fields = clazz.getDeclaredFields();
+        
+        for (Field field : fields) {
+            field.setAccessible(true);
+            
+            try {
+                Object value = field.get(obj);
+                
+                // Check @NotNull
+                if (field.isAnnotationPresent(NotNull.class)) {
+                    if (value == null) {
+                        NotNull annotation = field.getAnnotation(NotNull.class);
+                        System.out.println("  Validation failed: " + annotation.message());
+                        return false;
+                    }
+                }
+                
+                // Check @Range
+                if (field.isAnnotationPresent(Range.class) && value != null) {
+                    Range annotation = field.getAnnotation(Range.class);
+                    int intValue = (Integer) value;
+                    if (intValue < annotation.min() || intValue > annotation.max()) {
+                        System.out.println("  Validation failed: " + annotation.message());
+                        return false;
+                    }
+                }
+                
+            } catch (IllegalAccessException e) {
+                e.printStackTrace();
+            }
+        }
+        
+        return true;
+    }
+    
+    // ========== TEST FRAMEWORK EXAMPLE ==========
+    
+    static class MathTests {
+        @Test(description = "Test addition")
+        public void testAddition() {
+            assert 2 + 2 == 4 : "Addition failed";
+            System.out.println("  ✓ Addition test passed");
+        }
+        
+        @Test(description = "Test subtraction")
+        public void testSubtraction() {
+            assert 5 - 3 == 2 : "Subtraction failed";
+            System.out.println("  ✓ Subtraction test passed");
+        }
+        
+        @Test(description = "Test multiplication", enabled = false)
+        public void testMultiplication() {
+            System.out.println("  ⊘ Multiplication test skipped");
+        }
+        
+        public void notATest() {
+            System.out.println("  This won't run");
+        }
+    }
+    
+    /**
+     * Simple test runner using reflection
+     */
+    public static void runTests(Class<?> testClass) throws Exception {
+        System.out.println("\\n=== Running Tests ===\\n");
+        
+        Object testInstance = testClass.getDeclaredConstructor().newInstance();
+        Method[] methods = testClass.getDeclaredMethods();
+        
+        int passed = 0, skipped = 0;
+        
+        for (Method method : methods) {
+            if (method.isAnnotationPresent(Test.class)) {
+                Test test = method.getAnnotation(Test.class);
+                
+                if (!test.enabled()) {
+                    System.out.println("⊘ " + test.description());
+                    skipped++;
+                    continue;
+                }
+                
+                try {
+                    System.out.print(test.description() + ": ");
+                    method.invoke(testInstance);
+                    passed++;
+                } catch (Exception e) {
+                    System.out.println("  ✗ Test failed: " + e.getMessage());
+                }
+            }
+        }
+        
+        System.out.println("\\nResults: " + passed + " passed, " + skipped + " skipped");
+    }
+    
+    // ========== DEPENDENCY INJECTION EXAMPLE ==========
+    
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.FIELD)
+    @interface Inject { }
+    
+    @Component
+    static class DatabaseService {
+        public void connect() {
+            System.out.println("  DatabaseService: Connected to database");
+        }
+    }
+    
+    @Component
+    static class EmailService {
+        public void sendEmail(String to, String message) {
+            System.out.println("  EmailService: Email sent to " + to);
+        }
+    }
+    
+    @Component
+    static class OrderService {
+        @Inject
+        private DatabaseService databaseService;
+        
+        @Inject
+        private EmailService emailService;
+        
+        public void createOrder(String customer) {
+            System.out.println("OrderService: Creating order for " + customer);
+            databaseService.connect();
+            emailService.sendEmail(customer + "@example.com", "Order confirmed");
+        }
+    }
+    
+    /**
+     * Simple dependency injection container
+     */
+    static class DIContainer {
+        private Map<Class<?>, Object> beans = new HashMap<>();
+        
+        public void register(Class<?> clazz) throws Exception {
+            if (!clazz.isAnnotationPresent(Component.class)) {
+                throw new RuntimeException("Class must have @Component annotation");
+            }
+            
+            Object instance = clazz.getDeclaredConstructor().newInstance();
+            beans.put(clazz, instance);
+        }
+        
+        public void injectDependencies() throws Exception {
+            for (Object bean : beans.values()) {
+                Field[] fields = bean.getClass().getDeclaredFields();
+                
+                for (Field field : fields) {
+                    if (field.isAnnotationPresent(Inject.class)) {
+                        field.setAccessible(true);
+                        Class<?> fieldType = field.getType();
+                        Object dependency = beans.get(fieldType);
+                        
+                        if (dependency != null) {
+                            field.set(bean, dependency);
+                        }
+                    }
+                }
+            }
+        }
+        
+        public <T> T getBean(Class<T> clazz) {
+            return (T) beans.get(clazz);
+        }
+    }
+    
+    public static void dependencyInjectionDemo() throws Exception {
+        System.out.println("\\n=== Dependency Injection ===\\n");
+        
+        DIContainer container = new DIContainer();
+        container.register(DatabaseService.class);
+        container.register(EmailService.class);
+        container.register(OrderService.class);
+        container.injectDependencies();
+        
+        OrderService orderService = container.getBean(OrderService.class);
+        orderService.createOrder("John Doe");
+    }
+    
+    // ========== MAIN ==========
+    
+    public static void main(String[] args) throws Exception {
+        reflectionBasics();
+        processAnnotations();
+        runTests(MathTests.class);
+        dependencyInjectionDemo();
+    }
+}`,
+        keyPoints: [
+          "@Retention defines when annotation is available (SOURCE/CLASS/RUNTIME)",
+          "@Target specifies where annotation can be applied (TYPE/METHOD/FIELD)",
+          "Use @Override to catch typos in method overriding at compile time",
+          "@Deprecated marks old code; compiler warns when used",
+          "Reflection allows runtime inspection of classes, methods, and fields",
+          "field.setAccessible(true) bypasses private access for reflection",
+          "Custom annotations are interfaces with @interface keyword",
+          "Annotation processing is key to frameworks like Spring and Hibernate",
+          "Reflection is powerful but has performance overhead - cache when possible",
+          "method.invoke(object, args) calls method dynamically at runtime",
+          "Annotations with @Retention(RUNTIME) can be processed via reflection"
+        ]
+      }
+    ],
+    practiceProblems: [
+      { 
+        title: "Build Custom Validation Framework",
+        difficulty: "Medium", 
+        description: "Create annotations @Min, @Max, @Email, @Required and a Validator class that validates any object using reflection.",
+        solution: "Create annotation interfaces with @Retention(RUNTIME). In Validator, iterate through fields using getDeclaredFields(), check annotations with isAnnotationPresent(), get values, validate. Return list of validation errors. Time: O(n) where n=fields, Space: O(1)"
+      },
+      { 
+        title: "Implement Simple ORM",
+        difficulty: "Hard", 
+        description: "Create @Table, @Column, @Id annotations and methods to map objects to SQL INSERT/SELECT statements.",
+        solution: "Use reflection to read class/field annotations. Generate SQL dynamically: SELECT * FROM tableName WHERE id = ?. Use PreparedStatement.setObject() for values. Handle type conversion. This is how Hibernate works."
+      },
+      { 
+        title: "Build Testing Framework",
+        difficulty: "Hard", 
+        description: "Create @BeforeEach, @Test, @AfterEach annotations and a test runner that discovers and runs tests with setup/teardown.",
+        solution: "Use reflection to find methods with @Test. Create test class instance, invoke @BeforeEach methods, invoke test method, invoke @AfterEach methods. Handle exceptions, track pass/fail. Similar to JUnit implementation."
+      }
+    ]
+  },
+  "memory": {
+    overview: "Understanding Java memory management and Garbage Collection is critical for building high-performance applications and debugging memory issues. Essential knowledge for senior developer roles.",
+    sections: [
+      {
+        title: "Memory Management and Garbage Collection",
+        content: `Java automatically manages memory through Garbage Collection (GC), freeing developers from manual memory management while preventing memory leaks. Understanding JVM memory structure and GC is essential for performance optimization.
+
+**JVM Memory Structure:**
+
+**1. Heap Memory:**
+Where all objects are allocated. Divided into:
+
+**Young Generation:**
+- Eden Space: New objects allocated here
+- Survivor Spaces (S0, S1): Objects that survived one GC cycle
+- Most objects die young (weak generational hypothesis)
+
+**Old Generation (Tenured):**
+- Long-lived objects promoted from Young Generation
+- Less frequent GC but takes longer
+
+**2. Stack Memory:**
+- Each thread has its own stack
+- Stores local variables, method calls, partial results
+- LIFO (Last In First Out) structure
+- Faster allocation/deallocation than heap
+- Automatically cleaned when method exits
+
+**3. Metaspace (Java 8+):**
+- Replaced PermGen in Java 8
+- Stores class metadata, static variables
+- Grows automatically (unlike PermGen)
+- Uses native memory, not heap
+
+**4. Method Area:**
+- Runtime constant pool
+- Static variables
+- Method data
+
+**5. PC Registers:**
+- Program Counter for each thread
+- Current instruction being executed
+
+**6. Native Method Stack:**
+- For native (non-Java) code
+
+**Garbage Collection Algorithms:**
+
+**1. Serial GC:**
+- Single-threaded
+- Good for single-CPU machines or small applications
+- Flag: -XX:+UseSerialGC
+
+**2. Parallel GC (Throughput GC):**
+- Multiple threads for Young Generation
+- Good for multi-core, throughput-focused applications
+- Flag: -XX:+UseParallelGC
+
+**3. CMS (Concurrent Mark Sweep):**
+- Low pause time
+- Runs concurrently with application threads
+- Good for latency-sensitive applications
+- Deprecated in Java 9, removed in Java 14
+
+**4. G1 GC (Garbage First):**
+- Default since Java 9
+- Divides heap into regions
+- Predictable pause times
+- Good for large heaps
+- Flag: -XX:+UseG1GC
+
+**5. ZGC:**
+- Ultra-low latency (<10ms pauses)
+- Scales to terabyte heaps
+- Concurrent, region-based
+- Flag: -XX:+UseZGC
+
+**6. Shenandoah GC:**
+- Low pause times
+- Performs GC concurrently with application
+- Flag: -XX:+UseShenandoahGC
+
+**GC Phases:**
+
+**1. Mark:** Identify live objects
+**2. Sweep:** Remove dead objects
+**3. Compact:** Move objects to reduce fragmentation
+
+**Memory Leaks in Java:**
+Despite GC, leaks can occur when:
+- Objects held in collections aren't removed
+- Static references keep objects alive
+- Listeners not unregistered
+- ThreadLocal variables not cleaned
+- Caches grow unbounded
+
+**Best Practices:**
+- Use appropriate data structures
+- Remove listeners when done
+- Set object references to null when done (in long-running methods)
+- Use weak references for caches
+- Monitor memory usage
+- Tune GC parameters for your application`,
+        codeExample: `import java.lang.ref.*;
+import java.util.*;
+
+public class MemoryManagementComplete {
+    
+    // ========== HEAP VS STACK ==========
+    
+    /**
+     * Demonstrates stack and heap memory
+     */
+    public static void stackVsHeap() {
+        System.out.println("=== Stack vs Heap ===\\n");
+        
+        // Primitive - stored in stack
+        int x = 10;  // Stack
+        
+        // Object reference in stack, object in heap
+        String str = new String("Hello");  // Reference in stack, object in heap
+        
+        // Array - reference in stack, array object in heap
+        int[] arr = new int[5];  // Reference in stack, array in heap
+        
+        // When method exits, stack is automatically cleared
+        // Heap objects become eligible for GC when no references exist
+        
+        System.out.println("Primitive x: " + x);
+        System.out.println("Object str: " + str);
+        System.out.println("Array length: " + arr.length);
+    }
+    
+    // ========== OBJECT LIFECYCLE ==========
+    
+    static class Person {
+        String name;
+        int age;
+        
+        public Person(String name, int age) {
+            this.name = name;
+            this.age = age;
+            System.out.println("Person created: " + name);
+        }
+        
+        @Override
+        protected void finalize() throws Throwable {
+            // Called by GC before object is removed (not guaranteed!)
+            // Deprecated in Java 9+ (don't use in production)
+            System.out.println("Person finalized: " + name);
+            super.finalize();
+        }
+    }
+    
+    public static void objectLifecycle() {
+        System.out.println("\\n=== Object Lifecycle ===\\n");
+        
+        // Object created - allocated in Eden space (Young Generation)
+        Person p1 = new Person("Alice", 25);
+        
+        // p1 = null would make object eligible for GC
+        // But doesn't guarantee immediate collection
+        
+        // Multiple references to same object
+        Person p2 = p1;  // Two references to same object
+        p1 = null;       // Object still reachable via p2
+        
+        p2 = null;       // Now object is eligible for GC
+        
+        // Request GC (not guaranteed to run immediately)
+        System.gc();  // Don't use in production!
+        
+        // Give GC time to run
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    // ========== MEMORY LEAK EXAMPLES ==========
+    
+    /**
+     * ❌ Memory Leak: Static collection keeps growing
+     */
+    static class LeakyCache {
+        private static Map<String, byte[]> cache = new HashMap<>();
+        
+        public static void addToCache(String key) {
+            // Allocates 1MB
+            byte[] data = new byte[1024 * 1024];
+            cache.put(key, data);
+            // Objects never removed - memory leak!
+        }
+    }
+    
+    /**
+     * ✅ Fixed: Bounded cache with size limit
+     */
+    static class BoundedCache {
+        private static final int MAX_SIZE = 100;
+        private static Map<String, byte[]> cache = new LinkedHashMap<String, byte[]>() {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry eldest) {
+                return size() > MAX_SIZE;
+            }
+        };
+        
+        public static void addToCache(String key) {
+            byte[] data = new byte[1024 * 1024];
+            cache.put(key, data);
+            // Oldest entries automatically removed when size exceeds MAX_SIZE
+        }
+    }
+    
+    /**
+     * ❌ Memory Leak: Listeners not removed
+     */
+    static class EventSource {
+        private List<EventListener> listeners = new ArrayList<>();
+        
+        public void addListener(EventListener listener) {
+            listeners.add(listener);
+            // If listener is never removed, it can't be GC'd
+        }
+        
+        public void removeListener(EventListener listener) {
+            listeners.remove(listener);
+        }
+    }
+    
+    interface EventListener {
+        void onEvent();
+    }
+    
+    // ========== WEAK REFERENCES ==========
+    
+    /**
+     * Weak references allow objects to be GC'd if only weakly referenced
+     * Useful for caches
+     */
+    public static void weakReferencesDemo() {
+        System.out.println("\\n=== Weak References ===\\n");
+        
+        // Strong reference - prevents GC
+        String strongRef = new String("Strong");
+        System.out.println("Strong ref: " + strongRef);
+        
+        // Weak reference - doesn't prevent GC
+        WeakReference<String> weakRef = new WeakReference<>(new String("Weak"));
+        System.out.println("Weak ref before GC: " + weakRef.get());
+        
+        // Request GC
+        System.gc();
+        
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        // Object may have been collected
+        System.out.println("Weak ref after GC: " + weakRef.get());
+    }
+    
+    /**
+     * WeakHashMap - entries removed when key is only weakly reachable
+     * Great for caches!
+     */
+    public static void weakHashMapDemo() {
+        System.out.println("\\n=== WeakHashMap ===\\n");
+        
+        WeakHashMap<String, Integer> cache = new WeakHashMap<>();
+        
+        String key1 = new String("key1");
+        String key2 = new String("key2");
+        
+        cache.put(key1, 100);
+        cache.put(key2, 200);
+        
+        System.out.println("Cache size before: " + cache.size());
+        System.out.println("key1 value: " + cache.get(key1));
+        
+        // Remove strong reference
+        key1 = null;
+        
+        // Request GC
+        System.gc();
+        
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        System.out.println("Cache size after GC: " + cache.size());
+        // key1 entry may have been removed
+    }
+    
+    // ========== SOFT REFERENCES ==========
+    
+    /**
+     * Soft references - GC'd only when memory is low
+     * Perfect for memory-sensitive caches
+     */
+    public static void softReferencesDemo() {
+        System.out.println("\\n=== Soft References ===\\n");
+        
+        // Create large object
+        byte[] largeObject = new byte[10 * 1024 * 1024];  // 10MB
+        
+        // Create soft reference
+        SoftReference<byte[]> softRef = new SoftReference<>(largeObject);
+        largeObject = null;  // Remove strong reference
+        
+        System.out.println("Soft ref (normal): " + (softRef.get() != null));
+        
+        // Even after GC, soft references aren't collected unless memory is low
+        System.gc();
+        
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        System.out.println("Soft ref (after GC): " + (softRef.get() != null));
+    }
+    
+    // ========== PHANTOM REFERENCES ==========
+    
+    /**
+     * Phantom references - for cleanup actions
+     * Object is already unreachable when phantom reference is enqueued
+     */
+    public static void phantomReferencesDemo() {
+        System.out.println("\\n=== Phantom References ===\\n");
+        
+        ReferenceQueue<String> refQueue = new ReferenceQueue<>();
+        
+        String obj = new String("Phantom");
+        PhantomReference<String> phantomRef = new PhantomReference<>(obj, refQueue);
+        
+        System.out.println("Phantom get: " + phantomRef.get());  // Always null!
+        
+        obj = null;  // Make object unreachable
+        System.gc();
+        
+        try {
+            Thread.sleep(100);
+            Reference<?> ref = refQueue.poll();
+            if (ref != null) {
+                System.out.println("Object has been finalized");
+                // Perform cleanup actions
+            }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    // ========== MEMORY MONITORING ==========
+    
+    public static void memoryInfo() {
+        System.out.println("\\n=== Memory Information ===\\n");
+        
+        Runtime runtime = Runtime.getRuntime();
+        
+        long maxMemory = runtime.maxMemory();        // Max heap size
+        long totalMemory = runtime.totalMemory();    // Current heap size
+        long freeMemory = runtime.freeMemory();      // Free memory in current heap
+        long usedMemory = totalMemory - freeMemory;  // Used memory
+        
+        System.out.println("Max Memory:   " + (maxMemory / 1024 / 1024) + " MB");
+        System.out.println("Total Memory: " + (totalMemory / 1024 / 1024) + " MB");
+        System.out.println("Free Memory:  " + (freeMemory / 1024 / 1024) + " MB");
+        System.out.println("Used Memory:  " + (usedMemory / 1024 / 1024) + " MB");
+        
+        // Number of processors
+        int processors = runtime.availableProcessors();
+        System.out.println("Processors: " + processors);
+    }
+    
+    // ========== BEST PRACTICES ==========
+    
+    /**
+     * ✅ GOOD: Explicitly nullify references in long-running methods
+     */
+    public static void goodPractice1() {
+        byte[] largeArray = new byte[10 * 1024 * 1024];  // 10MB
+        
+        // Process array
+        processArray(largeArray);
+        
+        // Explicitly set to null if method is long-running
+        largeArray = null;
+        
+        // More processing...
+        // Now largeArray can be GC'd even though method hasn't returned
+    }
+    
+    private static void processArray(byte[] array) {
+        // Process
+    }
+    
+    /**
+     * ✅ GOOD: Use try-with-resources for automatic cleanup
+     */
+    public static void goodPractice2() {
+        // Resources automatically closed
+        // No memory leaks from unclosed resources
+    }
+    
+    /**
+     * ✅ GOOD: Use StringBuilder for string concatenation in loops
+     */
+    public static void goodPractice3() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 1000; i++) {
+            sb.append(i);  // Efficient - single object
+        }
+        
+        // ❌ BAD: Creates 1000 String objects
+        // String result = "";
+        // for (int i = 0; i < 1000; i++) {
+        //     result += i;
+        // }
+    }
+    
+    public static void main(String[] args) {
+        stackVsHeap();
+        objectLifecycle();
+        weakReferencesDemo();
+        weakHashMapDemo();
+        softReferencesDemo();
+        phantomReferencesDemo();
+        memoryInfo();
+    }
+}`,
+        keyPoints: [
+          "Stack memory: stores primitive variables and object references (fast, automatic cleanup)",
+          "Heap memory: stores all objects (slower, managed by GC)",
+          "Young Generation: Most objects die young, frequent GC with short pauses",
+          "Old Generation: Long-lived objects, infrequent GC with longer pauses",
+          "Metaspace (Java 8+): Stores class metadata, replaces PermGen, grows dynamically",
+          "G1 GC is default since Java 9, good for predictable pause times and large heaps",
+          "Memory leaks occur when objects remain referenced but unused (static collections, listeners)",
+          "WeakReference: GC'd even if memory available (good for caches)",
+          "SoftReference: GC'd only when memory is low (better for caches)",
+          "PhantomReference: Used for cleanup actions before object is reclaimed",
+          "Use try-with-resources to prevent resource leaks",
+          "StringBuilder for string concatenation in loops (avoid creating many String objects)",
+          "Set large object references to null in long-running methods to enable earlier GC",
+          "Don't call System.gc() in production - let JVM decide when to GC",
+          "Use jvisualvm, jconsole, or YourKit to profile memory usage and detect leaks"
+        ]
+      }
+    ],
+    practiceProblems: [
+      { 
+        title: "Detect Memory Leak",
+        difficulty: "Medium", 
+        description: "Given a program that slowly consumes memory, identify and fix the memory leak using heap dumps and profiling.",
+        solution: "Use jvisualvm or jconsole to take heap dumps. Look for objects with growing instance counts. Common causes: static collections, listeners not removed, caches without bounds. Fix by removing references or using WeakHashMap."
+      },
+      { 
+        title: "Implement Memory-Efficient LRU Cache",
+        difficulty: "Hard", 
+        description: "Design an LRU cache that automatically evicts entries when memory is low, not just by count.",
+        solution: "Use SoftReference<V> for values in HashMap<K, SoftReference<V>>. When memory is low, JVM automatically clears soft references. Track access order with LinkedHashMap. Also implement max size limit as backup. Handle null from soft references."
+      },
+      { 
+        title: "Optimize Garbage Collection",
+        difficulty: "Hard", 
+        description: "Given a Java application with high GC pause times, tune JVM parameters to reduce pauses while maintaining throughput.",
+        solution: "Profile with GC logs (-Xlog:gc*). If young gen GC is frequent, increase -Xmn (young gen size). If full GCs are frequent, increase heap (-Xmx). Consider switching to G1 GC (-XX:+UseG1GC) or ZGC for low latency. Set target pause time with -XX:MaxGCPauseMillis. Monitor and iterate."
       }
     ]
   },
