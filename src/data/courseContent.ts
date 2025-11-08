@@ -28,686 +28,996 @@ export interface TopicContent {
 
 export const courseContent: Record<string, TopicContent> = {
   "core-java": {
-    overview: "Master the complete Java programming language from ground up. This comprehensive module covers everything from basic syntax to advanced features, preparing you to write production-ready Java applications. Java is the foundation of enterprise software development and a must-have skill for any SDE role.",
+    overview: "Master the complete Java programming language from ground up. This comprehensive guide covers everything from basic syntax to advanced concepts with detailed examples, outputs, and real-world use cases. Perfect for beginners and interview preparation.",
     sections: [
       {
-        title: "Introduction to Java Programming",
+        title: "1. Introduction to Java",
         image: javaFundamentals,
-        content: `Java is a powerful, platform-independent, object-oriented programming language developed by Sun Microsystems (now owned by Oracle) in 1995. The philosophy behind Java was "Write Once, Run Anywhere" (WORA), meaning compiled Java code can run on all platforms that support Java without recompilation.
+        content: `**Topic: Introduction to Java**
 
-**Why Java for SDE Roles?**
-Java dominates enterprise software development, Android app development, cloud computing, big data technologies, and distributed systems. Companies like Google, Amazon, Netflix, and LinkedIn heavily rely on Java for their backend systems. Understanding Java deeply is essential for cracking SDE interviews at top tech companies.
+**Explanation:**
+Java is a high-level, object-oriented programming language created by James Gosling at Sun Microsystems in 1995. It's designed to be platform-independent, meaning you can write code once and run it anywhere (Write Once, Run Anywhere - WORA). Java converts source code into bytecode that runs on the Java Virtual Machine (JVM), making it work on any device with JVM installed - Windows, Mac, Linux, etc.
 
-**Java Platform Architecture:**
-- **JDK (Java Development Kit)**: Complete toolkit for developing Java applications, includes JRE + development tools (javac compiler, debugger, etc.)
-- **JRE (Java Runtime Environment)**: Provides runtime environment to execute Java applications, includes JVM + core libraries
-- **JVM (Java Virtual Machine)**: Abstract machine that enables Java's platform independence by converting bytecode to machine-specific instructions
+**Why Learn Java?**
+- Used by 90% of Fortune 500 companies
+- Powers Android apps (billions of devices)
+- Backend of major websites: LinkedIn, Netflix, Amazon
+- High salary potential for Java developers
+- Strong community and extensive libraries
 
-**How Java Works:**
-1. Write Java source code (.java files)
-2. Java compiler (javac) converts source code to bytecode (.class files)
-3. JVM loads and executes bytecode
-4. JIT (Just-In-Time) compiler optimizes bytecode to native machine code during runtime
-
-**Java's Key Features:**
-- **Platform Independent**: Bytecode runs on any platform with JVM
-- **Object-Oriented**: Everything is an object (except primitives)
-- **Robust**: Strong memory management, exception handling, type checking
-- **Secure**: No explicit pointers, bytecode verification, security manager
-- **Multithreaded**: Built-in support for concurrent programming
-- **Distributed**: Rich APIs for networking and remote method invocation`,
+**Key Features:**
+1. **Simple:** Easy to learn, syntax similar to C/C++
+2. **Object-Oriented:** Everything revolves around objects and classes
+3. **Platform Independent:** Bytecode runs on any OS with JVM
+4. **Secure:** No pointers, bytecode verification
+5. **Robust:** Strong memory management, exception handling
+6. **Multithreaded:** Built-in support for concurrent programming`,
         keyPoints: [
-          "Java uses both compiler and interpreter - source code → bytecode → machine code",
-          "JVM provides automatic memory management through Garbage Collection",
-          "Java is strongly typed - all variables must have declared types",
-          "Platform independence achieved through JVM abstraction layer",
-          "Java 8+ introduced functional programming features (lambdas, streams)"
+          "Java is platform-independent through JVM abstraction",
+          "Source code (.java) → Bytecode (.class) → Machine code",
+          "Object-oriented programming is core to Java",
+          "Automatic garbage collection manages memory",
+          "Strongly typed - variables must have declared types"
         ]
       },
       {
-        title: "Java Basics & Syntax",
-        content: `Every Java program must have at least one class. The execution starts from the main method, which serves as the entry point. Java syntax is clean, readable, and strongly enforces type safety.
+        title: "2. JVM, JRE, and JDK",
+        content: `**Topic: Understanding JVM, JRE, and JDK**
 
-**Basic Program Structure:**
-A Java program consists of classes, and classes contain methods and variables. The 'public static void main(String[] args)' method is the starting point of execution.
+**Explanation:**
 
-**Data Types in Java:**
+**JVM (Java Virtual Machine):**
+- An abstract machine that executes Java bytecode
+- Provides platform independence
+- Handles memory management and garbage collection
+- Converts bytecode to machine-specific instructions
 
-**Primitive Types (8 types):**
-- byte: 8-bit signed integer (-128 to 127)
-- short: 16-bit signed integer (-32,768 to 32,767)
-- int: 32-bit signed integer (most commonly used for integers)
-- long: 64-bit signed integer (use 'L' suffix: 100L)
-- float: 32-bit floating point (use 'f' suffix: 3.14f)
-- double: 64-bit floating point (default for decimals)
-- char: 16-bit Unicode character ('A', 'b', '1')
-- boolean: true or false
+**JRE (Java Runtime Environment):**
+- JVM + Core Libraries + Other Components
+- Needed to RUN Java applications
+- Contains: JVM, Java class libraries, Java class loader
+- If you only want to run Java programs, install JRE
 
-**Reference Types:**
-- Classes, Interfaces, Arrays, Enums
-- Store references (memory addresses) to objects, not actual objects
-- Default value is null
+**JDK (Java Development Kit):**
+- JRE + Development Tools
+- Needed to DEVELOP Java applications
+- Contains: Compiler (javac), Debugger, JavaDoc, etc.
+- If you want to create Java programs, install JDK
 
-**Variables:**
-- **Local variables**: Declared inside methods, must be initialized before use
-- **Instance variables**: Declared in class but outside methods, get default values
-- **Static variables**: Class-level variables shared across all instances
+**Relationship:**
+\`\`\`
+JDK (Development Kit)
+  └── JRE (Runtime Environment)
+        └── JVM (Virtual Machine)
+\`\`\`
 
-**Operators:**
-- Arithmetic: +, -, *, /, % (modulo)
-- Relational: ==, !=, >, <, >=, <=
-- Logical: && (AND), || (OR), ! (NOT)
-- Assignment: =, +=, -=, *=, /=
-- Bitwise: &, |, ^, ~, <<, >>
-- Ternary: condition ? value1 : value2`,
-        codeExample: `// Complete Java Program Structure
-package com.example.basics;  // Package declaration (optional)
-
-import java.util.Scanner;     // Import statements
-
-/**
- * JavaBasics demonstrates core Java concepts
- * @author SDE Learner
- * @version 1.0
- */
-public class JavaBasics {
-    
-    // Static variable (class-level)
-    static int counter = 0;
-    
-    // Instance variable
-    private String name;
-    
-    /**
-     * Main method - entry point of program
-     * public: accessible from anywhere
-     * static: can be called without creating object
-     * void: doesn't return any value
-     * String[] args: command-line arguments
-     */
+**How Java Code Executes:**
+1. Write code: HelloWorld.java
+2. Compile: javac HelloWorld.java → HelloWorld.class (bytecode)
+3. Run: java HelloWorld → JVM executes bytecode
+4. JIT compiler converts bytecode to native machine code for speed`,
+        codeExample: `// First Java Program
+public class HelloWorld {
     public static void main(String[] args) {
-        // ========== VARIABLES AND DATA TYPES ==========
+        System.out.println("Hello, World!");
+        System.out.println("Welcome to Java Programming!");
+    }
+}
+
+/* Compilation and Execution:
+   Step 1: javac HelloWorld.java (creates HelloWorld.class)
+   Step 2: java HelloWorld (runs the program)
+*/`,
+        keyPoints: [
+          "JVM makes Java platform-independent",
+          "JRE is for running Java apps, JDK is for developing them",
+          "Bytecode is platform-independent intermediate code",
+          "JIT compiler improves performance at runtime",
+          "main() method is the entry point of Java programs"
+        ]
+      },
+      {
+        title: "3. Data Types and Variables",
+        content: `**Topic: Data Types and Variables**
+
+**Explanation:**
+Variables are containers that store data values. In Java, every variable must have a data type that defines what kind of data it can hold. Java has two categories of data types:
+
+**1. Primitive Data Types (8 types):**
+Built-in data types provided by Java
+
+| Type    | Size    | Range                        | Default | Example       |
+|---------|---------|------------------------------|---------|---------------|
+| byte    | 1 byte  | -128 to 127                 | 0       | byte b = 100  |
+| short   | 2 bytes | -32,768 to 32,767           | 0       | short s = 1000|
+| int     | 4 bytes | -2^31 to 2^31-1             | 0       | int i = 50000 |
+| long    | 8 bytes | -2^63 to 2^63-1             | 0L      | long l = 100000L |
+| float   | 4 bytes | ~7 decimal digits           | 0.0f    | float f = 5.75f |
+| double  | 8 bytes | ~15 decimal digits          | 0.0d    | double d = 19.99 |
+| char    | 2 bytes | 0 to 65,535 (Unicode)       | '\\u0000'| char c = 'A'  |
+| boolean | 1 bit   | true or false               | false   | boolean b = true |
+
+**2. Reference Data Types:**
+- Classes (String, Scanner, etc.)
+- Arrays
+- Interfaces
+
+**Variable Types:**
+1. **Local Variables:** Declared inside methods, must be initialized
+2. **Instance Variables:** Declared in class, get default values
+3. **Static Variables:** Shared across all instances`,
+        codeExample: `public class DataTypesExample {
+    // Instance variable
+    int instanceVar = 10;
+    
+    // Static variable
+    static String staticVar = "Shared";
+    
+    public static void main(String[] args) {
+        // ===== PRIMITIVE DATA TYPES =====
         
-        // Primitive types
-        byte age = 25;                    // 8-bit integer
-        short year = 2024;                // 16-bit integer
-        int salary = 1000000;             // 32-bit integer
-        long worldPopulation = 8000000000L;  // 64-bit (note the L)
+        // Integer types
+        byte myByte = 127;              // Max value for byte
+        short myShort = 32000;
+        int myInt = 2147483647;         // Most commonly used
+        long myLong = 9223372036854775807L;  // Note the 'L'
         
-        float percentage = 85.5f;         // 32-bit float (note the f)
-        double pi = 3.14159265359;        // 64-bit double
+        // Floating-point types
+        float myFloat = 5.99f;          // Note the 'f'
+        double myDouble = 19.99;        // Default for decimals
         
-        char grade = 'A';                 // Single character
-        boolean isPassed = true;          // true or false
+        // Character and boolean
+        char myChar = 'A';              // Single character
+        boolean myBoolean = true;       // true or false
         
-        // Reference types
-        String message = "Hello, Java!";  // String is immutable
-        int[] numbers = {1, 2, 3, 4, 5}; // Array
+        // ===== VARIABLE DECLARATION =====
+        
+        // Multiple variables of same type
+        int a = 5, b = 10, c = 15;
         
         // Type casting
-        int intValue = 100;
-        long longValue = intValue;        // Automatic widening
-        int backToInt = (int) longValue;  // Explicit narrowing
+        int intVal = 100;
+        double doubleVal = intVal;      // Automatic (widening)
+        System.out.println("Widening: " + doubleVal);
         
-        // ========== OPERATORS ==========
+        double d = 99.99;
+        int i = (int) d;                // Manual (narrowing)
+        System.out.println("Narrowing: " + i);
         
+        // ===== REFERENCE TYPES =====
+        
+        String name = "John Doe";       // String is a class
+        int[] numbers = {1, 2, 3, 4, 5}; // Array
+        
+        // Final variable (constant)
+        final double PI = 3.14159;
+        // PI = 3.14;  // Error! Cannot change final variable
+        
+        // Print all values
+        System.out.println("byte: " + myByte);
+        System.out.println("short: " + myShort);
+        System.out.println("int: " + myInt);
+        System.out.println("long: " + myLong);
+        System.out.println("float: " + myFloat);
+        System.out.println("double: " + myDouble);
+        System.out.println("char: " + myChar);
+        System.out.println("boolean: " + myBoolean);
+        System.out.println("String: " + name);
+    }
+}
+
+/* OUTPUT:
+Widening: 100.0
+Narrowing: 99
+byte: 127
+short: 32000
+int: 2147483647
+long: 9223372036854775807
+float: 5.99
+double: 19.99
+char: A
+boolean: true
+String: John Doe
+*/`,
+        keyPoints: [
+          "Java is strongly typed - all variables must have a type",
+          "int is most commonly used for whole numbers",
+          "Use 'L' suffix for long, 'f' suffix for float",
+          "char uses single quotes, String uses double quotes",
+          "Variables must be initialized before use",
+          "final keyword makes variables constant (unchangeable)",
+          "Widening conversion (small → large) is automatic",
+          "Narrowing conversion (large → small) needs explicit casting"
+        ]
+      },
+      {
+        title: "4. Operators in Java",
+        content: `**Topic: Operators**
+
+**Explanation:**
+Operators are special symbols that perform operations on variables and values. Java supports various types of operators:
+
+**1. Arithmetic Operators:** +, -, *, /, % (modulo)
+**2. Assignment Operators:** =, +=, -=, *=, /=, %=
+**3. Comparison Operators:** ==, !=, >, <, >=, <=
+**4. Logical Operators:** && (AND), || (OR), ! (NOT)
+**5. Unary Operators:** ++, --, +, -, !
+**6. Ternary Operator:** condition ? value1 : value2
+**7. Bitwise Operators:** &, |, ^, ~, <<, >>, >>>
+
+**Operator Precedence (High to Low):**
+1. Postfix: expr++, expr--
+2. Unary: ++expr, --expr, +expr, -expr, !
+3. Multiplicative: *, /, %
+4. Additive: +, -
+5. Relational: <, >, <=, >=
+6. Equality: ==, !=
+7. Logical AND: &&
+8. Logical OR: ||
+9. Ternary: ? :
+10. Assignment: =, +=, -=, etc.`,
+        codeExample: `public class OperatorsExample {
+    public static void main(String[] args) {
+        // ===== ARITHMETIC OPERATORS =====
         int a = 10, b = 3;
-        System.out.println("Addition: " + (a + b));       // 13
-        System.out.println("Division: " + (a / b));       // 3 (integer division)
-        System.out.println("Modulo: " + (a % b));         // 1
         
-        // Increment/Decrement
+        System.out.println("=== Arithmetic ===");
+        System.out.println("a + b = " + (a + b));   // 13
+        System.out.println("a - b = " + (a - b));   // 7
+        System.out.println("a * b = " + (a * b));   // 30
+        System.out.println("a / b = " + (a / b));   // 3 (integer division)
+        System.out.println("a % b = " + (a % b));   // 1 (remainder)
+        
+        // Division behavior
+        System.out.println("10 / 3 = " + (10 / 3));       // 3
+        System.out.println("10.0 / 3 = " + (10.0 / 3));   // 3.333...
+        
+        // ===== ASSIGNMENT OPERATORS =====
+        System.out.println("\\n=== Assignment ===");
         int x = 5;
-        System.out.println("Post-increment: " + x++);  // Prints 5, then x becomes 6
-        System.out.println("Pre-increment: " + ++x);   // x becomes 7, then prints 7
+        System.out.println("x = " + x);          // 5
         
-        // Ternary operator
-        String result = (age >= 18) ? "Adult" : "Minor";
+        x += 3;  // Same as: x = x + 3
+        System.out.println("x += 3: " + x);      // 8
         
-        // ========== CONTROL FLOW ==========
+        x -= 2;  // Same as: x = x - 2
+        System.out.println("x -= 2: " + x);      // 6
         
-        // If-else statement
-        int score = 85;
-        if (score >= 90) {
-            System.out.println("Grade: A");
-        } else if (score >= 80) {
-            System.out.println("Grade: B");
-        } else if (score >= 70) {
-            System.out.println("Grade: C");
+        x *= 2;  // Same as: x = x * 2
+        System.out.println("x *= 2: " + x);      // 12
+        
+        x /= 3;  // Same as: x = x / 3
+        System.out.println("x /= 3: " + x);      // 4
+        
+        // ===== UNARY OPERATORS =====
+        System.out.println("\\n=== Unary ===");
+        int num = 5;
+        
+        // Post-increment: use current value, then increment
+        System.out.println("num++ = " + num++);  // Prints 5, then num becomes 6
+        System.out.println("Now num = " + num);  // 6
+        
+        // Pre-increment: increment first, then use value
+        System.out.println("++num = " + ++num);  // num becomes 7, then prints 7
+        
+        // Post-decrement
+        System.out.println("num-- = " + num--);  // Prints 7, then num becomes 6
+        
+        // Pre-decrement
+        System.out.println("--num = " + --num);  // num becomes 5, then prints 5
+        
+        // ===== COMPARISON OPERATORS =====
+        System.out.println("\\n=== Comparison ===");
+        int p = 10, q = 20;
+        
+        System.out.println("p == q: " + (p == q));  // false
+        System.out.println("p != q: " + (p != q));  // true
+        System.out.println("p > q: " + (p > q));    // false
+        System.out.println("p < q: " + (p < q));    // true
+        System.out.println("p >= q: " + (p >= q));  // false
+        System.out.println("p <= q: " + (p <= q));  // true
+        
+        // ===== LOGICAL OPERATORS =====
+        System.out.println("\\n=== Logical ===");
+        boolean t = true, f = false;
+        
+        System.out.println("t && f: " + (t && f));  // false (AND)
+        System.out.println("t || f: " + (t || f));  // true (OR)
+        System.out.println("!t: " + (!t));          // false (NOT)
+        
+        // Short-circuit evaluation
+        int z = 5;
+        if (z > 0 && ++z > 5) {  // Second part not evaluated if first is false
+            System.out.println("Both true");
+        }
+        System.out.println("z = " + z);  // Still 6 because first condition was true
+        
+        // ===== TERNARY OPERATOR =====
+        System.out.println("\\n=== Ternary ===");
+        int age = 20;
+        String status = (age >= 18) ? "Adult" : "Minor";
+        System.out.println("Status: " + status);  // Adult
+        
+        // Nested ternary
+        int marks = 85;
+        String grade = (marks >= 90) ? "A" : 
+                       (marks >= 80) ? "B" : 
+                       (marks >= 70) ? "C" : "D";
+        System.out.println("Grade: " + grade);  // B
+        
+        // ===== BITWISE OPERATORS =====
+        System.out.println("\\n=== Bitwise ===");
+        int m = 5;   // Binary: 0101
+        int n = 3;   // Binary: 0011
+        
+        System.out.println("m & n: " + (m & n));   // 1 (0001)
+        System.out.println("m | n: " + (m | n));   // 7 (0111)
+        System.out.println("m ^ n: " + (m ^ n));   // 6 (0110)
+        System.out.println("~m: " + (~m));         // -6
+        System.out.println("m << 1: " + (m << 1)); // 10 (multiply by 2)
+        System.out.println("m >> 1: " + (m >> 1)); // 2 (divide by 2)
+    }
+}
+
+/* OUTPUT:
+=== Arithmetic ===
+a + b = 13
+a - b = 7
+a * b = 30
+a / b = 3
+a % b = 1
+10 / 3 = 3
+10.0 / 3 = 3.3333333333333335
+
+=== Assignment ===
+x = 5
+x += 3: 8
+x -= 2: 6
+x *= 2: 12
+x /= 3: 4
+
+=== Unary ===
+num++ = 5
+Now num = 6
+++num = 7
+num-- = 7
+--num = 5
+
+=== Comparison ===
+p == q: false
+p != q: true
+p > q: false
+p < q: true
+p >= q: false
+p <= q: true
+
+=== Logical ===
+t && f: false
+t || f: true
+!t: false
+z = 6
+
+=== Ternary ===
+Status: Adult
+Grade: B
+
+=== Bitwise ===
+m & n: 1
+m | n: 7
+m ^ n: 6
+~m: -6
+m << 1: 10
+m >> 1: 2
+*/`,
+        keyPoints: [
+          "Modulo (%) gives remainder of division",
+          "Integer division truncates: 10/3 = 3, not 3.33",
+          "Post-increment (x++) uses value first, then increments",
+          "Pre-increment (++x) increments first, then uses value",
+          "Use equals() for String comparison, not ==",
+          "Logical AND (&&) and OR (||) use short-circuit evaluation",
+          "Ternary operator is shorthand for if-else",
+          "Left shift (<<) multiplies by 2, right shift (>>) divides by 2"
+        ]
+      },
+      {
+        title: "5. Control Statements - if, switch, loops",
+        content: `**Topic: Control Statements**
+
+**Explanation:**
+Control statements alter the flow of program execution. They allow you to make decisions and repeat code blocks.
+
+**Decision Making Statements:**
+1. **if statement:** Execute code if condition is true
+2. **if-else statement:** Execute one block if true, another if false
+3. **if-else-if ladder:** Test multiple conditions
+4. **switch statement:** Multi-way branch based on value
+5. **Ternary operator:** Shorthand for if-else
+
+**Loop Statements:**
+1. **for loop:** When you know number of iterations
+2. **while loop:** When condition-based looping
+3. **do-while loop:** Execute at least once
+4. **enhanced for loop:** For iterating arrays/collections
+
+**Jump Statements:**
+1. **break:** Exit loop or switch
+2. **continue:** Skip current iteration
+3. **return:** Exit method`,
+        codeExample: `public class ControlStatements {
+    public static void main(String[] args) {
+        // ===== IF STATEMENT =====
+        System.out.println("=== if Statement ===");
+        int age = 18;
+        
+        if (age >= 18) {
+            System.out.println("You are eligible to vote");
+        }
+        
+        // ===== IF-ELSE STATEMENT =====
+        System.out.println("\\n=== if-else Statement ===");
+        int number = 10;
+        
+        if (number % 2 == 0) {
+            System.out.println(number + " is even");
         } else {
-            System.out.println("Grade: D");
+            System.out.println(number + " is odd");
         }
         
-        // Switch statement (Java 14+ enhanced syntax)
-        String day = "Monday";
-        String typeOfDay = switch (day) {
-            case "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" -> "Weekday";
-            case "Saturday", "Sunday" -> "Weekend";
-            default -> "Invalid day";
+        // ===== IF-ELSE-IF LADDER =====
+        System.out.println("\\n=== if-else-if Ladder ===");
+        int marks = 85;
+        
+        if (marks >= 90) {
+            System.out.println("Grade: A+ (Excellent!)");
+        } else if (marks >= 80) {
+            System.out.println("Grade: A (Very Good!)");
+        } else if (marks >= 70) {
+            System.out.println("Grade: B (Good!)");
+        } else if (marks >= 60) {
+            System.out.println("Grade: C (Average)");
+        } else {
+            System.out.println("Grade: F (Fail)");
+        }
+        
+        // ===== NESTED IF =====
+        System.out.println("\\n=== Nested if ===");
+        int num = 15;
+        
+        if (num > 0) {
+            if (num % 2 == 0) {
+                System.out.println(num + " is positive and even");
+            } else {
+                System.out.println(num + " is positive and odd");
+            }
+        } else {
+            System.out.println(num + " is negative");
+        }
+        
+        // ===== SWITCH STATEMENT (Traditional) =====
+        System.out.println("\\n=== Switch Statement (Traditional) ===");
+        int day = 3;
+        String dayName;
+        
+        switch (day) {
+            case 1:
+                dayName = "Monday";
+                break;
+            case 2:
+                dayName = "Tuesday";
+                break;
+            case 3:
+                dayName = "Wednesday";
+                break;
+            case 4:
+                dayName = "Thursday";
+                break;
+            case 5:
+                dayName = "Friday";
+                break;
+            case 6:
+                dayName = "Saturday";
+                break;
+            case 7:
+                dayName = "Sunday";
+                break;
+            default:
+                dayName = "Invalid day";
+        }
+        System.out.println("Day: " + dayName);
+        
+        // ===== SWITCH EXPRESSION (Java 14+) =====
+        System.out.println("\\n=== Switch Expression (Java 14+) ===");
+        String month = "March";
+        int daysInMonth = switch (month) {
+            case "January", "March", "May", "July", "August", "October", "December" -> 31;
+            case "April", "June", "September", "November" -> 30;
+            case "February" -> 28;
+            default -> -1;
         };
+        System.out.println("Days in " + month + ": " + daysInMonth);
         
-        // ========== LOOPS ==========
-        
-        // For loop
-        for (int i = 0; i < 5; i++) {
-            System.out.println("Iteration: " + i);
+        // ===== FOR LOOP =====
+        System.out.println("\\n=== for Loop ===");
+        for (int i = 1; i <= 5; i++) {
+            System.out.println("Iteration " + i);
         }
         
-        // Enhanced for loop (for-each)
-        String[] languages = {"Java", "Python", "JavaScript"};
-        for (String lang : languages) {
-            System.out.println("Language: " + lang);
+        // Print even numbers from 2 to 10
+        System.out.println("Even numbers:");
+        for (int i = 2; i <= 10; i += 2) {
+            System.out.print(i + " ");
         }
+        System.out.println();
         
-        // While loop
-        int count = 0;
-        while (count < 3) {
+        // ===== WHILE LOOP =====
+        System.out.println("\\n=== while Loop ===");
+        int count = 1;
+        while (count <= 5) {
             System.out.println("Count: " + count);
             count++;
         }
         
-        // Do-while loop (executes at least once)
-        int num = 0;
+        // ===== DO-WHILE LOOP =====
+        System.out.println("\\n=== do-while Loop ===");
+        int n = 1;
         do {
-            System.out.println("Number: " + num);
-            num++;
-        } while (num < 3);
+            System.out.println("Number: " + n);
+            n++;
+        } while (n <= 5);
         
-        // ========== STRING OPERATIONS ==========
+        // Do-while executes at least once
+        System.out.println("\\nExecutes at least once:");
+        int x = 10;
+        do {
+            System.out.println("x = " + x);
+        } while (x < 5);  // Condition false, but body executes once
         
-        String str1 = "Hello";
-        String str2 = "World";
+        // ===== ENHANCED FOR LOOP (for-each) =====
+        System.out.println("\\n=== Enhanced for Loop ===");
+        String[] fruits = {"Apple", "Banana", "Cherry", "Date"};
         
-        // String concatenation
-        String combined = str1 + " " + str2;
+        for (String fruit : fruits) {
+            System.out.println("Fruit: " + fruit);
+        }
         
-        // String methods
-        System.out.println(combined.length());           // 11
-        System.out.println(combined.toUpperCase());      // HELLO WORLD
-        System.out.println(combined.substring(0, 5));    // Hello
-        System.out.println(combined.contains("World"));  // true
-        System.out.println(combined.replace("World", "Java")); // Hello Java
+        // ===== NESTED LOOPS =====
+        System.out.println("\\n=== Nested Loops ===");
+        System.out.println("Multiplication Table:");
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= 5; j++) {
+                System.out.print((i * j) + "\\t");
+            }
+            System.out.println();
+        }
         
-        // String comparison (IMPORTANT!)
-        String s1 = "Hello";
-        String s2 = "Hello";
-        String s3 = new String("Hello");
+        // ===== BREAK STATEMENT =====
+        System.out.println("\\n=== break Statement ===");
+        for (int i = 1; i <= 10; i++) {
+            if (i == 6) {
+                System.out.println("Breaking at i = " + i);
+                break;  // Exit loop
+            }
+            System.out.println(i);
+        }
         
-        System.out.println(s1 == s2);        // true (same reference in string pool)
-        System.out.println(s1 == s3);        // false (different objects)
-        System.out.println(s1.equals(s3));   // true (same content)
+        // ===== CONTINUE STATEMENT =====
+        System.out.println("\\n=== continue Statement ===");
+        for (int i = 1; i <= 10; i++) {
+            if (i % 2 == 0) {
+                continue;  // Skip even numbers
+            }
+            System.out.println("Odd number: " + i);
+        }
         
-        // StringBuilder for mutable strings
-        StringBuilder sb = new StringBuilder("Java");
-        sb.append(" Programming");
-        sb.insert(4, " 17");
-        sb.delete(0, 4);
-        System.out.println(sb.toString());   // " 17 Programming"
+        // ===== LABELED BREAK (for nested loops) =====
+        System.out.println("\\n=== Labeled break ===");
+        outerLoop:
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= 3; j++) {
+                if (i == 2 && j == 2) {
+                    System.out.println("Breaking outer loop at i=" + i + ", j=" + j);
+                    break outerLoop;  // Break outer loop
+                }
+                System.out.println("i=" + i + ", j=" + j);
+            }
+        }
+    }
+}
+
+/* OUTPUT:
+=== if Statement ===
+You are eligible to vote
+
+=== if-else Statement ===
+10 is even
+
+=== if-else-if Ladder ===
+Grade: A (Very Good!)
+
+=== Nested if ===
+15 is positive and odd
+
+=== Switch Statement (Traditional) ===
+Day: Wednesday
+
+=== Switch Expression (Java 14+) ===
+Days in March: 31
+
+=== for Loop ===
+Iteration 1
+Iteration 2
+Iteration 3
+Iteration 4
+Iteration 5
+Even numbers:
+2 4 6 8 10 
+
+=== while Loop ===
+Count: 1
+Count: 2
+Count: 3
+Count: 4
+Count: 5
+
+=== do-while Loop ===
+Number: 1
+Number: 2
+Number: 3
+Number: 4
+Number: 5
+
+Executes at least once:
+x = 10
+
+=== Enhanced for Loop ===
+Fruit: Apple
+Fruit: Banana
+Fruit: Cherry
+Fruit: Date
+
+=== Nested Loops ===
+Multiplication Table:
+1	2	3	4	5	
+2	4	6	8	10	
+3	6	9	12	15	
+
+=== break Statement ===
+1
+2
+3
+4
+5
+Breaking at i = 6
+
+=== continue Statement ===
+Odd number: 1
+Odd number: 3
+Odd number: 5
+Odd number: 7
+Odd number: 9
+
+=== Labeled break ===
+i=1, j=1
+i=1, j=2
+i=1, j=3
+i=2, j=1
+Breaking outer loop at i=2, j=2
+*/`,
+        keyPoints: [
+          "Use if-else for binary decisions, switch for multiple options",
+          "Switch in Java 14+ supports expressions and multiple labels",
+          "for loop is best when iterations are known",
+          "while loop is best when condition-based",
+          "do-while executes at least once (condition checked at end)",
+          "Enhanced for loop (for-each) is cleaner for arrays/collections",
+          "break exits loop/switch completely",
+          "continue skips current iteration and continues with next",
+          "Labeled break/continue useful for nested loops",
+          "Always include break in switch cases to avoid fall-through"
+        ]
+      },
+      {
+        title: "6. Arrays in Java",
+        content: `**Topic: Arrays**
+
+**Explanation:**
+An array is a container object that holds a fixed number of values of a single type. Arrays are used to store multiple values in a single variable, instead of declaring separate variables for each value. Arrays in Java are:
+- Fixed in size (once created, size cannot change)
+- Zero-indexed (first element is at index 0)
+- Can store primitives or objects
+- Stored in contiguous memory locations
+
+**Types of Arrays:**
+1. **Single-dimensional array:** Linear collection of elements
+2. **Multi-dimensional array:** Array of arrays (like matrix)
+3. **Jagged array:** Array where each row can have different number of columns
+
+**Common Array Operations:**
+- Declaration
+- Initialization
+- Accessing elements
+- Modifying elements
+- Iterating/Traversing
+- Sorting and Searching
+- Copying arrays`,
+        codeExample: `import java.util.Arrays;
+
+public class ArraysExample {
+    public static void main(String[] args) {
+        // ===== ARRAY DECLARATION AND INITIALIZATION =====
+        System.out.println("=== Array Declaration ===");
         
-        // ========== ARRAYS ==========
+        // Method 1: Declare and allocate memory
+        int[] numbers = new int[5];  // Array of 5 integers, default values = 0
         
-        // Array declaration and initialization
-        int[] arr1 = new int[5];              // Array of size 5, default values 0
-        int[] arr2 = {1, 2, 3, 4, 5};        // Array literal
+        // Method 2: Declare and initialize
+        int[] scores = {95, 87, 92, 78, 88};
         
-        // Accessing elements
-        System.out.println(arr2[0]);          // 1 (zero-indexed)
-        arr2[2] = 10;                         // Modify element
+        // Method 3: Declare, allocate, and initialize
+        String[] names = new String[] {"Alice", "Bob", "Charlie"};
         
-        // Array length
-        System.out.println(arr2.length);      // 5
+        // Alternative syntax (less common)
+        int marks[] = {100, 90, 80};
         
-        // Multi-dimensional arrays
+        // ===== ACCESSING ARRAY ELEMENTS =====
+        System.out.println("\\n=== Accessing Elements ===");
+        System.out.println("First score: " + scores[0]);      // 95
+        System.out.println("Third score: " + scores[2]);      // 92
+        System.out.println("Last score: " + scores[scores.length - 1]);  // 88
+        
+        // ===== MODIFYING ARRAY ELEMENTS =====
+        System.out.println("\\n=== Modifying Elements ===");
+        scores[1] = 90;  // Change second element
+        System.out.println("Updated second score: " + scores[1]);
+        
+        // ===== ARRAY LENGTH =====
+        System.out.println("\\n=== Array Length ===");
+        System.out.println("Number of scores: " + scores.length);
+        
+        // ===== ITERATING ARRAYS =====
+        System.out.println("\\n=== Iterating Arrays ===");
+        
+        // Method 1: Traditional for loop
+        System.out.println("Using for loop:");
+        for (int i = 0; i < scores.length; i++) {
+            System.out.println("Score[" + i + "] = " + scores[i]);
+        }
+        
+        // Method 2: Enhanced for loop (for-each)
+        System.out.println("\\nUsing for-each loop:");
+        for (int score : scores) {
+            System.out.println("Score: " + score);
+        }
+        
+        // Method 3: Using Arrays.toString()
+        System.out.println("\\nUsing Arrays.toString():");
+        System.out.println(Arrays.toString(scores));
+        
+        // ===== MULTI-DIMENSIONAL ARRAYS =====
+        System.out.println("\\n=== Multi-dimensional Arrays ===");
+        
+        // 2D array (matrix)
         int[][] matrix = {
             {1, 2, 3},
             {4, 5, 6},
             {7, 8, 9}
         };
-        System.out.println(matrix[1][2]);     // 6
         
-        // Iterating arrays
-        for (int i = 0; i < arr2.length; i++) {
-            System.out.println(arr2[i]);
+        System.out.println("2D Array:");
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                System.out.print(matrix[i][j] + " ");
+            }
+            System.out.println();
         }
+        
+        // Accessing 2D array element
+        System.out.println("Element at [1][2]: " + matrix[1][2]);  // 6
+        
+        // ===== JAGGED ARRAYS =====
+        System.out.println("\\n=== Jagged Arrays ===");
+        int[][] jaggedArray = new int[3][];
+        jaggedArray[0] = new int[2];  // First row has 2 columns
+        jaggedArray[1] = new int[4];  // Second row has 4 columns
+        jaggedArray[2] = new int[3];  // Third row has 3 columns
+        
+        // ===== ARRAY OPERATIONS =====
+        System.out.println("\\n=== Array Operations ===");
+        
+        // 1. Finding minimum and maximum
+        int[] nums = {45, 23, 67, 12, 89, 34};
+        int min = nums[0], max = nums[0];
+        
+        for (int num : nums) {
+            if (num < min) min = num;
+            if (num > max) max = num;
+        }
+        System.out.println("Min: " + min + ", Max: " + max);
+        
+        // 2. Sum and Average
+        int sum = 0;
+        for (int num : nums) {
+            sum += num;
+        }
+        double average = (double) sum / nums.length;
+        System.out.println("Sum: " + sum + ", Average: " + average);
+        
+        // 3. Reverse an array
+        System.out.println("\\nOriginal: " + Arrays.toString(nums));
+        for (int i = 0; i < nums.length / 2; i++) {
+            int temp = nums[i];
+            nums[i] = nums[nums.length - 1 - i];
+            nums[nums.length - 1 - i] = temp;
+        }
+        System.out.println("Reversed: " + Arrays.toString(nums));
+        
+        // ===== ARRAY UTILITY METHODS (java.util.Arrays) =====
+        System.out.println("\\n=== Arrays Utility Methods ===");
+        
+        int[] data = {5, 2, 8, 1, 9, 3};
+        
+        // Sorting
+        Arrays.sort(data);
+        System.out.println("Sorted: " + Arrays.toString(data));
+        
+        // Binary search (array must be sorted)
+        int index = Arrays.binarySearch(data, 8);
+        System.out.println("Index of 8: " + index);
+        
+        // Copying arrays
+        int[] copy1 = Arrays.copyOf(data, data.length);
+        int[] copy2 = data.clone();
+        
+        // Fill array with value
+        int[] filled = new int[5];
+        Arrays.fill(filled, 10);
+        System.out.println("Filled array: " + Arrays.toString(filled));
+        
+        // Compare arrays
+        int[] arr1 = {1, 2, 3};
+        int[] arr2 = {1, 2, 3};
+        boolean equal = Arrays.equals(arr1, arr2);
+        System.out.println("Arrays equal: " + equal);
+        
+        // ===== COMMON ARRAY PROBLEMS =====
+        System.out.println("\\n=== Common Array Problems ===");
+        
+        // Problem 1: Find second largest element
+        int[] elements = {12, 35, 1, 10, 34, 1};
+        int largest = Integer.MIN_VALUE;
+        int secondLargest = Integer.MIN_VALUE;
+        
+        for (int elem : elements) {
+            if (elem > largest) {
+                secondLargest = largest;
+                largest = elem;
+            } else if (elem > secondLargest && elem != largest) {
+                secondLargest = elem;
+            }
+        }
+        System.out.println("Second largest: " + secondLargest);
+        
+        // Problem 2: Remove duplicates (for sorted array)
+        int[] sortedArr = {1, 1, 2, 2, 3, 4, 4, 5};
+        int uniqueCount = 1;
+        for (int i = 1; i < sortedArr.length; i++) {
+            if (sortedArr[i] != sortedArr[i - 1]) {
+                sortedArr[uniqueCount] = sortedArr[i];
+                uniqueCount++;
+            }
+        }
+        System.out.print("Array without duplicates: ");
+        for (int i = 0; i < uniqueCount; i++) {
+            System.out.print(sortedArr[i] + " ");
+        }
+        System.out.println();
+        
+        // Problem 3: Rotate array by K positions
+        int[] rotateArr = {1, 2, 3, 4, 5};
+        int k = 2;
+        System.out.println("Original: " + Arrays.toString(rotateArr));
+        rotateArray(rotateArr, k);
+        System.out.println("After rotating by " + k + ": " + Arrays.toString(rotateArr));
     }
     
-    /**
-     * Method demonstrating various concepts
-     */
-    public static int calculateSum(int a, int b) {
-        return a + b;  // Return statement
+    // Helper method to rotate array
+    static void rotateArray(int[] arr, int k) {
+        int n = arr.length;
+        k = k % n;  // Handle k > n
+        
+        // Reverse entire array
+        reverse(arr, 0, n - 1);
+        // Reverse first k elements
+        reverse(arr, 0, k - 1);
+        // Reverse remaining elements
+        reverse(arr, k, n - 1);
     }
     
-    /**
-     * Method with variable arguments (varargs)
-     */
-    public static int sum(int... numbers) {
-        int total = 0;
-        for (int num : numbers) {
-            total += num;
+    static void reverse(int[] arr, int start, int end) {
+        while (start < end) {
+            int temp = arr[start];
+            arr[start] = arr[end];
+            arr[end] = temp;
+            start++;
+            end--;
         }
-        return total;
     }
-}`,
+}
+
+/* OUTPUT:
+=== Array Declaration ===
+
+=== Accessing Elements ===
+First score: 95
+Third score: 92
+Last score: 88
+
+=== Modifying Elements ===
+Updated second score: 90
+
+=== Array Length ===
+Number of scores: 5
+
+=== Iterating Arrays ===
+Using for loop:
+Score[0] = 95
+Score[1] = 90
+Score[2] = 92
+Score[3] = 78
+Score[4] = 88
+
+Using for-each loop:
+Score: 95
+Score: 90
+Score: 92
+Score: 78
+Score: 88
+
+Using Arrays.toString():
+[95, 90, 92, 78, 88]
+
+=== Multi-dimensional Arrays ===
+2D Array:
+1 2 3 
+4 5 6 
+7 8 9 
+Element at [1][2]: 6
+
+=== Jagged Arrays ===
+
+=== Array Operations ===
+Min: 12, Max: 89
+Sum: 270, Average: 45.0
+
+Original: [45, 23, 67, 12, 89, 34]
+Reversed: [34, 89, 12, 67, 23, 45]
+
+=== Arrays Utility Methods ===
+Sorted: [1, 2, 3, 5, 8, 9]
+Index of 8: 4
+Filled array: [10, 10, 10, 10, 10]
+Arrays equal: true
+
+=== Common Array Problems ===
+Second largest: 34
+Array without duplicates: 1 2 3 4 5 
+Original: [1, 2, 3, 4, 5]
+After rotating by 2: [4, 5, 1, 2, 3]
+*/`,
         keyPoints: [
-          "Java is case-sensitive: 'Main' and 'main' are different",
-          "Statements must end with semicolon (;)",
-          "Strings are immutable; use StringBuilder/StringBuffer for mutable strings",
-          "Arrays have fixed size; use ArrayList for dynamic size",
-          "Always use .equals() for String comparison, not ==",
-          "Integer division truncates: 5/2 = 2, not 2.5",
-          "Variables must be initialized before use (compiler enforces this)",
-          "Switch statement in Java 14+ supports expressions and multiple labels"
+          "Arrays have fixed size - cannot grow or shrink after creation",
+          "Array index starts at 0, last index is length-1",
+          "ArrayIndexOutOfBoundsException thrown for invalid index",
+          "Arrays.toString() converts array to readable string",
+          "Arrays.sort() sorts in ascending order (O(n log n))",
+          "Binary search requires sorted array",
+          "Use enhanced for loop when you don't need index",
+          "Multi-dimensional arrays are arrays of arrays",
+          "Array is passed by reference to methods",
+          "Use ArrayList for dynamic size collections"
         ]
       },
-      {
-        title: "Object-Oriented Programming Principles",
-        content: `Java is fundamentally object-oriented. Understanding OOP is crucial not just for writing Java code, but for acing SDE interviews. The four pillars of OOP are: Encapsulation, Inheritance, Polymorphism, and Abstraction.
-
-**1. ENCAPSULATION:**
-Bundling data (variables) and methods that operate on that data within a single unit (class), while hiding internal implementation details. This is achieved using access modifiers:
-- **private**: Accessible only within the same class
-- **default** (no modifier): Accessible within the same package
-- **protected**: Accessible within package and subclasses
-- **public**: Accessible from anywhere
-
-Benefits: Data hiding, flexibility, maintainability, security
-
-**2. INHERITANCE:**
-Mechanism where one class (child/subclass) acquires properties and methods of another class (parent/superclass). Promotes code reusability and establishes IS-A relationship.
-
-- **Single Inheritance**: One class extends another
-- **Multilevel Inheritance**: A chain of inheritance (A → B → C)
-- **Hierarchical Inheritance**: Multiple classes extend one parent
-- **Multiple Inheritance**: NOT supported in Java through classes (use interfaces)
-
-Key keywords:
-- **extends**: For class inheritance
-- **super**: Access parent class members
-- **this**: Reference to current object
-
-**3. POLYMORPHISM:**
-"Many forms" - same method/operation behaves differently based on context.
-
-**Compile-time Polymorphism (Static):**
-- Method Overloading: Same method name, different parameters
-- Resolved at compile time
-
-**Runtime Polymorphism (Dynamic):**
-- Method Overriding: Child class provides specific implementation of parent method
-- Resolved at runtime using dynamic method dispatch
-- Enables loose coupling and flexibility
-
-**4. ABSTRACTION:**
-Hiding implementation details and showing only essential features. Achieved through:
-- **Abstract classes**: Can have abstract and concrete methods
-- **Interfaces**: All methods are abstract by default (until Java 8)
-
-**Abstract Class vs Interface:**
-- Abstract class: Partial abstraction, can have constructors, instance variables
-- Interface: Complete abstraction (traditionally), multiple inheritance support
-- Java 8+: Interfaces can have default and static methods
-- Java 9+: Interfaces can have private methods`,
-        codeExample: `// ========== ENCAPSULATION EXAMPLE ==========
-
-public class BankAccount {
-    // Private variables - cannot be accessed directly from outside
-    private String accountNumber;
-    private double balance;
-    private String accountHolder;
-    
-    // Constructor
-    public BankAccount(String accountNumber, String accountHolder, double initialBalance) {
-        this.accountNumber = accountNumber;
-        this.accountHolder = accountHolder;
-        this.balance = initialBalance;
-    }
-    
-    // Public getters - controlled access to private data
-    public String getAccountNumber() {
-        return accountNumber;
-    }
-    
-    public double getBalance() {
-        return balance;
-    }
-    
-    public String getAccountHolder() {
-        return accountHolder;
-    }
-    
-    // Public setters - controlled modification with validation
-    public void deposit(double amount) {
-        if (amount > 0) {
-            balance += amount;
-            System.out.println("Deposited: " + amount);
-        } else {
-            System.out.println("Invalid amount!");
-        }
-    }
-    
-    public void withdraw(double amount) {
-        if (amount > 0 && amount <= balance) {
-            balance -= amount;
-            System.out.println("Withdrawn: " + amount);
-        } else {
-            System.out.println("Insufficient balance or invalid amount!");
-        }
-    }
-    
-    // Private helper method
-    private void logTransaction(String type, double amount) {
-        System.out.println("Transaction: " + type + " - " + amount);
-    }
-}
-
-// ========== INHERITANCE EXAMPLE ==========
-
-// Parent class (Superclass)
-class Animal {
-    protected String name;
-    protected int age;
-    
-    public Animal(String name, int age) {
-        this.name = name;
-        this.age = age;
-    }
-    
-    // Method to be inherited
-    public void eat() {
-        System.out.println(name + " is eating");
-    }
-    
-    // Method to be overridden
-    public void makeSound() {
-        System.out.println("Animal makes a sound");
-    }
-    
-    public void displayInfo() {
-        System.out.println("Name: " + name + ", Age: " + age);
-    }
-}
-
-// Child class (Subclass)
-class Dog extends Animal {
-    private String breed;
-    
-    // Constructor must call parent constructor
-    public Dog(String name, int age, String breed) {
-        super(name, age);  // Call parent constructor
-        this.breed = breed;
-    }
-    
-    // Method Overriding - providing specific implementation
-    @Override
-    public void makeSound() {
-        System.out.println(name + " barks: Woof! Woof!");
-    }
-    
-    // New method specific to Dog
-    public void fetch() {
-        System.out.println(name + " is fetching the ball");
-    }
-    
-    // Overriding and extending parent method
-    @Override
-    public void displayInfo() {
-        super.displayInfo();  // Call parent method
-        System.out.println("Breed: " + breed);
-    }
-}
-
-class Cat extends Animal {
-    private boolean isIndoor;
-    
-    public Cat(String name, int age, boolean isIndoor) {
-        super(name, age);
-        this.isIndoor = isIndoor;
-    }
-    
-    @Override
-    public void makeSound() {
-        System.out.println(name + " meows: Meow!");
-    }
-    
-    public void scratch() {
-        System.out.println(name + " is scratching");
-    }
-}
-
-// ========== POLYMORPHISM EXAMPLE ==========
-
-class Calculator {
-    // Method Overloading (Compile-time Polymorphism)
-    
-    // Different number of parameters
-    public int add(int a, int b) {
-        return a + b;
-    }
-    
-    public int add(int a, int b, int c) {
-        return a + b + c;
-    }
-    
-    // Different types of parameters
-    public double add(double a, double b) {
-        return a + b;
-    }
-    
-    // Different order of parameters
-    public String add(String a, int b) {
-        return a + b;
-    }
-    
-    public String add(int a, String b) {
-        return a + b;
-    }
-}
-
-// Runtime Polymorphism Demonstration
-class PolymorphismDemo {
-    public static void main(String[] args) {
-        // Parent reference, child object
-        Animal animal1 = new Dog("Buddy", 3, "Golden Retriever");
-        Animal animal2 = new Cat("Whiskers", 2, true);
-        
-        // Polymorphic behavior - which method executes depends on actual object type
-        animal1.makeSound();  // Calls Dog's makeSound() -> "Buddy barks: Woof! Woof!"
-        animal2.makeSound();  // Calls Cat's makeSound() -> "Whiskers meows: Meow!"
-        
-        // This won't compile - parent reference can't access child-specific methods
-        // animal1.fetch();  // Error! Animal doesn't have fetch()
-        
-        // Type checking and casting
-        if (animal1 instanceof Dog) {
-            Dog dog = (Dog) animal1;  // Downcasting
-            dog.fetch();  // Now we can call Dog-specific method
-        }
-        
-        // Array of parent type holding different child objects
-        Animal[] animals = {
-            new Dog("Max", 5, "Labrador"),
-            new Cat("Luna", 1, false),
-            new Dog("Charlie", 2, "Beagle")
-        };
-        
-        // Polymorphic method calls
-        for (Animal animal : animals) {
-            animal.makeSound();  // Different behavior based on actual object
-        }
-    }
-}
-
-// ========== ABSTRACTION EXAMPLE ==========
-
-// Abstract class - cannot be instantiated
-abstract class Shape {
-    protected String color;
-    
-    public Shape(String color) {
-        this.color = color;
-    }
-    
-    // Abstract method - no implementation, must be overridden by child classes
-    public abstract double calculateArea();
-    public abstract double calculatePerimeter();
-    
-    // Concrete method - has implementation, can be used as-is or overridden
-    public void display() {
-        System.out.println("This is a " + color + " shape");
-        System.out.println("Area: " + calculateArea());
-        System.out.println("Perimeter: " + calculatePerimeter());
-    }
-}
-
-class Circle extends Shape {
-    private double radius;
-    
-    public Circle(String color, double radius) {
-        super(color);
-        this.radius = radius;
-    }
-    
-    @Override
-    public double calculateArea() {
-        return Math.PI * radius * radius;
-    }
-    
-    @Override
-    public double calculatePerimeter() {
-        return 2 * Math.PI * radius;
-    }
-}
-
-class Rectangle extends Shape {
-    private double length;
-    private double width;
-    
-    public Rectangle(String color, double length, double width) {
-        super(color);
-        this.length = length;
-        this.width = width;
-    }
-    
-    @Override
-    public double calculateArea() {
-        return length * width;
-    }
-    
-    @Override
-    public double calculatePerimeter() {
-        return 2 * (length + width);
-    }
-}
-
-// Interface - complete abstraction
-interface Drawable {
-    // All methods are public abstract by default
-    void draw();
-    
-    // Java 8+ default methods
-    default void print() {
-        System.out.println("Printing the drawable object");
-    }
-    
-    // Java 8+ static methods
-    static void showInfo() {
-        System.out.println("This is a Drawable interface");
-    }
-}
-
-interface Resizable {
-    void resize(double factor);
-}
-
-// A class can implement multiple interfaces (multiple inheritance)
-class Image implements Drawable, Resizable {
-    private String filename;
-    private int width;
-    private int height;
-    
-    public Image(String filename, int width, int height) {
-        this.filename = filename;
-        this.width = width;
-        this.height = height;
-    }
-    
-    @Override
-    public void draw() {
-        System.out.println("Drawing image: " + filename);
-    }
-    
-    @Override
-    public void resize(double factor) {
-        width *= factor;
-        height *= factor;
-        System.out.println("Resized to: " + width + "x" + height);
-    }
-}
-
-// ========== ADVANCED OOP CONCEPTS ==========
-
-// Final keyword
-final class ImmutableClass {
-    // final class cannot be extended
-    private final int value;  // final variable cannot be reassigned
-    
-    public ImmutableClass(int value) {
-        this.value = value;
-    }
-    
-    public int getValue() {
-        return value;
-    }
-    
-    // final method cannot be overridden
-    public final void display() {
-        System.out.println("Value: " + value);
-    }
-}
-
-// Static members
-class MathUtils {
-    // Static variable - shared across all instances
-    public static final double PI = 3.14159;
-    private static int callCount = 0;
-    
-    // Static method - can be called without creating object
-    public static int max(int a, int b) {
-        callCount++;
-        return (a > b) ? a : b;
-    }
-    
-    public static int getCallCount() {
-        return callCount;
-    }
-    
-    // Static block - executed once when class is loaded
-    static {
-        System.out.println("MathUtils class loaded");
-        callCount = 0;
-    }
-}
-
-// Usage:
-// int result = MathUtils.max(10, 20);  // No object needed
-// double pi = MathUtils.PI;`,
-        keyPoints: [
-          "Encapsulation provides data hiding and controlled access through getters/setters",
-          "Inheritance establishes IS-A relationship (Dog IS-A Animal)",
-          "Method overloading: same name, different signature (compile-time)",
-          "Method overriding: same signature in child class (runtime)",
-          "@Override annotation helps catch errors at compile time",
-          "Abstract classes can have 0-100% abstraction, interfaces traditionally 100%",
-          "A class can extend only one class but implement multiple interfaces",
-          "Use 'super' to access parent class members, 'this' for current class",
-          "Final classes can't be extended, final methods can't be overridden",
-          "Static members belong to class, not instances"
-        ]
-      },
-      {
-        title: "Collections Framework - Deep Dive",
-        content: `The Java Collections Framework is one of the most important topics for SDE interviews. It provides data structures and algorithms to store, retrieve, and manipulate groups of objects efficiently.
 
 **Collection Hierarchy:**
 
@@ -2806,9 +3116,7 @@ public class Java8FeaturesComplete {
         difficulty: "Hard", 
         description: "Implement Least Recently Used cache with O(1) get and put operations.",
         solution: "Use HashMap + Doubly LinkedList. HashMap for O(1) lookup, LinkedList for O(1) insertion/deletion"
-      }
-    ],
-    practiceProblems: [
+      },
       { 
         title: "Find First Unique Character",
         difficulty: "Easy", 
