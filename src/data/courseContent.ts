@@ -4651,475 +4651,2332 @@ public class MemoryManagementComplete {
     ]
   },
   "dsa": {
-    overview: "Data Structures and Algorithms form the core of technical coding interviews. Master these concepts to solve any coding problem efficiently. This module covers 20+ data structures, 30+ algorithms, and 100+ practice problems from easy to hard levels.",
+    overview: "Data Structures and Algorithms form the core of technical coding interviews. Master these concepts to solve any coding problem efficiently. This comprehensive module covers arrays, linked lists, trees, graphs, dynamic programming, and all essential algorithms with 100+ practice problems.",
     sections: [
       {
-        title: "Arrays and Strings - Foundation",
+        title: "1. Arrays and Strings",
         image: dataStructures,
-        content: `Arrays are the most fundamental data structure. Mastering array manipulation techniques is crucial for solving 60% of interview problems.
+        content: `**Core Concepts:**
+Arrays store elements in contiguous memory with O(1) random access. Strings in Java are immutable - use StringBuilder for modifications.
 
-**Array Characteristics:**
-- Fixed size (in Java, dynamic size with ArrayList)
-- Contiguous memory allocation
-- Random access in O(1) time
-- Cache-friendly due to locality of reference
+**Key Techniques:**
 
-**Common Array Patterns:**
-
-**1. Two Pointer Technique:**
-Used for problems involving pairs, reversing, or partitioning. Two pointers move towards each other or in the same direction.
-
-Use cases:
-- Finding pairs with target sum in sorted array
-- Removing duplicates
-- Reversing array
+**Two Pointer:** Use two pointers moving towards each other or same direction
+- Two Sum in sorted array
+- Remove duplicates
 - Container with most water
-- Three sum problem
 
-**2. Sliding Window:**
-Maintains a window that slides over data to find optimal solutions for subarray/substring problems.
+**Sliding Window:** Maintain a window over data for subarray problems
+- Fixed size: Max sum of k elements
+- Variable size: Longest substring without repeats
 
-Types:
-- Fixed-size window: Maximum sum of k consecutive elements
-- Variable-size window: Longest substring with k distinct characters
+**Kadane's Algorithm:** Find maximum subarray sum in O(n)
+- Key: maxEndingHere = max(arr[i], maxEndingHere + arr[i])
 
-Use cases:
-- Maximum/minimum sum subarray of size k
-- Longest substring without repeating characters
-- Minimum window substring
-- Permutation in string
+**Prefix Sum:** Precompute cumulative sums for O(1) range queries
+- Subarray sum equals K
+- Range sum query`,
+        codeExample: `// Two Pointer - Two Sum Sorted
+public int[] twoSum(int[] nums, int target) {
+    int left = 0, right = nums.length - 1;
+    while (left < right) {
+        int sum = nums[left] + nums[right];
+        if (sum == target) return new int[]{left, right};
+        else if (sum < target) left++;
+        else right--;
+    }
+    return new int[]{-1, -1};
+}
 
-**3. Kadane's Algorithm:**
-Find maximum sum contiguous subarray in O(n) time.
-Key insight: At each position, decide whether to extend current subarray or start new one.
+// Sliding Window - Max Sum Subarray of size K
+public int maxSum(int[] arr, int k) {
+    int windowSum = 0, maxSum = 0;
+    for (int i = 0; i < k; i++) windowSum += arr[i];
+    maxSum = windowSum;
+    
+    for (int i = k; i < arr.length; i++) {
+        windowSum = windowSum - arr[i - k] + arr[i];
+        maxSum = Math.max(maxSum, windowSum);
+    }
+    return maxSum;
+}
 
-**4. Prefix Sum:**
-Precompute cumulative sums to answer range queries in O(1) time after O(n) preprocessing.
+// Kadane's Algorithm - Maximum Subarray
+public int maxSubArray(int[] nums) {
+    int maxSoFar = nums[0], maxEndingHere = nums[0];
+    for (int i = 1; i < nums.length; i++) {
+        maxEndingHere = Math.max(nums[i], maxEndingHere + nums[i]);
+        maxSoFar = Math.max(maxSoFar, maxEndingHere);
+    }
+    return maxSoFar;
+}
 
-**5. Dutch National Flag:**
-Partition array into three sections in single pass (used in QuickSort).
+// Longest Substring Without Repeating Characters
+public int lengthOfLongestSubstring(String s) {
+    Map<Character, Integer> map = new HashMap<>();
+    int maxLen = 0, start = 0;
+    
+    for (int end = 0; end < s.length(); end++) {
+        char c = s.charAt(end);
+        if (map.containsKey(c) && map.get(c) >= start) {
+            start = map.get(c) + 1;
+        }
+        map.put(c, end);
+        maxLen = Math.max(maxLen, end - start + 1);
+    }
+    return maxLen;
+}`,
+        keyPoints: [
+          "Two pointers: O(n) solution for sorted array problems",
+          "Sliding window: Optimal for subarray/substring problems",
+          "Kadane's: Max subarray in one pass",
+          "Prefix sum: O(1) range queries after O(n) preprocessing",
+          "Use StringBuilder for string concatenation in loops"
+        ]
+      },
+      {
+        title: "2. Linked Lists",
+        content: `**Structure:**
+Node-based structure with data and next pointer. Each node points to next node, last points to null.
 
-**String Manipulation:**
-Strings in Java are immutable. Use StringBuilder for efficient concatenation.
+**Types:**
+- **Singly Linked:** One-way traversal (next pointer only)
+- **Doubly Linked:** Two-way traversal (prev and next pointers)
+- **Circular Linked:** Last node points to first node
 
-Common string problems:
-- Pattern matching (KMP, Rabin-Karp)
-- Palindrome checking
-- Anagram detection
-- Longest common substring/subsequence
-- String compression`,
-        codeExample: `public class ArraysAndStrings {
+**Common Patterns:**
+
+**Fast & Slow Pointers (Floyd's Cycle Detection):**
+- Fast moves 2 steps, slow moves 1 step
+- Detect cycle: If they meet, cycle exists
+- Find middle: When fast reaches end, slow at middle
+- Find cycle start: Reset one pointer to head after meeting
+
+**Reverse Linked List:**
+- Iterative: Use 3 pointers (prev, curr, next)
+- Recursive: Reverse rest, then adjust pointers
+
+**Merge Two Lists:**
+- Use dummy node, compare values, build merged list
+
+**Time Complexity:**
+- Access: O(n)
+- Insert/Delete at beginning: O(1)
+- Insert/Delete at end: O(n) singly, O(1) doubly with tail
+- Search: O(n)`,
+        codeExample: `class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+// Reverse Linked List - Iterative
+public ListNode reverseList(ListNode head) {
+    ListNode prev = null, curr = head;
     
-    // ========== TWO POINTER TECHNIQUE ==========
+    while (curr != null) {
+        ListNode nextTemp = curr.next;
+        curr.next = prev;
+        prev = curr;
+        curr = nextTemp;
+    }
+    return prev;
+}
+
+// Detect Cycle - Floyd's Algorithm
+public boolean hasCycle(ListNode head) {
+    ListNode slow = head, fast = head;
     
-    /**
-     * Two Sum II - Input array is sorted
-     * Find two numbers that add up to target
-     * Time: O(n), Space: O(1)
-     */
-    public static int[] twoSumSorted(int[] nums, int target) {
-        int left = 0, right = nums.length - 1;
-        
-        while (left < right) {
-            int sum = nums[left] + nums[right];
-            
-            if (sum == target) {
-                return new int[]{left + 1, right + 1};  // 1-indexed
-            } else if (sum < target) {
-                left++;  // Need larger sum
-            } else {
-                right--;  // Need smaller sum
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow == fast) return true;
+    }
+    return false;
+}
+
+// Find Middle Node
+public ListNode findMiddle(ListNode head) {
+    ListNode slow = head, fast = head;
+    
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow;
+}
+
+// Merge Two Sorted Lists
+public ListNode mergeTwoLists(ListNode l1, ListNode l2) {
+    ListNode dummy = new ListNode(0);
+    ListNode curr = dummy;
+    
+    while (l1 != null && l2 != null) {
+        if (l1.val <= l2.val) {
+            curr.next = l1;
+            l1 = l1.next;
+        } else {
+            curr.next = l2;
+            l2 = l2.next;
+        }
+        curr = curr.next;
+    }
+    
+    curr.next = (l1 != null) ? l1 : l2;
+    return dummy.next;
+}
+
+// Remove Nth Node From End
+public ListNode removeNthFromEnd(ListNode head, int n) {
+    ListNode dummy = new ListNode(0);
+    dummy.next = head;
+    ListNode first = dummy, second = dummy;
+    
+    // Move first n+1 steps ahead
+    for (int i = 0; i <= n; i++) {
+        first = first.next;
+    }
+    
+    // Move both until first reaches end
+    while (first != null) {
+        first = first.next;
+        second = second.next;
+    }
+    
+    second.next = second.next.next;
+    return dummy.next;
+}`,
+        keyPoints: [
+          "Fast & slow pointers detect cycles in O(n) time, O(1) space",
+          "Always use dummy node for operations that modify head",
+          "For nth from end: Move one pointer n steps ahead, then both together",
+          "Reverse: prev, curr, next pattern",
+          "LinkedList vs ArrayList: LL better for insertions/deletions, ArrayList better for random access"
+        ]
+      },
+      {
+        title: "3. Stacks and Queues",
+        content: `**Stack (LIFO - Last In First Out):**
+Push and pop from same end. Think of stack of plates.
+
+**Common Uses:**
+- Function call stack
+- Undo operations
+- Expression evaluation
+- Backtracking algorithms
+- Browser history
+
+**Queue (FIFO - First In First Out):**
+Enqueue at rear, dequeue from front. Think of line of people.
+
+**Types of Queues:**
+- **Simple Queue:** Basic FIFO
+- **Circular Queue:** Last position connected to first
+- **Priority Queue:** Elements with priority (implemented using heap)
+- **Deque (Double-ended):** Insert/delete from both ends
+
+**Common Patterns:**
+
+**Monotonic Stack:** Stack maintaining increasing/decreasing order
+- Next greater element
+- Stock span problem
+- Largest rectangle in histogram
+
+**Queue using Stacks:** Use 2 stacks to implement queue
+
+**Valid Parentheses:** Use stack to match opening/closing brackets`,
+        codeExample: `import java.util.*;
+
+// Valid Parentheses
+public boolean isValid(String s) {
+    Stack<Character> stack = new Stack<>();
+    Map<Character, Character> map = new HashMap<>();
+    map.put(')', '(');
+    map.put('}', '{');
+    map.put(']', '[');
+    
+    for (char c : s.toCharArray()) {
+        if (map.containsKey(c)) {
+            if (stack.isEmpty() || stack.pop() != map.get(c)) {
+                return false;
+            }
+        } else {
+            stack.push(c);
+        }
+    }
+    return stack.isEmpty();
+}
+
+// Next Greater Element - Monotonic Stack
+public int[] nextGreaterElement(int[] nums) {
+    int n = nums.length;
+    int[] result = new int[n];
+    Stack<Integer> stack = new Stack<>();
+    
+    for (int i = n - 1; i >= 0; i--) {
+        while (!stack.isEmpty() && stack.peek() <= nums[i]) {
+            stack.pop();
+        }
+        result[i] = stack.isEmpty() ? -1 : stack.peek();
+        stack.push(nums[i]);
+    }
+    return result;
+}
+
+// Implement Queue using Two Stacks
+class MyQueue {
+    Stack<Integer> input = new Stack<>();
+    Stack<Integer> output = new Stack<>();
+    
+    public void push(int x) {
+        input.push(x);
+    }
+    
+    public int pop() {
+        peek();
+        return output.pop();
+    }
+    
+    public int peek() {
+        if (output.isEmpty()) {
+            while (!input.isEmpty()) {
+                output.push(input.pop());
             }
         }
-        
-        return new int[]{-1, -1};  // Not found
+        return output.peek();
     }
     
-    /**
-     * Container With Most Water
-     * Find two lines that form container with maximum water
-     * Time: O(n), Space: O(1)
-     */
-    public static int maxArea(int[] height) {
-        int left = 0, right = height.length - 1;
-        int maxWater = 0;
-        
-        while (left < right) {
-            int width = right - left;
-            int h = Math.min(height[left], height[right]);
-            maxWater = Math.max(maxWater, width * h);
-            
-            // Move pointer with smaller height
-            if (height[left] < height[right]) {
-                left++;
-            } else {
-                right--;
-            }
-        }
-        
-        return maxWater;
+    public boolean empty() {
+        return input.isEmpty() && output.isEmpty();
     }
+}
+
+// Min Stack - Get minimum in O(1)
+class MinStack {
+    Stack<Integer> stack = new Stack<>();
+    Stack<Integer> minStack = new Stack<>();
     
-    /**
-     * Remove Duplicates from Sorted Array
-     * Modify array in-place, return length of array with unique elements
-     * Time: O(n), Space: O(1)
-     */
-    public static int removeDuplicates(int[] nums) {
-        if (nums.length == 0) return 0;
-        
-        int writeIndex = 1;  // Next position to write unique element
-        
-        for (int i = 1; i < nums.length; i++) {
-            if (nums[i] != nums[i - 1]) {
-                nums[writeIndex] = nums[i];
-                writeIndex++;
-            }
-        }
-        
-        return writeIndex;
-    }
-    
-    // ========== SLIDING WINDOW ==========
-    
-    /**
-     * Maximum Sum Subarray of Size K (Fixed Window)
-     * Time: O(n), Space: O(1)
-     */
-    public static int maxSumSubarray(int[] arr, int k) {
-        if (arr.length < k) return -1;
-        
-        // Calculate sum of first window
-        int windowSum = 0;
-        for (int i = 0; i < k; i++) {
-            windowSum += arr[i];
-        }
-        
-        int maxSum = windowSum;
-        
-        // Slide the window
-        for (int i = k; i < arr.length; i++) {
-            windowSum = windowSum - arr[i - k] + arr[i];  // Remove left, add right
-            maxSum = Math.max(maxSum, windowSum);
-        }
-        
-        return maxSum;
-    }
-    
-    /**
-     * Longest Substring Without Repeating Characters (Variable Window)
-     * Time: O(n), Space: O(min(n, m)) where m is charset size
-     */
-    public static int lengthOfLongestSubstring(String s) {
-        HashMap<Character, Integer> lastSeen = new HashMap<>();
-        int maxLength = 0;
-        int start = 0;
-        
-        for (int end = 0; end < s.length(); end++) {
-            char c = s.charAt(end);
-            
-            // If character seen before in current window
-            if (lastSeen.containsKey(c) && lastSeen.get(c) >= start) {
-                start = lastSeen.get(c) + 1;  // Shrink window
-            }
-            
-            lastSeen.put(c, end);
-            maxLength = Math.max(maxLength, end - start + 1);
-        }
-        
-        return maxLength;
-    }
-    
-    /**
-     * Minimum Window Substring
-     * Find smallest substring of s that contains all characters of t
-     * Time: O(m + n), Space: O(m + n)
-     */
-    public static String minWindow(String s, String t) {
-        if (s.length() < t.length()) return "";
-        
-        // Count characters in t
-        HashMap<Character, Integer> required = new HashMap<>();
-        for (char c : t.toCharArray()) {
-            required.put(c, required.getOrDefault(c, 0) + 1);
-        }
-        
-        int left = 0, right = 0;
-        int formed = 0;  // Number of unique chars in current window with desired frequency
-        int required_size = required.size();
-        
-        HashMap<Character, Integer> windowCounts = new HashMap<>();
-        
-        int minLength = Integer.MAX_VALUE;
-        int minLeft = 0;
-        
-        while (right < s.length()) {
-            // Expand window
-            char c = s.charAt(right);
-            windowCounts.put(c, windowCounts.getOrDefault(c, 0) + 1);
-            
-            if (required.containsKey(c) && 
-                windowCounts.get(c).intValue() == required.get(c).intValue()) {
-                formed++;
-            }
-            
-            // Contract window
-            while (left <= right && formed == required_size) {
-                // Update result
-                if (right - left + 1 < minLength) {
-                    minLength = right - left + 1;
-                    minLeft = left;
-                }
-                
-                char leftChar = s.charAt(left);
-                windowCounts.put(leftChar, windowCounts.get(leftChar) - 1);
-                
-                if (required.containsKey(leftChar) && 
-                    windowCounts.get(leftChar) < required.get(leftChar)) {
-                    formed--;
-                }
-                
-                left++;
-            }
-            
-            right++;
-        }
-        
-        return minLength == Integer.MAX_VALUE ? "" : 
-               s.substring(minLeft, minLeft + minLength);
-    }
-    
-    // ========== KADANE'S ALGORITHM ==========
-    
-    /**
-     * Maximum Subarray Sum
-     * Time: O(n), Space: O(1)
-     */
-    public static int maxSubArray(int[] nums) {
-        int maxSoFar = nums[0];
-        int maxEndingHere = nums[0];
-        
-        for (int i = 1; i < nums.length; i++) {
-            // Either extend current subarray or start new one
-            maxEndingHere = Math.max(nums[i], maxEndingHere + nums[i]);
-            maxSoFar = Math.max(maxSoFar, maxEndingHere);
-        }
-        
-        return maxSoFar;
-    }
-    
-    /**
-     * Maximum Subarray Sum with indices
-     * Returns [maxSum, startIndex, endIndex]
-     */
-    public static int[] maxSubArrayWithIndices(int[] nums) {
-        int maxSoFar = nums[0];
-        int maxEndingHere = nums[0];
-        
-        int start = 0, end = 0;
-        int tempStart = 0;
-        
-        for (int i = 1; i < nums.length; i++) {
-            if (maxEndingHere < 0) {
-                maxEndingHere = nums[i];
-                tempStart = i;
-            } else {
-                maxEndingHere += nums[i];
-            }
-            
-            if (maxEndingHere > maxSoFar) {
-                maxSoFar = maxEndingHere;
-                start = tempStart;
-                end = i;
-            }
-        }
-        
-        return new int[]{maxSoFar, start, end};
-    }
-    
-    // ========== PREFIX SUM ==========
-    
-    /**
-     * Range Sum Query - Immutable
-     * Preprocess array to answer range sum queries in O(1)
-     */
-    static class NumArray {
-        private int[] prefixSum;
-        
-        public NumArray(int[] nums) {
-            prefixSum = new int[nums.length + 1];
-            for (int i = 0; i < nums.length; i++) {
-                prefixSum[i + 1] = prefixSum[i] + nums[i];
-            }
-        }
-        
-        public int sumRange(int left, int right) {
-            return prefixSum[right + 1] - prefixSum[left];
+    public void push(int val) {
+        stack.push(val);
+        if (minStack.isEmpty() || val <= minStack.peek()) {
+            minStack.push(val);
         }
     }
     
-    /**
-     * Subarray Sum Equals K
-     * Count subarrays with sum equal to k
-     * Time: O(n), Space: O(n)
-     */
-    public static int subarraySum(int[] nums, int k) {
-        HashMap<Integer, Integer> prefixSumCount = new HashMap<>();
-        prefixSumCount.put(0, 1);  // Empty subarray has sum 0
-        
-        int count = 0;
-        int currentSum = 0;
-        
-        for (int num : nums) {
-            currentSum += num;
-            
-            // If (currentSum - k) exists, we found subarray with sum k
-            if (prefixSumCount.containsKey(currentSum - k)) {
-                count += prefixSumCount.get(currentSum - k);
-            }
-            
-            prefixSumCount.put(currentSum, 
-                prefixSumCount.getOrDefault(currentSum, 0) + 1);
+    public void pop() {
+        if (stack.pop().equals(minStack.peek())) {
+            minStack.pop();
         }
-        
-        return count;
     }
     
-    // ========== STRING ALGORITHMS ==========
-    
-    /**
-     * Check if two strings are anagrams
-     * Time: O(n), Space: O(1) - alphabet size is constant
-     */
-    public static boolean isAnagram(String s, String t) {
-        if (s.length() != t.length()) return false;
-        
-        int[] counts = new int[26];  // Assuming lowercase English letters
-        
-        for (int i = 0; i < s.length(); i++) {
-            counts[s.charAt(i) - 'a']++;
-            counts[t.charAt(i) - 'a']--;
-        }
-        
-        for (int count : counts) {
-            if (count != 0) return false;
-        }
-        
-        return true;
+    public int top() {
+        return stack.peek();
     }
     
-    /**
-     * Longest Palindromic Substring
-     * Time: O(n^2), Space: O(1)
-     */
-    public static String longestPalindrome(String s) {
-        if (s == null || s.length() < 1) return "";
-        
-        int start = 0, end = 0;
-        
-        for (int i = 0; i < s.length(); i++) {
-            // Check odd-length palindromes (center is single character)
-            int len1 = expandAroundCenter(s, i, i);
-            // Check even-length palindromes (center is between two characters)
-            int len2 = expandAroundCenter(s, i, i + 1);
-            
-            int maxLen = Math.max(len1, len2);
-            
-            if (maxLen > end - start) {
-                start = i - (maxLen - 1) / 2;
-                end = i + maxLen / 2;
-            }
-        }
-        
-        return s.substring(start, end + 1);
-    }
-    
-    private static int expandAroundCenter(String s, int left, int right) {
-        while (left >= 0 && right < s.length() && 
-               s.charAt(left) == s.charAt(right)) {
-            left--;
-            right++;
-        }
-        return right - left - 1;
-    }
-    
-    /**
-     * String to Integer (atoi)
-     * Convert string to integer, handling edge cases
-     */
-    public static int myAtoi(String s) {
-        if (s == null || s.length() == 0) return 0;
-        
-        int i = 0, n = s.length();
-        
-        // Skip leading whitespace
-        while (i < n && s.charAt(i) == ' ') {
-            i++;
-        }
-        
-        if (i == n) return 0;
-        
-        // Check sign
-        int sign = 1;
-        if (s.charAt(i) == '+' || s.charAt(i) == '-') {
-            sign = (s.charAt(i) == '-') ? -1 : 1;
-            i++;
-        }
-        
-        // Convert digits
-        int result = 0;
-        while (i < n && Character.isDigit(s.charAt(i))) {
-            int digit = s.charAt(i) - '0';
-            
-            // Check for overflow
-            if (result > Integer.MAX_VALUE / 10 || 
-                (result == Integer.MAX_VALUE / 10 && digit > 7)) {
-                return (sign == 1) ? Integer.MAX_VALUE : Integer.MIN_VALUE;
-            }
-            
-            result = result * 10 + digit;
-            i++;
-        }
-        
-        return result * sign;
+    public int getMin() {
+        return minStack.peek();
     }
 }`,
         keyPoints: [
-          "Two pointers work well for sorted arrays and palindrome problems",
-          "Sliding window is optimal for subarray/substring problems - better than brute force O(n²)",
-          "Kadane's algorithm solves maximum subarray in O(n) - key insight: max ending at i = max(arr[i], max ending at i-1 + arr[i])",
-          "Prefix sum enables O(1) range queries after O(n) preprocessing",
-          "For string problems, consider HashMap for character frequency",
-          "Always check for edge cases: empty array, single element, all negatives",
-          "StringBuilder is more efficient than String concatenation in loops",
-          "Java strings are immutable - creating new string on every modification"
+          "Stack: push(), pop(), peek() all O(1)",
+          "Queue: offer(), poll(), peek() all O(1)",
+          "Use Stack for valid parentheses and expression evaluation",
+          "Monotonic stack solves 'next greater' problems in O(n)",
+          "Implement queue with 2 stacks: one for enqueue, one for dequeue"
+        ]
+      },
+      {
+        title: "4. Hashing (HashMap & HashSet)",
+        content: `**Hash Table:**
+Data structure that maps keys to values using hash function. Provides O(1) average time for insert, delete, search.
+
+**Components:**
+- **Hash Function:** Converts key to array index
+- **Collision Handling:** 
+  - Chaining: Store multiple items at same index using linked list
+  - Open Addressing: Find next empty slot
+
+**HashMap vs HashSet:**
+- **HashMap:** Stores key-value pairs, allows null key (one) and values
+- **HashSet:** Stores only keys (no duplicates), internally uses HashMap
+
+**Common Patterns:**
+
+**Two Sum:** Use map to store complements
+**Group Anagrams:** Use sorted string as key
+**Frequency Counter:** Count occurrences of elements
+**LRU Cache:** HashMap + Doubly Linked List
+
+**Time Complexity:**
+- Average: O(1) for get, put, remove
+- Worst: O(n) when all keys collide`,
+        codeExample: `import java.util.*;
+
+// Two Sum - Using HashMap
+public int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> map = new HashMap<>();
+    
+    for (int i = 0; i < nums.length; i++) {
+        int complement = target - nums[i];
+        if (map.containsKey(complement)) {
+            return new int[]{map.get(complement), i};
+        }
+        map.put(nums[i], i);
+    }
+    return new int[]{-1, -1};
+}
+
+// Group Anagrams
+public List<List<String>> groupAnagrams(String[] strs) {
+    Map<String, List<String>> map = new HashMap<>();
+    
+    for (String str : strs) {
+        char[] chars = str.toCharArray();
+        Arrays.sort(chars);
+        String key = new String(chars);
+        
+        map.putIfAbsent(key, new ArrayList<>());
+        map.get(key).add(str);
+    }
+    
+    return new ArrayList<>(map.values());
+}
+
+// First Non-Repeating Character
+public int firstUniqChar(String s) {
+    Map<Character, Integer> freq = new HashMap<>();
+    
+    for (char c : s.toCharArray()) {
+        freq.put(c, freq.getOrDefault(c, 0) + 1);
+    }
+    
+    for (int i = 0; i < s.length(); i++) {
+        if (freq.get(s.charAt(i)) == 1) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// LRU Cache
+class LRUCache {
+    class Node {
+        int key, value;
+        Node prev, next;
+        Node(int k, int v) { key = k; value = v; }
+    }
+    
+    private int capacity;
+    private Map<Integer, Node> map;
+    private Node head, tail;
+    
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        map = new HashMap<>();
+        head = new Node(0, 0);
+        tail = new Node(0, 0);
+        head.next = tail;
+        tail.prev = head;
+    }
+    
+    public int get(int key) {
+        if (!map.containsKey(key)) return -1;
+        Node node = map.get(key);
+        remove(node);
+        insert(node);
+        return node.value;
+    }
+    
+    public void put(int key, int value) {
+        if (map.containsKey(key)) {
+            remove(map.get(key));
+        }
+        if (map.size() == capacity) {
+            remove(tail.prev);
+        }
+        insert(new Node(key, value));
+    }
+    
+    private void remove(Node node) {
+        map.remove(node.key);
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+    
+    private void insert(Node node) {
+        map.put(node.key, node);
+        node.next = head.next;
+        node.next.prev = node;
+        head.next = node;
+        node.prev = head;
+    }
+}`,
+        keyPoints: [
+          "HashMap: O(1) average for get/put, use for frequency counting",
+          "Two Sum pattern: Store complement in map",
+          "Group by property: Use transformed value as key",
+          "LRU Cache: HashMap + Doubly Linked List for O(1) operations",
+          "HashSet for uniqueness check, HashMap for key-value storage"
+        ]
+      },
+      {
+        title: "5. Trees - Binary Trees & BST",
+        content: `**Binary Tree:**
+Each node has at most 2 children (left and right).
+
+**Types:**
+- **Full Binary Tree:** Every node has 0 or 2 children
+- **Complete Binary Tree:** All levels filled except possibly last, filled left to right
+- **Perfect Binary Tree:** All internal nodes have 2 children, all leaves at same level
+- **Balanced Binary Tree:** Height difference between left and right subtrees ≤ 1
+
+**Binary Search Tree (BST):**
+Left subtree < node < right subtree. Enables O(log n) search in balanced tree.
+
+**Tree Traversals:**
+- **Inorder (Left-Root-Right):** Gives sorted order in BST
+- **Preorder (Root-Left-Right):** Used to create copy of tree
+- **Postorder (Left-Right-Root):** Used to delete tree
+- **Level Order (BFS):** Level by level using queue
+
+**Common Patterns:**
+- DFS: Recursion or stack
+- BFS: Queue for level order
+- Height: max(left height, right height) + 1`,
+        codeExample: `class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int val) { this.val = val; }
+}
+
+// Inorder Traversal - Recursive
+public void inorder(TreeNode root) {
+    if (root == null) return;
+    inorder(root.left);
+    System.out.print(root.val + " ");
+    inorder(root.right);
+}
+
+// Level Order Traversal - BFS
+public List<List<Integer>> levelOrder(TreeNode root) {
+    List<List<Integer>> result = new ArrayList<>();
+    if (root == null) return result;
+    
+    Queue<TreeNode> queue = new LinkedList<>();
+    queue.offer(root);
+    
+    while (!queue.isEmpty()) {
+        int levelSize = queue.size();
+        List<Integer> level = new ArrayList<>();
+        
+        for (int i = 0; i < levelSize; i++) {
+            TreeNode node = queue.poll();
+            level.add(node.val);
+            
+            if (node.left != null) queue.offer(node.left);
+            if (node.right != null) queue.offer(node.right);
+        }
+        result.add(level);
+    }
+    return result;
+}
+
+// Maximum Depth of Binary Tree
+public int maxDepth(TreeNode root) {
+    if (root == null) return 0;
+    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}
+
+// Validate BST
+public boolean isValidBST(TreeNode root) {
+    return validate(root, null, null);
+}
+
+private boolean validate(TreeNode node, Integer min, Integer max) {
+    if (node == null) return true;
+    
+    if ((min != null && node.val <= min) || 
+        (max != null && node.val >= max)) {
+        return false;
+    }
+    
+    return validate(node.left, min, node.val) && 
+           validate(node.right, node.val, max);
+}
+
+// Lowest Common Ancestor
+public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    if (root == null || root == p || root == q) return root;
+    
+    TreeNode left = lowestCommonAncestor(root.left, p, q);
+    TreeNode right = lowestCommonAncestor(root.right, p, q);
+    
+    if (left != null && right != null) return root;
+    return (left != null) ? left : right;
+}
+
+// Diameter of Binary Tree
+int diameter = 0;
+public int diameterOfBinaryTree(TreeNode root) {
+    height(root);
+    return diameter;
+}
+
+private int height(TreeNode node) {
+    if (node == null) return 0;
+    
+    int leftHeight = height(node.left);
+    int rightHeight = height(node.right);
+    
+    diameter = Math.max(diameter, leftHeight + rightHeight);
+    return 1 + Math.max(leftHeight, rightHeight);
+}`,
+        keyPoints: [
+          "Inorder traversal of BST gives sorted array",
+          "Level order uses queue (BFS), others use recursion/stack (DFS)",
+          "Balanced BST: O(log n) search, unbalanced: O(n)",
+          "Validate BST: Pass min/max bounds recursively",
+          "Height = max(leftHeight, rightHeight) + 1"
+        ]
+      },
+      {
+        title: "6. Heaps & Priority Queue",
+        content: `**Heap:**
+Complete binary tree where parent is always greater (max heap) or smaller (min heap) than children.
+
+**Properties:**
+- **Max Heap:** Parent ≥ children
+- **Min Heap:** Parent ≤ children
+- Array representation: Parent at i, children at 2i+1 and 2i+2
+- Last non-leaf node at (n/2 - 1)
+
+**Operations:**
+- **Insert:** Add at end, bubble up - O(log n)
+- **Delete Max/Min:** Remove root, move last to root, bubble down - O(log n)
+- **Peek:** O(1)
+- **Heapify:** Convert array to heap - O(n)
+
+**Priority Queue:**
+Abstract data type implemented using heap. Elements processed by priority, not insertion order.
+
+**Common Uses:**
+- Top K elements
+- Kth largest/smallest
+- Median of stream
+- Merge K sorted lists
+- Dijkstra's shortest path`,
+        codeExample: `import java.util.*;
+
+// Kth Largest Element in Array
+public int findKthLargest(int[] nums, int k) {
+    PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+    
+    for (int num : nums) {
+        minHeap.offer(num);
+        if (minHeap.size() > k) {
+            minHeap.poll();
+        }
+    }
+    return minHeap.peek();
+}
+
+// Top K Frequent Elements
+public int[] topKFrequent(int[] nums, int k) {
+    Map<Integer, Integer> freq = new HashMap<>();
+    for (int num : nums) {
+        freq.put(num, freq.getOrDefault(num, 0) + 1);
+    }
+    
+    PriorityQueue<Integer> heap = new PriorityQueue<>(
+        (a, b) -> freq.get(a) - freq.get(b)
+    );
+    
+    for (int num : freq.keySet()) {
+        heap.offer(num);
+        if (heap.size() > k) heap.poll();
+    }
+    
+    int[] result = new int[k];
+    for (int i = 0; i < k; i++) {
+        result[i] = heap.poll();
+    }
+    return result;
+}
+
+// Merge K Sorted Lists
+public ListNode mergeKLists(ListNode[] lists) {
+    PriorityQueue<ListNode> heap = new PriorityQueue<>(
+        (a, b) -> a.val - b.val
+    );
+    
+    for (ListNode list : lists) {
+        if (list != null) heap.offer(list);
+    }
+    
+    ListNode dummy = new ListNode(0);
+    ListNode curr = dummy;
+    
+    while (!heap.isEmpty()) {
+        ListNode node = heap.poll();
+        curr.next = node;
+        curr = curr.next;
+        
+        if (node.next != null) {
+            heap.offer(node.next);
+        }
+    }
+    
+    return dummy.next;
+}
+
+// Find Median from Data Stream
+class MedianFinder {
+    PriorityQueue<Integer> maxHeap; // Lower half
+    PriorityQueue<Integer> minHeap; // Upper half
+    
+    public MedianFinder() {
+        maxHeap = new PriorityQueue<>((a, b) -> b - a);
+        minHeap = new PriorityQueue<>();
+    }
+    
+    public void addNum(int num) {
+        maxHeap.offer(num);
+        minHeap.offer(maxHeap.poll());
+        
+        if (minHeap.size() > maxHeap.size()) {
+            maxHeap.offer(minHeap.poll());
+        }
+    }
+    
+    public double findMedian() {
+        if (maxHeap.size() > minHeap.size()) {
+            return maxHeap.peek();
+        }
+        return (maxHeap.peek() + minHeap.peek()) / 2.0;
+    }
+}
+
+// Heap Sort
+public void heapSort(int[] arr) {
+    int n = arr.length;
+    
+    // Build max heap
+    for (int i = n / 2 - 1; i >= 0; i--) {
+        heapify(arr, n, i);
+    }
+    
+    // Extract elements from heap
+    for (int i = n - 1; i > 0; i--) {
+        swap(arr, 0, i);
+        heapify(arr, i, 0);
+    }
+}
+
+private void heapify(int[] arr, int n, int i) {
+    int largest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
+    
+    if (left < n && arr[left] > arr[largest]) {
+        largest = left;
+    }
+    if (right < n && arr[right] > arr[largest]) {
+        largest = right;
+    }
+    
+    if (largest != i) {
+        swap(arr, i, largest);
+        heapify(arr, n, largest);
+    }
+}
+
+private void swap(int[] arr, int i, int j) {
+    int temp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = temp;
+}`,
+        keyPoints: [
+          "Min heap for Kth largest, max heap for Kth smallest",
+          "PriorityQueue in Java is min heap by default",
+          "Top K problems: Use heap of size K",
+          "Median: Two heaps (max for lower half, min for upper half)",
+          "Heap operations: insert/delete O(log n), peek O(1)"
+        ]
+      },
+      {
+        title: "7. Graphs - Representation & Traversals",
+        content: `**Graph:**
+Collection of nodes (vertices) connected by edges.
+
+**Types:**
+- **Directed:** Edges have direction (A → B)
+- **Undirected:** Edges bidirectional (A ↔ B)
+- **Weighted:** Edges have weights
+- **Cyclic:** Contains cycles
+- **Acyclic:** No cycles (DAG - Directed Acyclic Graph)
+
+**Representation:**
+1. **Adjacency Matrix:** 2D array, O(V²) space, O(1) edge lookup
+2. **Adjacency List:** Array of lists, O(V+E) space, O(degree) edge lookup
+
+**Graph Traversals:**
+
+**BFS (Breadth-First Search):**
+- Uses queue
+- Explores level by level
+- Finds shortest path in unweighted graph
+- Time: O(V+E), Space: O(V)
+
+**DFS (Depth-First Search):**
+- Uses stack/recursion
+- Explores as deep as possible
+- Detects cycles, topological sort
+- Time: O(V+E), Space: O(V)
+
+**Applications:**
+- Connected components
+- Cycle detection
+- Shortest path (BFS, Dijkstra, Bellman-Ford)
+- Minimum spanning tree (Kruskal, Prim)
+- Topological sorting`,
+        codeExample: `import java.util.*;
+
+// Graph representation using Adjacency List
+class Graph {
+    private int V;
+    private List<List<Integer>> adj;
+    
+    public Graph(int v) {
+        V = v;
+        adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) {
+            adj.add(new ArrayList<>());
+        }
+    }
+    
+    public void addEdge(int u, int v) {
+        adj.get(u).add(v);
+        adj.get(v).add(u); // Remove for directed graph
+    }
+    
+    // BFS Traversal
+    public void BFS(int start) {
+        boolean[] visited = new boolean[V];
+        Queue<Integer> queue = new LinkedList<>();
+        
+        visited[start] = true;
+        queue.offer(start);
+        
+        while (!queue.isEmpty()) {
+            int node = queue.poll();
+            System.out.print(node + " ");
+            
+            for (int neighbor : adj.get(node)) {
+                if (!visited[neighbor]) {
+                    visited[neighbor] = true;
+                    queue.offer(neighbor);
+                }
+            }
+        }
+    }
+    
+    // DFS Traversal - Recursive
+    public void DFS(int start) {
+        boolean[] visited = new boolean[V];
+        DFSUtil(start, visited);
+    }
+    
+    private void DFSUtil(int node, boolean[] visited) {
+        visited[node] = true;
+        System.out.print(node + " ");
+        
+        for (int neighbor : adj.get(node)) {
+            if (!visited[neighbor]) {
+                DFSUtil(neighbor, visited);
+            }
+        }
+    }
+    
+    // Detect Cycle in Undirected Graph
+    public boolean hasCycle() {
+        boolean[] visited = new boolean[V];
+        
+        for (int i = 0; i < V; i++) {
+            if (!visited[i]) {
+                if (hasCycleDFS(i, visited, -1)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+    private boolean hasCycleDFS(int node, boolean[] visited, int parent) {
+        visited[node] = true;
+        
+        for (int neighbor : adj.get(node)) {
+            if (!visited[neighbor]) {
+                if (hasCycleDFS(neighbor, visited, node)) {
+                    return true;
+                }
+            } else if (neighbor != parent) {
+                return true; // Back edge found
+            }
+        }
+        return false;
+    }
+}
+
+// Number of Islands - DFS
+public int numIslands(char[][] grid) {
+    if (grid == null || grid.length == 0) return 0;
+    
+    int count = 0;
+    for (int i = 0; i < grid.length; i++) {
+        for (int j = 0; j < grid[0].length; j++) {
+            if (grid[i][j] == '1') {
+                dfs(grid, i, j);
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
+private void dfs(char[][] grid, int i, int j) {
+    if (i < 0 || i >= grid.length || j < 0 || j >= grid[0].length || 
+        grid[i][j] == '0') {
+        return;
+    }
+    
+    grid[i][j] = '0'; // Mark as visited
+    dfs(grid, i + 1, j);
+    dfs(grid, i - 1, j);
+    dfs(grid, i, j + 1);
+    dfs(grid, i, j - 1);
+}
+
+// Clone Graph
+class Node {
+    public int val;
+    public List<Node> neighbors;
+    
+    public Node(int val) {
+        this.val = val;
+        neighbors = new ArrayList<>();
+    }
+}
+
+public Node cloneGraph(Node node) {
+    if (node == null) return null;
+    
+    Map<Node, Node> map = new HashMap<>();
+    return cloneDFS(node, map);
+}
+
+private Node cloneDFS(Node node, Map<Node, Node> map) {
+    if (map.containsKey(node)) return map.get(node);
+    
+    Node clone = new Node(node.val);
+    map.put(node, clone);
+    
+    for (Node neighbor : node.neighbors) {
+        clone.neighbors.add(cloneDFS(neighbor, map));
+    }
+    
+    return clone;
+}`,
+        keyPoints: [
+          "BFS uses queue, finds shortest path in unweighted graph",
+          "DFS uses stack/recursion, good for cycle detection",
+          "Adjacency list better for sparse graphs",
+          "Track visited nodes to avoid infinite loops",
+          "For grid problems, treat as implicit graph"
+        ]
+      },
+      {
+        title: "8. Sorting Algorithms",
+        content: `**Comparison-Based Sorting:**
+
+**Bubble Sort:** Compare adjacent, swap if wrong order
+- Time: O(n²), Space: O(1)
+- Stable, simple but inefficient
+
+**Selection Sort:** Find minimum, place at beginning
+- Time: O(n²), Space: O(1)
+- Not stable, inefficient
+
+**Insertion Sort:** Insert each element in sorted portion
+- Time: O(n²) worst, O(n) best, Space: O(1)
+- Stable, good for small/nearly sorted arrays
+
+**Merge Sort:** Divide, sort, merge
+- Time: O(n log n) always, Space: O(n)
+- Stable, predictable performance
+
+**Quick Sort:** Pick pivot, partition, recurse
+- Time: O(n log n) avg, O(n²) worst, Space: O(log n)
+- Not stable, fastest in practice
+- Randomized pivot reduces worst case
+
+**Heap Sort:** Build max heap, repeatedly extract max
+- Time: O(n log n), Space: O(1)
+- Not stable
+
+**Non-Comparison Sorting:**
+
+**Counting Sort:** Count occurrences, reconstruct
+- Time: O(n+k), Space: O(k), k = range
+- Stable, only for integers in known range
+
+**Radix Sort:** Sort digit by digit
+- Time: O(d*n), Space: O(n+k), d = digits
+- Stable, for integers`,
+        codeExample: `// Quick Sort
+public void quickSort(int[] arr, int low, int high) {
+    if (low < high) {
+        int pi = partition(arr, low, high);
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
+    }
+}
+
+private int partition(int[] arr, int low, int high) {
+    int pivot = arr[high];
+    int i = low - 1;
+    
+    for (int j = low; j < high; j++) {
+        if (arr[j] < pivot) {
+            i++;
+            swap(arr, i, j);
+        }
+    }
+    swap(arr, i + 1, high);
+    return i + 1;
+}
+
+// Merge Sort
+public void mergeSort(int[] arr, int left, int right) {
+    if (left < right) {
+        int mid = left + (right - left) / 2;
+        mergeSort(arr, left, mid);
+        mergeSort(arr, mid + 1, right);
+        merge(arr, left, mid, right);
+    }
+}
+
+private void merge(int[] arr, int left, int mid, int right) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+    
+    int[] L = new int[n1];
+    int[] R = new int[n2];
+    
+    System.arraycopy(arr, left, L, 0, n1);
+    System.arraycopy(arr, mid + 1, R, 0, n2);
+    
+    int i = 0, j = 0, k = left;
+    
+    while (i < n1 && j < n2) {
+        if (L[i] <= R[j]) {
+            arr[k++] = L[i++];
+        } else {
+            arr[k++] = R[j++];
+        }
+    }
+    
+    while (i < n1) arr[k++] = L[i++];
+    while (j < n2) arr[k++] = R[j++];
+}
+
+// Counting Sort
+public void countingSort(int[] arr) {
+    int max = Arrays.stream(arr).max().getAsInt();
+    int min = Arrays.stream(arr).min().getAsInt();
+    int range = max - min + 1;
+    
+    int[] count = new int[range];
+    int[] output = new int[arr.length];
+    
+    for (int num : arr) {
+        count[num - min]++;
+    }
+    
+    for (int i = 1; i < range; i++) {
+        count[i] += count[i - 1];
+    }
+    
+    for (int i = arr.length - 1; i >= 0; i--) {
+        output[count[arr[i] - min] - 1] = arr[i];
+        count[arr[i] - min]--;
+    }
+    
+    System.arraycopy(output, 0, arr, 0, arr.length);
+}
+
+private void swap(int[] arr, int i, int j) {
+    int temp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = temp;
+}`,
+        keyPoints: [
+          "Quick Sort: Fastest average O(n log n), but O(n²) worst",
+          "Merge Sort: Guaranteed O(n log n), stable, uses O(n) space",
+          "Heap Sort: O(n log n), O(1) space, not stable",
+          "Use Arrays.sort() in Java (Dual-Pivot QuickSort for primitives, TimSort for objects)",
+          "For small arrays (<10), insertion sort is fastest"
+        ]
+      },
+      {
+        title: "9. Binary Search & Variations",
+        content: `**Binary Search:**
+Divide sorted array in half repeatedly. Time: O(log n), Space: O(1)
+
+**Requirements:**
+- Array must be sorted
+- Random access (arrays, not linked lists)
+
+**Pattern:**
+1. Set left = 0, right = n-1
+2. While left ≤ right:
+   - mid = left + (right - left) / 2
+   - If found, return
+   - If target < arr[mid], right = mid - 1
+   - Else left = mid + 1
+
+**Variations:**
+
+**First/Last Occurrence:**
+- Continue search even after finding
+- First: Update result, search left half
+- Last: Update result, search right half
+
+**Search in Rotated Array:**
+- One half is always sorted
+- Check which half is sorted
+- Determine if target in sorted half
+
+**Peak Element:**
+- If mid > mid+1, peak is on left
+- Else peak is on right
+
+**Search in 2D Matrix:**
+- Treat as 1D array
+- row = mid / cols, col = mid % cols
+
+**Binary Search on Answer:**
+- When answer is in range, not array
+- Minimize/maximize some condition`,
+        codeExample: `// Standard Binary Search
+public int binarySearch(int[] arr, int target) {
+    int left = 0, right = arr.length - 1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (arr[mid] == target) return mid;
+        else if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}
+
+// First Occurrence
+public int firstOccurrence(int[] arr, int target) {
+    int left = 0, right = arr.length - 1;
+    int result = -1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (arr[mid] == target) {
+            result = mid;
+            right = mid - 1; // Continue searching left
+        } else if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    return result;
+}
+
+// Search in Rotated Sorted Array
+public int searchRotated(int[] nums, int target) {
+    int left = 0, right = nums.length - 1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (nums[mid] == target) return mid;
+        
+        // Left half is sorted
+        if (nums[left] <= nums[mid]) {
+            if (target >= nums[left] && target < nums[mid]) {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        } 
+        // Right half is sorted
+        else {
+            if (target > nums[mid] && target <= nums[right]) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+    }
+    return -1;
+}
+
+// Find Peak Element
+public int findPeakElement(int[] nums) {
+    int left = 0, right = nums.length - 1;
+    
+    while (left < right) {
+        int mid = left + (right - left) / 2;
+        
+        if (nums[mid] > nums[mid + 1]) {
+            right = mid; // Peak is on left
+        } else {
+            left = mid + 1; // Peak is on right
+        }
+    }
+    return left;
+}
+
+// Square Root using Binary Search
+public int mySqrt(int x) {
+    if (x < 2) return x;
+    
+    int left = 1, right = x / 2;
+    int result = 0;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        long square = (long) mid * mid;
+        
+        if (square == x) return mid;
+        else if (square < x) {
+            result = mid;
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    return result;
+}
+
+// Capacity To Ship Packages (Binary Search on Answer)
+public int shipWithinDays(int[] weights, int days) {
+    int left = Arrays.stream(weights).max().getAsInt();
+    int right = Arrays.stream(weights).sum();
+    
+    while (left < right) {
+        int mid = left + (right - left) / 2;
+        
+        if (canShip(weights, days, mid)) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+    return left;
+}
+
+private boolean canShip(int[] weights, int days, int capacity) {
+    int daysNeeded = 1, currentLoad = 0;
+    
+    for (int weight : weights) {
+        if (currentLoad + weight > capacity) {
+            daysNeeded++;
+            currentLoad = 0;
+        }
+        currentLoad += weight;
+    }
+    
+    return daysNeeded <= days;
+}`,
+        keyPoints: [
+          "Use left + (right - left) / 2 to avoid integer overflow",
+          "For first occurrence: continue search in left half after finding",
+          "Rotated array: One half is always sorted, check which",
+          "Binary search on answer: When minimizing/maximizing with condition",
+          "Template: while (left <= right) for exact match, while (left < right) for range"
+        ]
+      },
+      {
+        title: "10. Dynamic Programming",
+        content: `**Dynamic Programming (DP):**
+Solve complex problems by breaking into overlapping subproblems. Store results to avoid recomputation.
+
+**When to Use:**
+- Optimal substructure (optimal solution contains optimal solutions to subproblems)
+- Overlapping subproblems (same subproblems solved multiple times)
+
+**Approaches:**
+
+**1. Memoization (Top-Down):**
+- Recursion + caching
+- Solve naturally, cache results
+
+**2. Tabulation (Bottom-Up):**
+- Iterative, build table
+- More efficient, no recursion overhead
+
+**Common DP Patterns:**
+
+**1. Linear DP:** 1D array
+- Fibonacci, climbing stairs
+- House robber
+- Maximum subarray
+
+**2. 2D DP:** Grid/table
+- Longest common subsequence
+- Edit distance
+- 0/1 knapsack
+
+**3. String DP:**
+- Palindrome partitioning
+- Word break
+
+**4. Tree DP:**
+- Max path sum
+- House robber III`,
+        codeExample: `// 1. Fibonacci - Memoization
+public int fib(int n) {
+    int[] memo = new int[n + 1];
+    Arrays.fill(memo, -1);
+    return fibMemo(n, memo);
+}
+
+private int fibMemo(int n, int[] memo) {
+    if (n <= 1) return n;
+    if (memo[n] != -1) return memo[n];
+    
+    memo[n] = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);
+    return memo[n];
+}
+
+// Fibonacci - Tabulation
+public int fibTab(int n) {
+    if (n <= 1) return n;
+    
+    int[] dp = new int[n + 1];
+    dp[0] = 0;
+    dp[1] = 1;
+    
+    for (int i = 2; i <= n; i++) {
+        dp[i] = dp[i - 1] + dp[i - 2];
+    }
+    return dp[n];
+}
+
+// 2. Climbing Stairs (n ways to reach top)
+public int climbStairs(int n) {
+    if (n <= 2) return n;
+    
+    int[] dp = new int[n + 1];
+    dp[1] = 1;
+    dp[2] = 2;
+    
+    for (int i = 3; i <= n; i++) {
+        dp[i] = dp[i - 1] + dp[i - 2];
+    }
+    return dp[n];
+}
+
+// 3. Coin Change (Minimum coins to make amount)
+public int coinChange(int[] coins, int amount) {
+    int[] dp = new int[amount + 1];
+    Arrays.fill(dp, amount + 1);
+    dp[0] = 0;
+    
+    for (int i = 1; i <= amount; i++) {
+        for (int coin : coins) {
+            if (coin <= i) {
+                dp[i] = Math.min(dp[i], dp[i - coin] + 1);
+            }
+        }
+    }
+    
+    return dp[amount] > amount ? -1 : dp[amount];
+}
+
+// 4. Longest Common Subsequence
+public int longestCommonSubsequence(String s1, String s2) {
+    int m = s1.length(), n = s2.length();
+    int[][] dp = new int[m + 1][n + 1];
+    
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (s1.charAt(i - 1) == s2.charAt(j - 1)) {
+                dp[i][j] = 1 + dp[i - 1][j - 1];
+            } else {
+                dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+    }
+    return dp[m][n];
+}
+
+// 5. 0/1 Knapsack
+public int knapsack(int[] weights, int[] values, int capacity) {
+    int n = weights.length;
+    int[][] dp = new int[n + 1][capacity + 1];
+    
+    for (int i = 1; i <= n; i++) {
+        for (int w = 1; w <= capacity; w++) {
+            if (weights[i - 1] <= w) {
+                dp[i][w] = Math.max(
+                    values[i - 1] + dp[i - 1][w - weights[i - 1]],
+                    dp[i - 1][w]
+                );
+            } else {
+                dp[i][w] = dp[i - 1][w];
+            }
+        }
+    }
+    return dp[n][capacity];
+}
+
+// 6. Longest Increasing Subsequence
+public int lengthOfLIS(int[] nums) {
+    int n = nums.length;
+    int[] dp = new int[n];
+    Arrays.fill(dp, 1);
+    
+    int maxLen = 1;
+    
+    for (int i = 1; i < n; i++) {
+        for (int j = 0; j < i; j++) {
+            if (nums[i] > nums[j]) {
+                dp[i] = Math.max(dp[i], dp[j] + 1);
+            }
+        }
+        maxLen = Math.max(maxLen, dp[i]);
+    }
+    return maxLen;
+}
+
+// 7. Edit Distance (Minimum operations to convert s1 to s2)
+public int minDistance(String s1, String s2) {
+    int m = s1.length(), n = s2.length();
+    int[][] dp = new int[m + 1][n + 1];
+    
+    for (int i = 0; i <= m; i++) dp[i][0] = i;
+    for (int j = 0; j <= n; j++) dp[0][j] = j;
+    
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (s1.charAt(i - 1) == s2.charAt(j - 1)) {
+                dp[i][j] = dp[i - 1][j - 1];
+            } else {
+                dp[i][j] = 1 + Math.min(
+                    Math.min(dp[i - 1][j], dp[i][j - 1]),
+                    dp[i - 1][j - 1]
+                );
+            }
+        }
+    }
+    return dp[m][n];
+}
+
+// 8. House Robber (Max money without robbing adjacent houses)
+public int rob(int[] nums) {
+    int n = nums.length;
+    if (n == 0) return 0;
+    if (n == 1) return nums[0];
+    
+    int[] dp = new int[n];
+    dp[0] = nums[0];
+    dp[1] = Math.max(nums[0], nums[1]);
+    
+    for (int i = 2; i < n; i++) {
+        dp[i] = Math.max(dp[i - 1], nums[i] + dp[i - 2]);
+    }
+    return dp[n - 1];
+}`,
+        keyPoints: [
+          "DP = Recursion + Memoization (avoid recomputation)",
+          "Bottom-up (tabulation) is more efficient than top-down (memoization)",
+          "Identify: Optimal substructure + overlapping subproblems",
+          "Common patterns: Fibonacci variants, knapsack, LCS, edit distance",
+          "Space optimization: Often only need last 1-2 rows/columns"
+        ]
+      },
+      {
+        title: "11. Backtracking",
+        content: `**Backtracking:**
+Try all possibilities by exploring paths. If path doesn't lead to solution, backtrack and try different path.
+
+**Template:**
+1. Choose option
+2. Explore with that choice
+3. Unchoose (backtrack)
+
+**When to Use:**
+- Generate all combinations/permutations
+- Find all solutions (not just optimal)
+- Constraint satisfaction problems
+- Decision problems with multiple choices
+
+**Common Problems:**
+- N-Queens
+- Sudoku solver
+- Permutations/Combinations
+- Subset sum
+- Word search
+- Palindrome partitioning
+
+**Key Concept:**
+- Prune search space early
+- Use visited/used array
+- Restore state after recursion`,
+        codeExample: `// 1. Generate All Subsets
+public List<List<Integer>> subsets(int[] nums) {
+    List<List<Integer>> result = new ArrayList<>();
+    backtrackSubsets(nums, 0, new ArrayList<>(), result);
+    return result;
+}
+
+private void backtrackSubsets(int[] nums, int start, 
+                              List<Integer> current, 
+                              List<List<Integer>> result) {
+    result.add(new ArrayList<>(current));
+    
+    for (int i = start; i < nums.length; i++) {
+        current.add(nums[i]);
+        backtrackSubsets(nums, i + 1, current, result);
+        current.remove(current.size() - 1); // Backtrack
+    }
+}
+
+// 2. Permutations
+public List<List<Integer>> permute(int[] nums) {
+    List<List<Integer>> result = new ArrayList<>();
+    backtrackPermute(nums, new ArrayList<>(), result, new boolean[nums.length]);
+    return result;
+}
+
+private void backtrackPermute(int[] nums, List<Integer> current,
+                              List<List<Integer>> result, boolean[] used) {
+    if (current.size() == nums.length) {
+        result.add(new ArrayList<>(current));
+        return;
+    }
+    
+    for (int i = 0; i < nums.length; i++) {
+        if (used[i]) continue;
+        
+        current.add(nums[i]);
+        used[i] = true;
+        backtrackPermute(nums, current, result, used);
+        used[i] = false;
+        current.remove(current.size() - 1);
+    }
+}
+
+// 3. Combination Sum
+public List<List<Integer>> combinationSum(int[] candidates, int target) {
+    List<List<Integer>> result = new ArrayList<>();
+    backtrackCombo(candidates, target, 0, new ArrayList<>(), result);
+    return result;
+}
+
+private void backtrackCombo(int[] candidates, int target, int start,
+                            List<Integer> current, List<List<Integer>> result) {
+    if (target == 0) {
+        result.add(new ArrayList<>(current));
+        return;
+    }
+    if (target < 0) return;
+    
+    for (int i = start; i < candidates.length; i++) {
+        current.add(candidates[i]);
+        backtrackCombo(candidates, target - candidates[i], i, current, result);
+        current.remove(current.size() - 1);
+    }
+}
+
+// 4. N-Queens
+public List<List<String>> solveNQueens(int n) {
+    List<List<String>> result = new ArrayList<>();
+    char[][] board = new char[n][n];
+    for (char[] row : board) Arrays.fill(row, '.');
+    
+    backtrackQueens(board, 0, result);
+    return result;
+}
+
+private void backtrackQueens(char[][] board, int row, 
+                             List<List<String>> result) {
+    if (row == board.length) {
+        result.add(construct(board));
+        return;
+    }
+    
+    for (int col = 0; col < board.length; col++) {
+        if (isValid(board, row, col)) {
+            board[row][col] = 'Q';
+            backtrackQueens(board, row + 1, result);
+            board[row][col] = '.';
+        }
+    }
+}
+
+private boolean isValid(char[][] board, int row, int col) {
+    // Check column
+    for (int i = 0; i < row; i++) {
+        if (board[i][col] == 'Q') return false;
+    }
+    
+    // Check diagonal
+    for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--) {
+        if (board[i][j] == 'Q') return false;
+    }
+    
+    // Check anti-diagonal
+    for (int i = row - 1, j = col + 1; i >= 0 && j < board.length; i--, j++) {
+        if (board[i][j] == 'Q') return false;
+    }
+    
+    return true;
+}
+
+private List<String> construct(char[][] board) {
+    List<String> result = new ArrayList<>();
+    for (char[] row : board) {
+        result.add(new String(row));
+    }
+    return result;
+}
+
+// 5. Word Search in Grid
+public boolean exist(char[][] board, String word) {
+    for (int i = 0; i < board.length; i++) {
+        for (int j = 0; j < board[0].length; j++) {
+            if (backtrackWord(board, word, i, j, 0)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+private boolean backtrackWord(char[][] board, String word, 
+                              int i, int j, int index) {
+    if (index == word.length()) return true;
+    
+    if (i < 0 || i >= board.length || j < 0 || j >= board[0].length ||
+        board[i][j] != word.charAt(index)) {
+        return false;
+    }
+    
+    char temp = board[i][j];
+    board[i][j] = '#'; // Mark as visited
+    
+    boolean found = backtrackWord(board, word, i + 1, j, index + 1) ||
+                    backtrackWord(board, word, i - 1, j, index + 1) ||
+                    backtrackWord(board, word, i, j + 1, index + 1) ||
+                    backtrackWord(board, word, i, j - 1, index + 1);
+    
+    board[i][j] = temp; // Restore
+    return found;
+}`,
+        keyPoints: [
+          "Backtracking = DFS + pruning + state restoration",
+          "Always restore state after recursive call",
+          "Use boolean array to track used elements",
+          "Prune early to reduce search space",
+          "Common in: permutations, combinations, N-Queens, Sudoku"
+        ]
+      },
+      {
+        title: "12. Greedy Algorithms",
+        content: `**Greedy Approach:**
+Make locally optimal choice at each step, hoping to find global optimum.
+
+**When to Use:**
+- Optimal substructure exists
+- Greedy choice property (local optimum leads to global)
+- Prove correctness is key
+
+**Common Problems:**
+
+**Activity Selection:**
+Select maximum non-overlapping activities
+- Sort by end time, pick earliest ending
+
+**Huffman Coding:**
+Optimal prefix-free codes
+- Build tree from least frequent
+
+**Fractional Knapsack:**
+Maximize value, can take fractions
+- Sort by value/weight ratio
+
+**Minimum Coins:**
+Make change with minimum coins
+- Pick largest coin ≤ remaining amount
+
+**Interval Problems:**
+- Meeting rooms
+- Merge intervals
+- Non-overlapping intervals`,
+        codeExample: `// 1. Activity Selection
+public int maxActivities(int[] start, int[] end) {
+    int n = start.length;
+    int[][] activities = new int[n][2];
+    
+    for (int i = 0; i < n; i++) {
+        activities[i] = new int[]{start[i], end[i]};
+    }
+    
+    // Sort by end time
+    Arrays.sort(activities, (a, b) -> a[1] - b[1]);
+    
+    int count = 1;
+    int lastEnd = activities[0][1];
+    
+    for (int i = 1; i < n; i++) {
+        if (activities[i][0] >= lastEnd) {
+            count++;
+            lastEnd = activities[i][1];
+        }
+    }
+    return count;
+}
+
+// 2. Jump Game
+public boolean canJump(int[] nums) {
+    int maxReach = 0;
+    
+    for (int i = 0; i < nums.length; i++) {
+        if (i > maxReach) return false;
+        maxReach = Math.max(maxReach, i + nums[i]);
+    }
+    return true;
+}
+
+// 3. Jump Game II - Minimum Jumps
+public int jump(int[] nums) {
+    int jumps = 0, currentEnd = 0, farthest = 0;
+    
+    for (int i = 0; i < nums.length - 1; i++) {
+        farthest = Math.max(farthest, i + nums[i]);
+        
+        if (i == currentEnd) {
+            jumps++;
+            currentEnd = farthest;
+        }
+    }
+    return jumps;
+}
+
+// 4. Gas Station (Circular tour)
+public int canCompleteCircuit(int[] gas, int[] cost) {
+    int totalGas = 0, totalCost = 0;
+    int currentGas = 0, start = 0;
+    
+    for (int i = 0; i < gas.length; i++) {
+        totalGas += gas[i];
+        totalCost += cost[i];
+        currentGas += gas[i] - cost[i];
+        
+        if (currentGas < 0) {
+            start = i + 1;
+            currentGas = 0;
+        }
+    }
+    
+    return totalGas >= totalCost ? start : -1;
+}
+
+// 5. Merge Intervals
+public int[][] merge(int[][] intervals) {
+    if (intervals.length <= 1) return intervals;
+    
+    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);
+    
+    List<int[]> result = new ArrayList<>();
+    int[] current = intervals[0];
+    result.add(current);
+    
+    for (int[] interval : intervals) {
+        if (interval[0] <= current[1]) {
+            current[1] = Math.max(current[1], interval[1]);
+        } else {
+            current = interval;
+            result.add(current);
+        }
+    }
+    
+    return result.toArray(new int[result.size()][]);
+}
+
+// 6. Meeting Rooms II (Minimum conference rooms)
+public int minMeetingRooms(int[][] intervals) {
+    int[] start = new int[intervals.length];
+    int[] end = new int[intervals.length];
+    
+    for (int i = 0; i < intervals.length; i++) {
+        start[i] = intervals[i][0];
+        end[i] = intervals[i][1];
+    }
+    
+    Arrays.sort(start);
+    Arrays.sort(end);
+    
+    int rooms = 0, endIdx = 0;
+    
+    for (int i = 0; i < start.length; i++) {
+        if (start[i] < end[endIdx]) {
+            rooms++;
+        } else {
+            endIdx++;
+        }
+    }
+    
+    return rooms;
+}
+
+// 7. Partition Labels
+public List<Integer> partitionLabels(String s) {
+    int[] last = new int[26];
+    
+    for (int i = 0; i < s.length(); i++) {
+        last[s.charAt(i) - 'a'] = i;
+    }
+    
+    List<Integer> result = new ArrayList<>();
+    int start = 0, end = 0;
+    
+    for (int i = 0; i < s.length(); i++) {
+        end = Math.max(end, last[s.charAt(i) - 'a']);
+        
+        if (i == end) {
+            result.add(end - start + 1);
+            start = i + 1;
+        }
+    }
+    
+    return result;
+}`,
+        keyPoints: [
+          "Greedy works when local optimum leads to global optimum",
+          "Must prove correctness (not always obvious)",
+          "Common pattern: Sort, then make greedy choice",
+          "Activity selection: Sort by end time",
+          "Interval problems: Often need sorting first"
+        ]
+      },
+      {
+        title: "13. Bit Manipulation",
+        content: `**Bit Operators:**
+- **AND (&):** Both bits 1 → 1
+- **OR (|):** At least one bit 1 → 1
+- **XOR (^):** Different bits → 1
+- **NOT (~):** Flip bits
+- **Left Shift (<<):** Multiply by 2^n
+- **Right Shift (>>):** Divide by 2^n
+
+**Common Tricks:**
+
+**Check if power of 2:**
+n & (n-1) == 0
+
+**Toggle bit at position i:**
+n ^= (1 << i)
+
+**Set bit at position i:**
+n |= (1 << i)
+
+**Clear bit at position i:**
+n &= ~(1 << i)
+
+**Get bit at position i:**
+(n >> i) & 1
+
+**XOR Properties:**
+- a ^ a = 0
+- a ^ 0 = a
+- XOR is commutative and associative`,
+        codeExample: `// 1. Count Set Bits (Hamming Weight)
+public int hammingWeight(int n) {
+    int count = 0;
+    while (n != 0) {
+        n &= (n - 1); // Remove rightmost set bit
+        count++;
+    }
+    return count;
+}
+
+// 2. Single Number (All appear twice except one)
+public int singleNumber(int[] nums) {
+    int result = 0;
+    for (int num : nums) {
+        result ^= num; // XOR cancels duplicates
+    }
+    return result;
+}
+
+// 3. Power of Two
+public boolean isPowerOfTwo(int n) {
+    return n > 0 && (n & (n - 1)) == 0;
+}
+
+// 4. Reverse Bits
+public int reverseBits(int n) {
+    int result = 0;
+    for (int i = 0; i < 32; i++) {
+        result = (result << 1) | (n & 1);
+        n >>= 1;
+    }
+    return result;
+}
+
+// 5. Missing Number (0 to n, one missing)
+public int missingNumber(int[] nums) {
+    int xor = 0;
+    for (int i = 0; i <= nums.length; i++) {
+        xor ^= i;
+    }
+    for (int num : nums) {
+        xor ^= num;
+    }
+    return xor;
+}
+
+// 6. Sum of Two Integers (Without + or -)
+public int getSum(int a, int b) {
+    while (b != 0) {
+        int carry = (a & b) << 1;
+        a = a ^ b;
+        b = carry;
+    }
+    return a;
+}
+
+// 7. Subsets using Bit Manipulation
+public List<List<Integer>> subsets(int[] nums) {
+    List<List<Integer>> result = new ArrayList<>();
+    int n = nums.length;
+    int totalSubsets = 1 << n; // 2^n
+    
+    for (int i = 0; i < totalSubsets; i++) {
+        List<Integer> subset = new ArrayList<>();
+        for (int j = 0; j < n; j++) {
+            if ((i & (1 << j)) != 0) {
+                subset.add(nums[j]);
+            }
+        }
+        result.add(subset);
+    }
+    return result;
+}
+
+// 8. Bitwise AND of Numbers Range
+public int rangeBitwiseAnd(int left, int right) {
+    int shift = 0;
+    while (left != right) {
+        left >>= 1;
+        right >>= 1;
+        shift++;
+    }
+    return left << shift;
+}
+
+// 9. UTF-8 Validation
+public boolean validUtf8(int[] data) {
+    int count = 0;
+    
+    for (int num : data) {
+        if (count == 0) {
+            if ((num >> 5) == 0b110) count = 1;
+            else if ((num >> 4) == 0b1110) count = 2;
+            else if ((num >> 3) == 0b11110) count = 3;
+            else if ((num >> 7) != 0) return false;
+        } else {
+            if ((num >> 6) != 0b10) return false;
+            count--;
+        }
+    }
+    
+    return count == 0;
+}`,
+        keyPoints: [
+          "n & (n-1) removes rightmost set bit",
+          "XOR: a ^ a = 0, useful for finding unique element",
+          "Left shift (<<) multiplies by 2, right shift (>>) divides by 2",
+          "Bit manipulation is O(1) space, very efficient",
+          "Use for: power of 2 check, count bits, generate subsets"
+        ]
+      },
+      {
+        title: "14. Advanced Graph Algorithms",
+        content: `**Shortest Path Algorithms:**
+
+**Dijkstra's Algorithm:**
+- Single source shortest path
+- Works with non-negative weights
+- Uses priority queue (min heap)
+- Time: O((V+E) log V)
+
+**Bellman-Ford:**
+- Handles negative weights
+- Detects negative cycles
+- Time: O(VE)
+
+**Floyd-Warshall:**
+- All pairs shortest path
+- Time: O(V³), Space: O(V²)
+
+**Union-Find (Disjoint Set):**
+- Track connected components
+- Nearly O(1) operations with path compression
+- Used in Kruskal's MST
+
+**Topological Sort:**
+- Linear ordering of vertices in DAG
+- Used for: task scheduling, course prerequisites
+- DFS or Kahn's algorithm (BFS)
+
+**Minimum Spanning Tree:**
+- Kruskal's: Sort edges, use Union-Find
+- Prim's: Greedy, use priority queue`,
+        codeExample: `import java.util.*;
+
+// 1. Dijkstra's Algorithm
+public int[] dijkstra(int[][] graph, int src) {
+    int n = graph.length;
+    int[] dist = new int[n];
+    Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[src] = 0;
+    
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[1] - b[1]);
+    pq.offer(new int[]{src, 0});
+    
+    while (!pq.isEmpty()) {
+        int[] curr = pq.poll();
+        int u = curr[0];
+        
+        if (curr[1] > dist[u]) continue;
+        
+        for (int v = 0; v < n; v++) {
+            if (graph[u][v] != 0) {
+                int newDist = dist[u] + graph[u][v];
+                if (newDist < dist[v]) {
+                    dist[v] = newDist;
+                    pq.offer(new int[]{v, newDist});
+                }
+            }
+        }
+    }
+    return dist;
+}
+
+// 2. Union-Find (Disjoint Set)
+class UnionFind {
+    int[] parent;
+    int[] rank;
+    
+    public UnionFind(int n) {
+        parent = new int[n];
+        rank = new int[n];
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+        }
+    }
+    
+    public int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]); // Path compression
+        }
+        return parent[x];
+    }
+    
+    public boolean union(int x, int y) {
+        int rootX = find(x);
+        int rootY = find(y);
+        
+        if (rootX == rootY) return false;
+        
+        // Union by rank
+        if (rank[rootX] < rank[rootY]) {
+            parent[rootX] = rootY;
+        } else if (rank[rootX] > rank[rootY]) {
+            parent[rootY] = rootX;
+        } else {
+            parent[rootY] = rootX;
+            rank[rootX]++;
+        }
+        return true;
+    }
+}
+
+// 3. Topological Sort - DFS
+public List<Integer> topologicalSort(int n, int[][] edges) {
+    List<List<Integer>> adj = new ArrayList<>();
+    for (int i = 0; i < n; i++) {
+        adj.add(new ArrayList<>());
+    }
+    
+    for (int[] edge : edges) {
+        adj.get(edge[0]).add(edge[1]);
+    }
+    
+    boolean[] visited = new boolean[n];
+    Stack<Integer> stack = new Stack<>();
+    
+    for (int i = 0; i < n; i++) {
+        if (!visited[i]) {
+            dfsTopological(i, adj, visited, stack);
+        }
+    }
+    
+    List<Integer> result = new ArrayList<>();
+    while (!stack.isEmpty()) {
+        result.add(stack.pop());
+    }
+    return result;
+}
+
+private void dfsTopological(int node, List<List<Integer>> adj,
+                            boolean[] visited, Stack<Integer> stack) {
+    visited[node] = true;
+    
+    for (int neighbor : adj.get(node)) {
+        if (!visited[neighbor]) {
+            dfsTopological(neighbor, adj, visited, stack);
+        }
+    }
+    
+    stack.push(node);
+}
+
+// 4. Course Schedule (Detect Cycle in Directed Graph)
+public boolean canFinish(int numCourses, int[][] prerequisites) {
+    List<List<Integer>> adj = new ArrayList<>();
+    for (int i = 0; i < numCourses; i++) {
+        adj.add(new ArrayList<>());
+    }
+    
+    for (int[] pre : prerequisites) {
+        adj.get(pre[1]).add(pre[0]);
+    }
+    
+    int[] state = new int[numCourses]; // 0: unvisited, 1: visiting, 2: visited
+    
+    for (int i = 0; i < numCourses; i++) {
+        if (state[i] == 0 && hasCycleDFS(i, adj, state)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+private boolean hasCycleDFS(int node, List<List<Integer>> adj, int[] state) {
+    if (state[node] == 1) return true; // Cycle detected
+    if (state[node] == 2) return false;
+    
+    state[node] = 1;
+    
+    for (int neighbor : adj.get(node)) {
+        if (hasCycleDFS(neighbor, adj, state)) {
+            return true;
+        }
+    }
+    
+    state[node] = 2;
+    return false;
+}
+
+// 5. Kruskal's MST using Union-Find
+class Edge {
+    int src, dest, weight;
+    Edge(int s, int d, int w) {
+        src = s; dest = d; weight = w;
+    }
+}
+
+public int kruskalMST(int n, List<Edge> edges) {
+    Collections.sort(edges, (a, b) -> a.weight - b.weight);
+    
+    UnionFind uf = new UnionFind(n);
+    int mstWeight = 0;
+    int edgesUsed = 0;
+    
+    for (Edge edge : edges) {
+        if (uf.union(edge.src, edge.dest)) {
+            mstWeight += edge.weight;
+            edgesUsed++;
+            if (edgesUsed == n - 1) break;
+        }
+    }
+    
+    return edgesUsed == n - 1 ? mstWeight : -1;
+}`,
+        keyPoints: [
+          "Dijkstra: Use priority queue, O((V+E) log V), no negative weights",
+          "Union-Find: Path compression + union by rank → nearly O(1)",
+          "Topological sort: Only for DAG, DFS or Kahn's algorithm",
+          "MST: Kruskal (Union-Find) or Prim (priority queue)",
+          "Detect cycle: DFS with 3 states (unvisited, visiting, visited)"
         ]
       }
     ],
     practiceProblems: [
       {
+        title: "Two Sum",
+        difficulty: "Easy",
+        description: "Find two numbers that add up to target",
+        solution: "Use HashMap to store complements. Time: O(n), Space: O(n)"
+      },
+      {
         title: "Binary Search",
         difficulty: "Easy",
-        description: "Implement binary search in sorted array. Time: O(log n)",
-        solution: "Iteratively divide search space in half. Check mid element, adjust left/right pointers."
+        description: "Implement binary search in sorted array",
+        solution: "Iteratively divide search space in half. Time: O(log n)"
+      },
+      {
+        title: "Reverse Linked List",
+        difficulty: "Easy",
+        description: "Reverse a singly linked list",
+        solution: "Use prev, curr, next pointers. Time: O(n), Space: O(1)"
+      },
+      {
+        title: "Valid Parentheses",
+        difficulty: "Easy",
+        description: "Check if brackets are properly matched",
+        solution: "Use stack to match opening/closing brackets. Time: O(n)"
+      },
+      {
+        title: "Maximum Subarray (Kadane's)",
+        difficulty: "Easy",
+        description: "Find contiguous subarray with maximum sum",
+        solution: "At each position: max(current, current + previous). Time: O(n)"
       },
       {
         title: "Merge Two Sorted Lists",
         difficulty: "Easy",
-        description: "Merge two sorted linked lists into one sorted list",
-        solution: "Use two pointers, compare nodes, build new list. Time: O(m+n), Space: O(1)"
+        description: "Merge two sorted linked lists",
+        solution: "Two pointers, compare and build. Time: O(m+n)"
       },
       {
-        title: "Longest Palindromic Substring",
+        title: "Longest Substring Without Repeating",
         difficulty: "Medium",
-        description: "Find the longest palindromic substring in given string",
-        solution: "Expand around center for each position. Time: O(n²), Space: O(1)"
+        description: "Find length of longest substring without repeating characters",
+        solution: "Sliding window with HashMap. Time: O(n)"
+      },
+      {
+        title: "3Sum",
+        difficulty: "Medium",
+        description: "Find all triplets that sum to zero",
+        solution: "Sort + two pointers for each element. Time: O(n²)"
+      },
+      {
+        title: "LRU Cache",
+        difficulty: "Medium",
+        description: "Design LRU cache with O(1) operations",
+        solution: "HashMap + Doubly Linked List"
+      },
+      {
+        title: "Coin Change",
+        difficulty: "Medium",
+        description: "Minimum coins to make amount",
+        solution: "DP: dp[i] = min(dp[i], dp[i-coin] + 1). Time: O(amount × coins)"
+      },
+      {
+        title: "Number of Islands",
+        difficulty: "Medium",
+        description: "Count number of islands in 2D grid",
+        solution: "DFS/BFS to mark connected components. Time: O(m×n)"
+      },
+      {
+        title: "Course Schedule",
+        difficulty: "Medium",
+        description: "Detect if course prerequisites form valid order",
+        solution: "Detect cycle in directed graph using DFS. Time: O(V+E)"
+      },
+      {
+        title: "Longest Common Subsequence",
+        difficulty: "Medium",
+        description: "Find length of LCS between two strings",
+        solution: "2D DP: dp[i][j] = 1 + dp[i-1][j-1] if match. Time: O(m×n)"
+      },
+      {
+        title: "Word Search",
+        difficulty: "Medium",
+        description: "Find if word exists in 2D board",
+        solution: "Backtracking with DFS. Time: O(m×n×4^L)"
+      },
+      {
+        title: "Clone Graph",
+        difficulty: "Medium",
+        description: "Deep copy of undirected graph",
+        solution: "DFS/BFS with HashMap to track cloned nodes"
+      },
+      {
+        title: "Serialize and Deserialize Binary Tree",
+        difficulty: "Hard",
+        description: "Convert tree to string and back",
+        solution: "Preorder traversal with null markers"
       },
       {
         title: "Trapping Rain Water",
         difficulty: "Hard",
-        description: "Calculate how much water can be trapped between elevation bars",
-        solution: "Two pointers from both ends, track max heights. Time: O(n), Space: O(1)"
+        description: "Calculate trapped water between bars",
+        solution: "Two pointers tracking max heights. Time: O(n), Space: O(1)"
+      },
+      {
+        title: "Median of Two Sorted Arrays",
+        difficulty: "Hard",
+        description: "Find median of two sorted arrays in O(log n)",
+        solution: "Binary search on smaller array to partition both"
+      },
+      {
+        title: "Merge K Sorted Lists",
+        difficulty: "Hard",
+        description: "Merge k sorted linked lists",
+        solution: "Min heap of size k. Time: O(N log k)"
+      },
+      {
+        title: "Word Ladder",
+        difficulty: "Hard",
+        description: "Shortest transformation sequence from start to end word",
+        solution: "BFS with word combinations. Time: O(M²×N)"
+      },
+      {
+        title: "Longest Increasing Path in Matrix",
+        difficulty: "Hard",
+        description: "Find longest increasing path in 2D matrix",
+        solution: "DFS + Memoization. Time: O(m×n)"
+      },
+      {
+        title: "Regular Expression Matching",
+        difficulty: "Hard",
+        description: "Implement regex matching with . and *",
+        solution: "2D DP or recursion with memoization"
+      },
+      {
+        title: "Edit Distance",
+        difficulty: "Hard",
+        description: "Minimum operations to convert string1 to string2",
+        solution: "2D DP: insert, delete, replace. Time: O(m×n)"
+      },
+      {
+        title: "N-Queens",
+        difficulty: "Hard",
+        description: "Place N queens on N×N board",
+        solution: "Backtracking with validity check. Time: O(N!)"
+      },
+      {
+        title: "Alien Dictionary",
+        difficulty: "Hard",
+        description: "Find order of characters in alien language",
+        solution: "Build graph from words, topological sort"
       }
     ]
   }
