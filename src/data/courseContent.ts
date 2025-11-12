@@ -6982,8 +6982,1230 @@ public int kruskalMST(int n, List<Edge> edges) {
   }
 };
 
+// ============= DATABASE & SQL =============
+courseContent["database"] = {
+  overview: `Master database design, SQL queries, transactions, and both relational (SQL) and non-relational (NoSQL) databases. Learn normalization, indexing, query optimization, ACID properties, and modern database architectures.`,
+  sections: [
+    {
+      title: "1. Database Fundamentals & RDBMS",
+      content: `**Database:**
+Organized collection of structured data stored electronically for efficient access, management, and updates.
+
+**Relational Database (RDBMS):**
+Data stored in tables (relations) with rows (tuples) and columns (attributes). Relationships established using keys.
+
+**Key Concepts:**
+
+**Primary Key:**
+- Uniquely identifies each record
+- Cannot be NULL
+- One per table
+
+**Foreign Key:**
+- Links two tables together
+- References primary key in another table
+- Maintains referential integrity
+
+**Constraints:**
+- **NOT NULL:** Column cannot have NULL value
+- **UNIQUE:** All values in column must be unique
+- **CHECK:** Values must satisfy condition
+- **DEFAULT:** Sets default value if none provided
+
+**Schema:**
+Structure that defines organization of data (tables, columns, data types, relationships).`,
+      codeExample: `-- Create Database
+CREATE DATABASE company_db;
+USE company_db;
+
+-- Create Tables with Constraints
+CREATE TABLE departments (
+    dept_id INT PRIMARY KEY AUTO_INCREMENT,
+    dept_name VARCHAR(50) NOT NULL UNIQUE,
+    location VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE employees (
+    emp_id INT PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    salary DECIMAL(10, 2) CHECK (salary > 0),
+    dept_id INT,
+    manager_id INT,
+    hire_date DATE DEFAULT CURRENT_DATE,
+    FOREIGN KEY (dept_id) REFERENCES departments(dept_id) 
+        ON DELETE SET NULL 
+        ON UPDATE CASCADE,
+    FOREIGN KEY (manager_id) REFERENCES employees(emp_id)
+);
+
+CREATE TABLE projects (
+    project_id INT PRIMARY KEY AUTO_INCREMENT,
+    project_name VARCHAR(100) NOT NULL,
+    budget DECIMAL(12, 2),
+    start_date DATE,
+    end_date DATE,
+    dept_id INT,
+    FOREIGN KEY (dept_id) REFERENCES departments(dept_id),
+    CHECK (end_date > start_date)
+);
+
+-- Insert Sample Data
+INSERT INTO departments (dept_name, location) VALUES
+    ('Engineering', 'San Francisco'),
+    ('Marketing', 'New York'),
+    ('HR', 'Chicago');
+
+INSERT INTO employees (first_name, last_name, email, salary, dept_id) VALUES
+    ('John', 'Doe', 'john.doe@company.com', 75000, 1),
+    ('Jane', 'Smith', 'jane.smith@company.com', 85000, 1),
+    ('Mike', 'Johnson', 'mike.j@company.com', 65000, 2);`,
+      keyPoints: [
+        "Primary Key: Uniquely identifies records, cannot be NULL",
+        "Foreign Key: Establishes relationships, maintains referential integrity",
+        "Constraints ensure data quality and validity",
+        "ON DELETE CASCADE/SET NULL: Defines behavior when referenced row deleted",
+        "Schema design critical for data integrity and performance"
+      ]
+    },
+    {
+      title: "2. Normalization",
+      content: `**Normalization:**
+Process of organizing data to minimize redundancy and dependency. Divides larger tables into smaller, well-structured tables.
+
+**Goals:**
+- Eliminate redundant data
+- Ensure data dependencies make sense
+- Reduce data anomalies (insert, update, delete)
+
+**Normal Forms:**
+
+**1NF (First Normal Form):**
+- Each column contains atomic (indivisible) values
+- Each record is unique
+- No repeating groups
+
+**2NF (Second Normal Form):**
+- Must be in 1NF
+- All non-key attributes fully dependent on primary key
+- No partial dependencies
+
+**3NF (Third Normal Form):**
+- Must be in 2NF
+- No transitive dependencies
+- Non-key attributes depend only on primary key
+
+**BCNF (Boyce-Codd Normal Form):**
+- Stronger version of 3NF
+- Every determinant must be a candidate key
+
+**When to Denormalize:**
+- Heavy read operations (reporting, analytics)
+- Performance optimization needed
+- Trade redundancy for query speed`,
+      codeExample: `-- NOT NORMALIZED (0NF)
+CREATE TABLE orders_bad (
+    order_id INT,
+    customer_name VARCHAR(100),
+    customer_email VARCHAR(100),
+    customer_phone VARCHAR(20),
+    products VARCHAR(500),  -- Multiple products in one column!
+    total_price DECIMAL(10, 2)
+);
+
+-- 1NF: Atomic values, unique records
+CREATE TABLE orders_1nf (
+    order_id INT,
+    customer_name VARCHAR(100),
+    customer_email VARCHAR(100),
+    customer_phone VARCHAR(20),
+    product_name VARCHAR(100),  -- One product per row
+    product_price DECIMAL(10, 2),
+    quantity INT,
+    PRIMARY KEY (order_id, product_name)
+);
+
+-- 2NF: Remove partial dependencies
+-- Customer info depends only on part of composite key
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_name VARCHAR(100),
+    customer_email VARCHAR(100) UNIQUE,
+    customer_phone VARCHAR(20)
+);
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT,
+    order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+
+CREATE TABLE order_items (
+    order_item_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT,
+    product_name VARCHAR(100),
+    product_price DECIMAL(10, 2),
+    quantity INT,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id)
+);
+
+-- 3NF: Remove transitive dependencies
+-- Product price should depend on product, not order item
+CREATE TABLE products (
+    product_id INT PRIMARY KEY AUTO_INCREMENT,
+    product_name VARCHAR(100) UNIQUE NOT NULL,
+    category VARCHAR(50),
+    price DECIMAL(10, 2),
+    stock_quantity INT
+);
+
+CREATE TABLE order_items_3nf (
+    order_item_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT,
+    product_id INT,
+    quantity INT,
+    unit_price DECIMAL(10, 2),  -- Store price at time of order
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+-- Example: Denormalization for Performance
+-- Add redundant data for faster queries
+CREATE TABLE order_summary (
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    customer_name VARCHAR(100),  -- Denormalized
+    total_items INT,             -- Calculated
+    total_amount DECIMAL(10, 2), -- Calculated
+    order_date TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);`,
+      keyPoints: [
+        "1NF: Atomic values, no repeating groups",
+        "2NF: No partial dependencies on composite keys",
+        "3NF: No transitive dependencies (non-key → non-key)",
+        "Normalization reduces redundancy, improves consistency",
+        "Denormalize strategically for read-heavy workloads"
+      ]
+    },
+    {
+      title: "3. SQL Joins",
+      content: `**Joins:**
+Combine rows from two or more tables based on related columns.
+
+**Join Types:**
+
+**INNER JOIN:**
+Returns records with matching values in both tables.
+
+**LEFT JOIN (LEFT OUTER JOIN):**
+Returns all records from left table, matching records from right.
+NULL for non-matching right records.
+
+**RIGHT JOIN (RIGHT OUTER JOIN):**
+Returns all records from right table, matching records from left.
+NULL for non-matching left records.
+
+**FULL OUTER JOIN:**
+Returns all records when match in either table.
+NULL where no match.
+
+**CROSS JOIN:**
+Cartesian product - all combinations of rows.
+
+**SELF JOIN:**
+Join table to itself - useful for hierarchical data.
+
+**Join Performance:**
+- Always join on indexed columns
+- Use EXPLAIN to analyze query execution
+- Consider join order (smaller table first usually better)`,
+      codeExample: `-- Sample Data Setup
+CREATE TABLE employees (
+    emp_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept_id INT
+);
+
+CREATE TABLE departments (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(50)
+);
+
+INSERT INTO employees VALUES 
+    (1, 'Alice', 10), (2, 'Bob', 20), 
+    (3, 'Charlie', 10), (4, 'David', NULL);
+
+INSERT INTO departments VALUES 
+    (10, 'Engineering'), (20, 'Marketing'), (30, 'HR');
+
+-- INNER JOIN: Only matching records
+SELECT e.name, d.dept_name
+FROM employees e
+INNER JOIN departments d ON e.dept_id = d.dept_id;
+-- Result: Alice-Engineering, Bob-Marketing, Charlie-Engineering
+
+-- LEFT JOIN: All employees, even without department
+SELECT e.name, d.dept_name
+FROM employees e
+LEFT JOIN departments d ON e.dept_id = d.dept_id;
+-- Result: Alice-Engineering, Bob-Marketing, Charlie-Engineering, David-NULL
+
+-- RIGHT JOIN: All departments, even without employees
+SELECT e.name, d.dept_name
+FROM employees e
+RIGHT JOIN departments d ON e.dept_id = d.dept_id;
+-- Result: Alice-Engineering, Bob-Marketing, Charlie-Engineering, NULL-HR
+
+-- FULL OUTER JOIN (MySQL workaround using UNION)
+SELECT e.name, d.dept_name
+FROM employees e
+LEFT JOIN departments d ON e.dept_id = d.dept_id
+UNION
+SELECT e.name, d.dept_name
+FROM employees e
+RIGHT JOIN departments d ON e.dept_id = d.dept_id;
+
+-- SELF JOIN: Find employees in same department
+SELECT e1.name AS employee1, e2.name AS employee2, e1.dept_id
+FROM employees e1
+INNER JOIN employees e2 
+    ON e1.dept_id = e2.dept_id 
+    AND e1.emp_id < e2.emp_id;
+-- Result: Alice-Charlie (both in dept 10)
+
+-- Multiple Joins
+SELECT e.name, d.dept_name, p.project_name
+FROM employees e
+INNER JOIN departments d ON e.dept_id = d.dept_id
+LEFT JOIN projects p ON d.dept_id = p.dept_id;
+
+-- Join with Aggregation
+SELECT d.dept_name, COUNT(e.emp_id) as employee_count
+FROM departments d
+LEFT JOIN employees e ON d.dept_id = e.dept_id
+GROUP BY d.dept_id, d.dept_name;`,
+      keyPoints: [
+        "INNER JOIN: Only matching rows from both tables",
+        "LEFT JOIN: All from left + matching from right (NULL if no match)",
+        "RIGHT JOIN: All from right + matching from left",
+        "SELF JOIN: Join table to itself for hierarchical data",
+        "Join on indexed columns for better performance"
+      ]
+    },
+    {
+      title: "4. Subqueries & CTEs",
+      content: `**Subquery:**
+Query nested inside another query. Used in SELECT, FROM, WHERE, or HAVING clauses.
+
+**Types:**
+
+**Single-Row Subquery:**
+Returns one row, used with =, <, >, etc.
+
+**Multiple-Row Subquery:**
+Returns multiple rows, used with IN, ANY, ALL.
+
+**Correlated Subquery:**
+References columns from outer query. Executed once per outer row.
+
+**Subquery in FROM (Derived Table):**
+Treats subquery result as temporary table.
+
+**Common Table Expression (CTE):**
+WITH clause creates temporary named result set. More readable than subqueries.
+
+**Recursive CTE:**
+References itself - useful for hierarchical data (org charts, trees).`,
+      codeExample: `-- Single-Row Subquery
+SELECT name, salary
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+
+-- Multiple-Row Subquery with IN
+SELECT name
+FROM employees
+WHERE dept_id IN (
+    SELECT dept_id 
+    FROM departments 
+    WHERE location = 'New York'
+);
+
+-- Multiple-Row Subquery with ANY/ALL
+SELECT name, salary
+FROM employees
+WHERE salary > ALL (
+    SELECT salary 
+    FROM employees 
+    WHERE dept_id = 20
+);
+
+-- Correlated Subquery
+-- Find employees earning more than avg in their department
+SELECT e1.name, e1.salary, e1.dept_id
+FROM employees e1
+WHERE e1.salary > (
+    SELECT AVG(e2.salary)
+    FROM employees e2
+    WHERE e2.dept_id = e1.dept_id
+);
+
+-- Subquery in FROM (Derived Table)
+SELECT dept_stats.dept_id, dept_stats.avg_salary, d.dept_name
+FROM (
+    SELECT dept_id, AVG(salary) as avg_salary
+    FROM employees
+    GROUP BY dept_id
+) dept_stats
+JOIN departments d ON dept_stats.dept_id = d.dept_id;
+
+-- Common Table Expression (CTE)
+WITH dept_salaries AS (
+    SELECT dept_id, AVG(salary) as avg_salary, COUNT(*) as emp_count
+    FROM employees
+    GROUP BY dept_id
+)
+SELECT d.dept_name, ds.avg_salary, ds.emp_count
+FROM dept_salaries ds
+JOIN departments d ON ds.dept_id = d.dept_id
+WHERE ds.avg_salary > 70000;
+
+-- Multiple CTEs
+WITH 
+high_earners AS (
+    SELECT * FROM employees WHERE salary > 80000
+),
+dept_counts AS (
+    SELECT dept_id, COUNT(*) as count
+    FROM high_earners
+    GROUP BY dept_id
+)
+SELECT d.dept_name, dc.count
+FROM dept_counts dc
+JOIN departments d ON dc.dept_id = d.dept_id;
+
+-- Recursive CTE: Employee Hierarchy
+WITH RECURSIVE emp_hierarchy AS (
+    -- Base case: Top-level managers
+    SELECT emp_id, name, manager_id, 1 as level
+    FROM employees
+    WHERE manager_id IS NULL
+    
+    UNION ALL
+    
+    -- Recursive case: Employees with managers
+    SELECT e.emp_id, e.name, e.manager_id, eh.level + 1
+    FROM employees e
+    INNER JOIN emp_hierarchy eh ON e.manager_id = eh.emp_id
+)
+SELECT emp_id, name, level
+FROM emp_hierarchy
+ORDER BY level, emp_id;
+
+-- EXISTS vs IN (EXISTS is faster for large datasets)
+-- Find departments with employees
+SELECT dept_name
+FROM departments d
+WHERE EXISTS (
+    SELECT 1 FROM employees e WHERE e.dept_id = d.dept_id
+);`,
+      keyPoints: [
+        "Subqueries: Query within query, used in WHERE, FROM, SELECT",
+        "Correlated subquery: References outer query, runs per row",
+        "CTE (WITH): Named temporary result, more readable",
+        "Recursive CTE: Self-referencing for hierarchical data",
+        "EXISTS often faster than IN for large datasets"
+      ]
+    },
+    {
+      title: "5. Indexing & Performance",
+      content: `**Index:**
+Data structure that improves query speed at cost of storage and write performance.
+
+**Types of Indexes:**
+
+**Primary Index:**
+Automatically created on primary key. Clustered (data stored in order).
+
+**Unique Index:**
+Ensures column uniqueness, allows NULL.
+
+**Composite Index:**
+Index on multiple columns. Column order matters!
+
+**Full-Text Index:**
+For text search queries (MATCH AGAINST).
+
+**Covering Index:**
+Includes all columns needed by query (no table access).
+
+**How Indexes Work:**
+- B-Tree (default): Balanced tree, O(log n) search
+- Hash Index: O(1) lookup, only equality (=)
+- Full-Text: Inverted index for text search
+
+**When to Use Indexes:**
+✅ WHERE clause columns
+✅ JOIN columns
+✅ ORDER BY, GROUP BY columns
+✅ Columns in SELECT DISTINCT
+
+**When NOT to Use:**
+❌ Small tables (full scan faster)
+❌ Columns with low cardinality (few unique values)
+❌ Frequently updated columns
+❌ Over-indexing (slows writes)`,
+      codeExample: `-- Create Indexes
+CREATE INDEX idx_employee_name ON employees(last_name, first_name);
+CREATE INDEX idx_salary ON employees(salary);
+CREATE UNIQUE INDEX idx_email ON employees(email);
+
+-- Composite Index (order matters!)
+CREATE INDEX idx_dept_salary ON employees(dept_id, salary);
+-- Good for: WHERE dept_id = 10 AND salary > 50000
+-- Good for: WHERE dept_id = 10
+-- BAD for: WHERE salary > 50000 (doesn't use index)
+
+-- Full-Text Index
+CREATE FULLTEXT INDEX idx_description ON products(description);
+
+-- Using Full-Text Search
+SELECT * FROM products
+WHERE MATCH(description) AGAINST('laptop high performance' IN NATURAL LANGUAGE MODE);
+
+-- Analyze Query Performance with EXPLAIN
+EXPLAIN SELECT e.name, d.dept_name
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+WHERE e.salary > 70000;
+
+-- Force Index Usage
+SELECT * FROM employees
+FORCE INDEX (idx_salary)
+WHERE salary > 60000;
+
+-- Covering Index (all columns in index)
+CREATE INDEX idx_covering ON employees(dept_id, salary, name);
+-- This query uses only index, no table access
+SELECT dept_id, salary, name
+FROM employees
+WHERE dept_id = 10;
+
+-- Index Maintenance
+-- Show indexes on table
+SHOW INDEXES FROM employees;
+
+-- Drop unused indexes
+DROP INDEX idx_old ON employees;
+
+-- Rebuild index (fragmentation)
+ALTER TABLE employees ENGINE=InnoDB;
+
+-- Query Optimization Examples
+
+-- BAD: Function on indexed column prevents index use
+SELECT * FROM employees WHERE YEAR(hire_date) = 2023;
+
+-- GOOD: Rewrite to use index
+SELECT * FROM employees 
+WHERE hire_date >= '2023-01-01' AND hire_date < '2024-01-01';
+
+-- BAD: Wildcard at start
+SELECT * FROM employees WHERE name LIKE '%son';
+
+-- GOOD: Wildcard at end uses index
+SELECT * FROM employees WHERE name LIKE 'John%';
+
+-- Use indexes for sorting
+SELECT * FROM employees 
+WHERE dept_id = 10 
+ORDER BY salary DESC;  -- idx_dept_salary helps here
+
+-- Analyze Table Statistics (helps optimizer)
+ANALYZE TABLE employees;`,
+      keyPoints: [
+        "Indexes speed reads but slow writes (INSERT/UPDATE/DELETE)",
+        "B-Tree index: O(log n), supports range queries",
+        "Composite index: Column order matters, leftmost prefix rule",
+        "EXPLAIN shows query execution plan and index usage",
+        "Don't over-index: More indexes = slower writes"
+      ]
+    },
+    {
+      title: "6. Transactions & ACID",
+      content: `**Transaction:**
+Sequence of operations performed as single logical unit. Either all succeed or all fail.
+
+**ACID Properties:**
+
+**Atomicity:**
+All or nothing. Either entire transaction succeeds or none of it does.
+
+**Consistency:**
+Database moves from one valid state to another. All constraints maintained.
+
+**Isolation:**
+Concurrent transactions don't interfere. Each transaction isolated from others.
+
+**Durability:**
+Once committed, changes permanent even if system crashes.
+
+**Transaction Commands:**
+- **BEGIN / START TRANSACTION:** Start transaction
+- **COMMIT:** Save changes permanently
+- **ROLLBACK:** Undo all changes since BEGIN
+- **SAVEPOINT:** Create checkpoint within transaction
+
+**Isolation Levels:**
+
+**READ UNCOMMITTED:**
+Lowest isolation. Dirty reads possible.
+
+**READ COMMITTED:**
+Prevents dirty reads. Non-repeatable reads possible.
+
+**REPEATABLE READ (MySQL default):**
+Prevents dirty + non-repeatable reads. Phantom reads possible.
+
+**SERIALIZABLE:**
+Highest isolation. No concurrency issues. Slowest.
+
+**Concurrency Problems:**
+- **Dirty Read:** Read uncommitted data
+- **Non-Repeatable Read:** Same query returns different results
+- **Phantom Read:** New rows appear in range query`,
+      codeExample: `-- Basic Transaction
+START TRANSACTION;
+
+UPDATE accounts SET balance = balance - 100 WHERE account_id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE account_id = 2;
+
+-- If both succeed
+COMMIT;
+
+-- If any fails
+ROLLBACK;
+
+-- Transaction with Error Handling (MySQL)
+DELIMITER //
+CREATE PROCEDURE transfer_money(
+    IN from_account INT,
+    IN to_account INT,
+    IN amount DECIMAL(10,2)
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SELECT 'Transaction failed, rolled back' as message;
+    END;
+    
+    START TRANSACTION;
+    
+    -- Check sufficient balance
+    IF (SELECT balance FROM accounts WHERE account_id = from_account) < amount THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient balance';
+    END IF;
+    
+    -- Perform transfer
+    UPDATE accounts SET balance = balance - amount WHERE account_id = from_account;
+    UPDATE accounts SET balance = balance + amount WHERE account_id = to_account;
+    
+    COMMIT;
+    SELECT 'Transfer successful' as message;
+END //
+DELIMITER ;
+
+-- Using Savepoints
+START TRANSACTION;
+
+INSERT INTO orders (customer_id, total) VALUES (1, 100);
+SAVEPOINT order_created;
+
+INSERT INTO order_items (order_id, product_id, qty) VALUES (LAST_INSERT_ID(), 10, 2);
+SAVEPOINT items_added;
+
+-- Error occurred, rollback to savepoint
+ROLLBACK TO items_added;
+
+-- Continue with corrected data
+INSERT INTO order_items (order_id, product_id, qty) VALUES (LAST_INSERT_ID(), 11, 3);
+
+COMMIT;
+
+-- Set Isolation Level
+SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+START TRANSACTION;
+SELECT * FROM accounts WHERE account_id = 1;
+-- ... operations ...
+COMMIT;
+
+-- Demonstrating Isolation Levels
+
+-- READ UNCOMMITTED (Dirty Read Possible)
+-- Session 1
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 100 WHERE account_id = 1;
+-- Not committed yet
+
+-- Session 2 (can see uncommitted change)
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+START TRANSACTION;
+SELECT balance FROM accounts WHERE account_id = 1;  -- Sees -100 change!
+
+-- READ COMMITTED (Prevents Dirty Read)
+-- Session 1
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 100 WHERE account_id = 1;
+-- Not committed yet
+
+-- Session 2 (cannot see uncommitted change)
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+SELECT balance FROM accounts WHERE account_id = 1;  -- Sees old value
+
+-- REPEATABLE READ (Prevents Non-Repeatable Read)
+-- Session 1
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+START TRANSACTION;
+SELECT balance FROM accounts WHERE account_id = 1;  -- balance = 1000
+
+-- Session 2 updates
+UPDATE accounts SET balance = 1500 WHERE account_id = 1;
+COMMIT;
+
+-- Session 1 reads again
+SELECT balance FROM accounts WHERE account_id = 1;  -- Still sees 1000!
+COMMIT;
+
+-- Locking for Concurrency Control
+
+-- Pessimistic Locking (Lock rows)
+START TRANSACTION;
+SELECT * FROM accounts WHERE account_id = 1 FOR UPDATE;  -- Locks row
+UPDATE accounts SET balance = balance - 100 WHERE account_id = 1;
+COMMIT;
+
+-- Shared Lock (Multiple reads, no writes)
+START TRANSACTION;
+SELECT * FROM accounts WHERE account_id = 1 LOCK IN SHARE MODE;
+-- Other transactions can read but not write
+COMMIT;`,
+      keyPoints: [
+        "ACID: Atomicity (all/nothing), Consistency (valid state), Isolation (concurrent), Durability (permanent)",
+        "COMMIT saves changes, ROLLBACK undoes changes",
+        "Isolation levels trade consistency for performance",
+        "REPEATABLE READ (MySQL default) prevents most issues",
+        "Use transactions for operations that must succeed/fail together"
+      ]
+    },
+    {
+      title: "7. Query Optimization Techniques",
+      content: `**Query Optimization:**
+Improve query performance through better SQL, indexes, and database design.
+
+**Optimization Strategies:**
+
+**1. Use EXPLAIN:**
+Analyze query execution plan, identify bottlenecks.
+
+**2. Proper Indexing:**
+Index columns in WHERE, JOIN, ORDER BY clauses.
+
+**3. Avoid SELECT *:**
+Specify only needed columns. Reduces I/O and network transfer.
+
+**4. Use LIMIT:**
+Paginate results, don't fetch all rows at once.
+
+**5. Optimize Joins:**
+- Join on indexed columns
+- Smaller table first
+- Use appropriate join type
+
+**6. Avoid Functions on Indexed Columns:**
+WHERE YEAR(date) = 2023 → WHERE date BETWEEN '2023-01-01' AND '2023-12-31'
+
+**7. Use EXISTS instead of IN:**
+Better for large datasets.
+
+**8. Denormalize for Read Performance:**
+Add calculated/redundant data for complex queries.
+
+**9. Partition Large Tables:**
+Split table into smaller physical pieces.
+
+**10. Use Query Cache:**
+Cache results of frequent queries.`,
+      codeExample: `-- 1. EXPLAIN Query Plan
+EXPLAIN SELECT e.name, d.dept_name
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+WHERE e.salary > 70000;
+-- Look for: type (ALL is bad), key (index used), rows (fewer is better)
+
+-- 2. Bad: SELECT *
+SELECT * FROM employees WHERE dept_id = 10;
+
+-- Good: Specify columns
+SELECT emp_id, name, salary FROM employees WHERE dept_id = 10;
+
+-- 3. Pagination with LIMIT
+-- Bad: Fetch all rows
+SELECT * FROM employees ORDER BY name;
+
+-- Good: Paginate
+SELECT * FROM employees ORDER BY name LIMIT 20 OFFSET 0;
+-- Next page
+SELECT * FROM employees ORDER BY name LIMIT 20 OFFSET 20;
+
+-- Better: Keyset pagination (faster for large offsets)
+SELECT * FROM employees 
+WHERE emp_id > 1000 
+ORDER BY emp_id 
+LIMIT 20;
+
+-- 4. Bad: Function on indexed column
+SELECT * FROM employees WHERE UPPER(name) = 'JOHN DOE';
+
+-- Good: Use function on value
+SELECT * FROM employees WHERE name = UPPER('john doe');
+
+-- 5. EXISTS vs IN
+
+-- Bad: IN with large subquery
+SELECT * FROM departments
+WHERE dept_id IN (
+    SELECT dept_id FROM employees WHERE salary > 80000
+);
+
+-- Good: EXISTS (stops at first match)
+SELECT * FROM departments d
+WHERE EXISTS (
+    SELECT 1 FROM employees e 
+    WHERE e.dept_id = d.dept_id AND e.salary > 80000
+);
+
+-- 6. Avoid Correlated Subquery
+
+-- Bad: Runs subquery for each row
+SELECT e.name,
+    (SELECT d.dept_name FROM departments d WHERE d.dept_id = e.dept_id) as dept_name
+FROM employees e;
+
+-- Good: Use JOIN
+SELECT e.name, d.dept_name
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id;
+
+-- 7. Use UNION ALL instead of UNION (if duplicates ok)
+-- UNION removes duplicates (expensive)
+SELECT name FROM employees WHERE dept_id = 10
+UNION
+SELECT name FROM employees WHERE salary > 80000;
+
+-- UNION ALL is faster (no duplicate removal)
+SELECT name FROM employees WHERE dept_id = 10
+UNION ALL
+SELECT name FROM employees WHERE salary > 80000;
+
+-- 8. Batch Operations
+
+-- Bad: Multiple single inserts
+INSERT INTO employees (name, dept_id) VALUES ('Alice', 10);
+INSERT INTO employees (name, dept_id) VALUES ('Bob', 20);
+INSERT INTO employees (name, dept_id) VALUES ('Charlie', 10);
+
+-- Good: Batch insert
+INSERT INTO employees (name, dept_id) VALUES
+    ('Alice', 10),
+    ('Bob', 20),
+    ('Charlie', 10);
+
+-- 9. Use Appropriate Data Types
+-- Bad: VARCHAR(255) for small fixed strings
+CREATE TABLE status_codes (
+    code VARCHAR(255),  -- Wasteful!
+    description TEXT
+);
+
+-- Good: Use smallest appropriate type
+CREATE TABLE status_codes (
+    code CHAR(10),      -- Fixed length
+    description VARCHAR(100)
+);
+
+-- 10. Query Cache (MySQL < 8.0)
+-- Cache SELECT results
+SELECT SQL_CACHE * FROM employees WHERE dept_id = 10;
+
+-- Don't cache
+SELECT SQL_NO_CACHE * FROM employees WHERE dept_id = 10;
+
+-- 11. Partitioning Large Tables
+CREATE TABLE sales (
+    sale_id INT,
+    sale_date DATE,
+    amount DECIMAL(10,2)
+)
+PARTITION BY RANGE (YEAR(sale_date)) (
+    PARTITION p2020 VALUES LESS THAN (2021),
+    PARTITION p2021 VALUES LESS THAN (2022),
+    PARTITION p2022 VALUES LESS THAN (2023),
+    PARTITION p2023 VALUES LESS THAN (2024)
+);
+
+-- Query only relevant partition
+SELECT * FROM sales WHERE sale_date BETWEEN '2023-01-01' AND '2023-12-31';
+
+-- 12. Index Hints (use carefully)
+SELECT * FROM employees USE INDEX (idx_salary) WHERE salary > 60000;
+
+-- 13. Covering Index Query
+-- All columns in index, no table access needed
+CREATE INDEX idx_cover ON employees(dept_id, name, salary);
+
+SELECT dept_id, name, salary
+FROM employees
+WHERE dept_id = 10;  -- Uses only index!`,
+      keyPoints: [
+        "EXPLAIN shows execution plan - use it to identify issues",
+        "Avoid SELECT *, specify only needed columns",
+        "Index columns in WHERE, JOIN, ORDER BY clauses",
+        "EXISTS faster than IN for large subqueries",
+        "Avoid functions on indexed columns in WHERE clause"
+      ]
+    },
+    {
+      title: "8. NoSQL Databases",
+      content: `**NoSQL:**
+Non-relational databases designed for specific data models and flexible schemas.
+
+**Types of NoSQL Databases:**
+
+**1. Document Store (MongoDB, CouchDB):**
+- Store JSON-like documents
+- Flexible schema
+- Good for: Content management, catalogs, user profiles
+
+**2. Key-Value Store (Redis, DynamoDB):**
+- Simple key-value pairs
+- Extremely fast reads/writes
+- Good for: Caching, session storage, shopping carts
+
+**3. Column-Family (Cassandra, HBase):**
+- Store data in columns instead of rows
+- Scalable, high write throughput
+- Good for: Time series, analytics, IoT
+
+**4. Graph Database (Neo4j, Amazon Neptune):**
+- Nodes and relationships
+- Optimized for connected data
+- Good for: Social networks, recommendations, fraud detection
+
+**SQL vs NoSQL:**
+
+**SQL (Relational):**
+✅ ACID transactions
+✅ Strong consistency
+✅ Complex queries (JOINs)
+✅ Structured data
+❌ Vertical scaling (expensive)
+❌ Fixed schema
+
+**NoSQL:**
+✅ Horizontal scaling (cheap)
+✅ Flexible schema
+✅ High performance
+✅ Huge data volumes
+❌ Eventual consistency
+❌ Limited query capabilities
+❌ No standard query language`,
+      codeExample: `// ========== MongoDB (Document Store) ==========
+
+// Insert Documents
+db.users.insertOne({
+    _id: ObjectId(),
+    name: "John Doe",
+    email: "john@example.com",
+    age: 30,
+    address: {
+        street: "123 Main St",
+        city: "San Francisco",
+        zip: "94102"
+    },
+    hobbies: ["reading", "gaming", "hiking"],
+    created_at: new Date()
+});
+
+// Insert Multiple
+db.users.insertMany([
+    { name: "Jane Smith", email: "jane@example.com", age: 28 },
+    { name: "Bob Johnson", email: "bob@example.com", age: 35 }
+]);
+
+// Find Documents
+db.users.find({ age: { $gt: 25 } });
+db.users.findOne({ email: "john@example.com" });
+
+// Query Operators
+db.users.find({
+    age: { $gte: 25, $lte: 40 },
+    hobbies: { $in: ["gaming", "sports"] },
+    "address.city": "San Francisco"
+});
+
+// Update Documents
+db.users.updateOne(
+    { email: "john@example.com" },
+    { 
+        $set: { age: 31 },
+        $push: { hobbies: "cooking" }
+    }
+);
+
+// Delete Documents
+db.users.deleteOne({ email: "old@example.com" });
+db.users.deleteMany({ age: { $lt: 18 } });
+
+// Aggregation Pipeline
+db.orders.aggregate([
+    { $match: { status: "completed" } },
+    { $group: {
+        _id: "$customer_id",
+        total_spent: { $sum: "$amount" },
+        order_count: { $sum: 1 }
+    }},
+    { $sort: { total_spent: -1 } },
+    { $limit: 10 }
+]);
+
+// Index for Performance
+db.users.createIndex({ email: 1 });
+db.users.createIndex({ age: 1, city: 1 });
+
+// ========== Redis (Key-Value Store) ==========
+
+// Strings
+SET user:1000:name "John Doe"
+GET user:1000:name
+INCR page_views
+EXPIRE session:abc123 3600  // Expire in 1 hour
+
+// Hashes (like objects)
+HSET user:1000 name "John Doe" email "john@example.com" age 30
+HGET user:1000 name
+HGETALL user:1000
+
+// Lists (ordered)
+LPUSH recent_searches "laptop"
+LPUSH recent_searches "phone"
+LRANGE recent_searches 0 9  // Get top 10
+
+// Sets (unique values)
+SADD user:1000:interests "gaming" "reading"
+SMEMBERS user:1000:interests
+SISMEMBER user:1000:interests "gaming"
+
+// Sorted Sets (with scores)
+ZADD leaderboard 1000 "player1"
+ZADD leaderboard 1500 "player2"
+ZRANGE leaderboard 0 9 WITHSCORES  // Top 10
+
+// Pub/Sub
+PUBLISH notifications "New message received"
+SUBSCRIBE notifications
+
+// Caching Pattern
+function getUser(userId) {
+    // Try cache first
+    let user = REDIS.GET(\`user:\${userId}\`);
+    
+    if (!user) {
+        // Cache miss - fetch from database
+        user = DATABASE.query(\`SELECT * FROM users WHERE id = ?\`, userId);
+        
+        // Store in cache for 1 hour
+        REDIS.SETEX(\`user:\${userId}\`, 3600, JSON.stringify(user));
+    }
+    
+    return JSON.parse(user);
+}
+
+// ========== Cassandra (Column-Family) ==========
+
+-- Create Keyspace (like database)
+CREATE KEYSPACE ecommerce 
+WITH replication = {
+    'class': 'SimpleStrategy',
+    'replication_factor': 3
+};
+
+-- Create Table
+CREATE TABLE users (
+    user_id UUID PRIMARY KEY,
+    email TEXT,
+    name TEXT,
+    created_at TIMESTAMP
+);
+
+-- Insert
+INSERT INTO users (user_id, email, name, created_at)
+VALUES (uuid(), 'john@example.com', 'John Doe', toTimestamp(now()));
+
+-- Query (must include partition key)
+SELECT * FROM users WHERE user_id = uuid('...');
+
+-- Time-series data (common use case)
+CREATE TABLE sensor_data (
+    sensor_id UUID,
+    timestamp TIMESTAMP,
+    temperature DOUBLE,
+    humidity DOUBLE,
+    PRIMARY KEY (sensor_id, timestamp)
+) WITH CLUSTERING ORDER BY (timestamp DESC);
+
+// ========== Neo4j (Graph Database) ==========
+
+// Create Nodes
+CREATE (john:Person {name: 'John Doe', age: 30})
+CREATE (jane:Person {name: 'Jane Smith', age: 28})
+CREATE (company:Company {name: 'TechCorp'})
+
+// Create Relationships
+MATCH (john:Person {name: 'John Doe'})
+MATCH (jane:Person {name: 'Jane Smith'})
+CREATE (john)-[:FRIEND_OF]->(jane)
+
+MATCH (john:Person {name: 'John Doe'})
+MATCH (company:Company {name: 'TechCorp'})
+CREATE (john)-[:WORKS_AT {since: 2020}]->(company)
+
+// Query Relationships
+MATCH (p:Person)-[:WORKS_AT]->(c:Company)
+RETURN p.name, c.name
+
+// Find Friends of Friends
+MATCH (me:Person {name: 'John Doe'})-[:FRIEND_OF]->(friend)-[:FRIEND_OF]->(fof)
+WHERE NOT (me)-[:FRIEND_OF]->(fof) AND me <> fof
+RETURN DISTINCT fof.name
+
+// Shortest Path
+MATCH path = shortestPath(
+    (start:Person {name: 'John Doe'})-[*]-(end:Person {name: 'Bob Johnson'})
+)
+RETURN path`,
+      keyPoints: [
+        "Document Store (MongoDB): Flexible schema, JSON-like documents",
+        "Key-Value (Redis): Extremely fast, caching, session storage",
+        "Column-Family (Cassandra): Scalable, time-series, analytics",
+        "Graph (Neo4j): Relationships, social networks, recommendations",
+        "Choose NoSQL for: Scale, flexibility, specific data models"
+      ]
+    }
+  ],
+  practiceProblems: [
+    {
+      title: "Employee Database Design",
+      difficulty: "Easy",
+      description: "Design schema for employees, departments with proper normalization",
+      solution: "3NF schema: employees(emp_id PK, name, dept_id FK), departments(dept_id PK, dept_name)"
+    },
+    {
+      title: "Find Second Highest Salary",
+      difficulty: "Easy",
+      description: "Write query to find second highest salary",
+      solution: "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)"
+    },
+    {
+      title: "Department with Highest Average Salary",
+      difficulty: "Medium",
+      description: "Find department with highest average employee salary",
+      solution: "GROUP BY dept_id, AVG(salary), ORDER BY avg DESC LIMIT 1"
+    },
+    {
+      title: "Employees Without Department",
+      difficulty: "Easy",
+      description: "Find all employees not assigned to any department",
+      solution: "SELECT * FROM employees WHERE dept_id IS NULL or LEFT JOIN WHERE dept_id IS NULL"
+    },
+    {
+      title: "Duplicate Email Detection",
+      difficulty: "Easy",
+      description: "Find all duplicate emails in users table",
+      solution: "SELECT email FROM users GROUP BY email HAVING COUNT(*) > 1"
+    },
+    {
+      title: "Running Total Query",
+      difficulty: "Medium",
+      description: "Calculate running total of sales by date",
+      solution: "Use window function: SUM(amount) OVER (ORDER BY date ROWS UNBOUNDED PRECEDING)"
+    },
+    {
+      title: "Employee Hierarchy Query",
+      difficulty: "Medium",
+      description: "Display employee manager hierarchy",
+      solution: "Self JOIN or Recursive CTE to traverse manager relationships"
+    },
+    {
+      title: "Top N Per Group",
+      difficulty: "Medium",
+      description: "Find top 3 highest paid employees per department",
+      solution: "Use ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) <= 3"
+    },
+    {
+      title: "Find Consecutive Days",
+      difficulty: "Hard",
+      description: "Find users who logged in on consecutive days",
+      solution: "LAG() window function to compare dates, GROUP BY consecutive sequences"
+    },
+    {
+      title: "Optimize Slow Query",
+      difficulty: "Medium",
+      description: "Optimize query with multiple JOINs and no indexes",
+      solution: "Add indexes on JOIN columns, use EXPLAIN, avoid SELECT *, rewrite subqueries"
+    },
+    {
+      title: "Database Transaction Design",
+      difficulty: "Medium",
+      description: "Design transaction for money transfer with rollback",
+      solution: "BEGIN, deduct from source, add to destination, COMMIT or ROLLBACK on error"
+    },
+    {
+      title: "Pivot Table Query",
+      difficulty: "Hard",
+      description: "Convert rows to columns (pivot)",
+      solution: "Use CASE WHEN with GROUP BY or PIVOT clause"
+    },
+    {
+      title: "Find Gaps in Sequence",
+      difficulty: "Medium",
+      description: "Find missing ID numbers in sequence",
+      solution: "Self JOIN where t1.id + 1 = t2.id, find WHERE t2.id IS NULL"
+    },
+    {
+      title: "MongoDB User Profile Schema",
+      difficulty: "Easy",
+      description: "Design user profile document with nested data",
+      solution: "Embedded documents for address, array for hobbies, indexes on email"
+    },
+    {
+      title: "Redis Caching Strategy",
+      difficulty: "Medium",
+      description: "Implement cache-aside pattern with TTL",
+      solution: "Check cache first, on miss fetch DB and SET with EXPIRE, return data"
+    }
+  ]
+};
+
 // Placeholder content for topics not yet fully detailed
-["oop-design", "microservices", "database", "git", "security"].forEach(topicId => {
+["oop-design", "microservices", "git", "security"].forEach(topicId => {
   if (!courseContent[topicId]) {
     courseContent[topicId] = {
       overview: `Comprehensive content for ${topicId} coming soon. This will cover all essential concepts, patterns, and best practices with detailed explanations and code examples.`,
