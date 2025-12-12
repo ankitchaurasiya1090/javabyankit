@@ -3,6 +3,7 @@ import { TopicCard } from "./TopicCard";
 import { ContentModal } from "./ContentModal";
 import { courseContent } from "@/data/courseContent";
 import { interviewQuestionsContent } from "@/data/interviewQuestions";
+import { springContent } from "@/data/springContent";
 import { useProgress } from "@/hooks/useProgress";
 import { 
   Code2, 
@@ -18,10 +19,11 @@ import {
   FileQuestion
 } from "lucide-react";
 
-// Merge interview questions into course content
+// Merge all content modules
 const allContent = {
   ...courseContent,
-  "interview-questions": interviewQuestionsContent
+  "interview-questions": interviewQuestionsContent,
+  "spring": springContent
 };
 
 const topics = [
