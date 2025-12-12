@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TopicCard } from "./TopicCard";
 import { ContentModal } from "./ContentModal";
 import { courseContent } from "@/data/courseContent";
+import { interviewQuestionsContent } from "@/data/interviewQuestions";
 import { useProgress } from "@/hooks/useProgress";
 import { 
   Code2, 
@@ -13,8 +14,15 @@ import {
   Puzzle, 
   Server, 
   Settings, 
-  Zap 
+  Zap,
+  FileQuestion
 } from "lucide-react";
+
+// Merge interview questions into course content
+const allContent = {
+  ...courseContent,
+  "interview-questions": interviewQuestionsContent
+};
 
 const topics = [
   {
@@ -32,6 +40,14 @@ const topics = [
     description: "Essential DS&A for coding interviews - arrays, trees, graphs, dynamic programming, and more.",
     difficulty: "Intermediate" as const,
     color: "bg-purple-500"
+  },
+  {
+    id: "interview-questions",
+    icon: FileQuestion,
+    title: "Interview Questions (Top 40)",
+    description: "Master the 40 most frequently asked coding interview questions with detailed solutions and explanations.",
+    difficulty: "Intermediate" as const,
+    color: "bg-emerald-500"
   },
   {
     id: "oop-design",
@@ -109,7 +125,7 @@ export const Curriculum = () => {
     setModalOpen(true);
   };
 
-  const currentContent = selectedTopic ? courseContent[selectedTopic] : null;
+  const currentContent = selectedTopic ? allContent[selectedTopic] : null;
   const currentTopic = topics.find(t => t.id === selectedTopic);
 
   return (
@@ -126,7 +142,7 @@ export const Curriculum = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {topics.map((topic) => {
-            const topicSections = courseContent[topic.id]?.sections.length || 0;
+            const topicSections = allContent[topic.id]?.sections.length || 0;
             const progress = getTopicProgress(topic.id, topicSections);
             
             return (
