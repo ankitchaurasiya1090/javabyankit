@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { CheckCircle2, BookOpenText } from "lucide-react";
 import { LucideIcon } from "lucide-react";
 
@@ -11,9 +12,19 @@ interface TopicCardProps {
   color: string;
   onLearnClick: () => void;
   sections: number;
+  progress?: { completed: number; total: number; percentage: number };
 }
 
-export const TopicCard = ({ icon: Icon, title, description, difficulty, color, onLearnClick, sections }: TopicCardProps) => {
+export const TopicCard = ({ 
+  icon: Icon, 
+  title, 
+  description, 
+  difficulty, 
+  color, 
+  onLearnClick, 
+  sections,
+  progress 
+}: TopicCardProps) => {
   const difficultyColors = {
     Beginner: "bg-green-500/10 text-green-600 border-green-500/20",
     Intermediate: "bg-amber-500/10 text-amber-600 border-amber-500/20",
@@ -39,6 +50,18 @@ export const TopicCard = ({ icon: Icon, title, description, difficulty, color, o
           <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
         </div>
 
+        {progress && progress.total > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Progress</span>
+              <span className="font-medium text-foreground">
+                {progress.completed}/{progress.total} sections
+              </span>
+            </div>
+            <Progress value={progress.percentage} className="h-2" />
+          </div>
+        )}
+
         <div className="space-y-2 pt-2">
           <div className="flex items-center gap-2 text-sm font-medium text-card-foreground">
             <CheckCircle2 className="h-4 w-4 text-secondary" />
@@ -63,7 +86,7 @@ export const TopicCard = ({ icon: Icon, title, description, difficulty, color, o
           className="w-full mt-4 bg-primary hover:bg-primary/90 text-primary-foreground transition-colors"
           onClick={onLearnClick}
         >
-          Start Learning
+          {progress && progress.percentage > 0 ? "Continue Learning" : "Start Learning"}
         </Button>
       </div>
     </Card>
