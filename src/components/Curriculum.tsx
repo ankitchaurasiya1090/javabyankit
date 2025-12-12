@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TopicCard } from "./TopicCard";
 import { ContentModal } from "./ContentModal";
 import { courseContent } from "@/data/courseContent";
+import { useProgress } from "@/hooks/useProgress";
 import { 
   Code2, 
   Database, 
@@ -101,6 +102,7 @@ const topics = [
 export const Curriculum = () => {
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const { getTopicProgress } = useProgress();
 
   const handleTopicClick = (topicId: string) => {
     setSelectedTopic(topicId);
@@ -123,14 +125,20 @@ export const Curriculum = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {topics.map((topic) => (
-            <TopicCard 
-              key={topic.id} 
-              {...topic} 
-              sections={courseContent[topic.id]?.sections.length || 0}
-              onLearnClick={() => handleTopicClick(topic.id)}
-            />
-          ))}
+          {topics.map((topic) => {
+            const topicSections = courseContent[topic.id]?.sections.length || 0;
+            const progress = getTopicProgress(topic.id, topicSections);
+            
+            return (
+              <TopicCard 
+                key={topic.id} 
+                {...topic} 
+                sections={topicSections}
+                progress={progress}
+                onLearnClick={() => handleTopicClick(topic.id)}
+              />
+            );
+          })}
         </div>
       </div>
 
@@ -140,6 +148,7 @@ export const Curriculum = () => {
           onOpenChange={setModalOpen}
           title={currentTopic.title}
           content={currentContent}
+          topicId={currentTopic.id}
         />
       )}
     </section>
