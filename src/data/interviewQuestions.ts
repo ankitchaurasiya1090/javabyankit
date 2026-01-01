@@ -63,17 +63,52 @@ Output: [0, 1]
 Explanation: nums[0] + nums[1] = 2 + 7 = 9
 \`\`\`
 
-**Approach (Short):**
-Use a HashMap to store each number's complement (target - num) as we iterate, checking if current number exists as a previously stored complement.
+**Quick Explanation:**
+Find two numbers that add up to target. Use a HashMap to store seen numbers and check if the complement (target - current) exists.
 
-**Detailed Explanation:**
-1. Create a HashMap to store {value → index}
-2. For each element at index i:
-   - Calculate complement = target - nums[i]
-   - Check if complement exists in map
-   - If yes, return [map.get(complement), i]
-   - If no, store nums[i] → i in map
-3. Single pass through array achieves O(n)
+**🐌 Brute Force Solution:**
+Use two nested loops to check every possible pair of numbers.
+• Time: O(n²) - Check n×n pairs
+• Space: O(1) - No extra space needed
+• Approach: For each element, iterate through rest of array to find complement
+
+\`\`\`java
+// Brute Force: Check all pairs
+public int[] twoSumBrute(int[] nums, int target) {
+    for (int i = 0; i < nums.length; i++) {
+        for (int j = i + 1; j < nums.length; j++) {
+            if (nums[i] + nums[j] == target) {
+                return new int[] { i, j };
+            }
+        }
+    }
+    return new int[] {};
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Use a HashMap to store each number as we iterate. For each number, check if its complement exists in the map.
+• Time: O(n) - Single pass through array
+• Space: O(n) - HashMap storage
+• Key Insight: We only need one pass because we store numbers as we go
+
+\`\`\`java
+// Optimal: HashMap lookup
+public int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> map = new HashMap<>();
+    for (int i = 0; i < nums.length; i++) {
+        int complement = target - nums[i];
+        if (map.containsKey(complement)) {
+            return new int[] { map.get(complement), i };
+        }
+        map.put(nums[i], i);
+    }
+    return new int[] {};
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+HashMap provides O(1) lookup, reducing nested loop to single pass. Instead of comparing every pair, we remember what we've seen.
 
 **Trace for [2,7,11,15], target=9:**
 \`\`\`
@@ -81,18 +116,8 @@ i=0: nums[0]=2, complement=7, map={}, not found → map={2:0}
 i=1: nums[1]=7, complement=2, map={2:0}, FOUND! → return [0,1]
 \`\`\`
 
-**Multiple Approaches:**
-1. **Brute Force O(n²):** Check every pair with nested loops
-   - Pros: Simple, no extra space
-   - Cons: Slow for large inputs
-2. **HashMap O(n) (Recommended):** Single pass with hash lookup
-   - Pros: Optimal time complexity
-   - Cons: O(n) extra space
-3. **Two Pointers O(n log n):** Sort + two pointers (if indices not needed)
-   - Pros: O(1) space if sorted in-place
-   - Cons: Loses original indices
-
 **Time Complexity:** O(n) - single pass through array
+
 **Space Complexity:** O(n) - HashMap storage
 
 **Edge Cases:**
@@ -113,18 +138,29 @@ Input: [-1,-2,-3,-4,-5], target=-8 → Output: [2,4]
 - Ask: "Is there always exactly one solution?" (Yes)
 - Follow-up: "What if there are multiple pairs?" → Return all pairs
 - Follow-up: "What if array is sorted?" → Use two pointers O(1) space`,
-      codeExample: `// Two Sum - O(n) time, O(n) space
-// HashMap approach: store complement and check existence
+      codeExample: `// Two Sum - Complete Solution with Both Approaches
 import java.util.HashMap;
 import java.util.Map;
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n²) time, O(1) space ======
+    public int[] twoSumBruteForce(int[] nums, int target) {
+        // Check every possible pair
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = i + 1; j < nums.length; j++) {
+                if (nums[i] + nums[j] == target) {
+                    return new int[] { i, j };
+                }
+            }
+        }
+        return new int[] {}; // No solution found
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(n) space ======
     public int[] twoSum(int[] nums, int target) {
-        // Map to store value -> index
         Map<Integer, Integer> map = new HashMap<>();
         
         for (int i = 0; i < nums.length; i++) {
-            // Calculate what number we need to find
             int complement = target - nums[i];
             
             // Check if complement was seen before
@@ -136,32 +172,25 @@ public class Solution {
             map.put(nums[i], i);
         }
         
-        // No solution found (shouldn't happen per constraints)
         return new int[] {};
     }
     
-    // Test harness
     public static void main(String[] args) {
         Solution sol = new Solution();
         
-        // Test case 1
+        // Test both approaches
         int[] result1 = sol.twoSum(new int[]{2,7,11,15}, 9);
-        System.out.println("[" + result1[0] + "," + result1[1] + "]"); // [0,1]
+        System.out.println("Optimal: [" + result1[0] + "," + result1[1] + "]");
         
-        // Test case 2
-        int[] result2 = sol.twoSum(new int[]{3,2,4}, 6);
-        System.out.println("[" + result2[0] + "," + result2[1] + "]"); // [1,2]
-        
-        // Test case 3
-        int[] result3 = sol.twoSum(new int[]{3,3}, 6);
-        System.out.println("[" + result3[0] + "," + result3[1] + "]"); // [0,1]
+        int[] result2 = sol.twoSumBruteForce(new int[]{2,7,11,15}, 9);
+        System.out.println("Brute Force: [" + result2[0] + "," + result2[1] + "]");
     }
 }`,
       keyPoints: [
-        "HashMap provides O(1) lookup for complement",
-        "Single pass achieves optimal O(n) time",
-        "Store index, not just existence",
-        "Classic interview opener - know it cold"
+        "Brute Force: O(n²) nested loops checking all pairs",
+        "Optimal: O(n) HashMap stores complement for O(1) lookup",
+        "Trade-off: Space for time - use O(n) space to get O(n) time",
+        "Classic interview opener - master both approaches"
       ]
     },
     {
@@ -180,16 +209,50 @@ Output: 5
 Explanation: Buy on day 2 (price=1), sell on day 5 (price=6), profit=5
 \`\`\`
 
-**Approach (Short):**
-Track the minimum price seen so far, and at each step calculate potential profit. Keep updating maximum profit.
+**Quick Explanation:**
+Track the lowest price seen so far and calculate profit at each step. The key insight is you always want to buy at the lowest point before selling.
 
-**Detailed Explanation:**
-1. Initialize minPrice = Integer.MAX_VALUE, maxProfit = 0
-2. Iterate through each price:
-   - Update minPrice if current price is lower
-   - Calculate profit = currentPrice - minPrice
-   - Update maxProfit if profit is higher
-3. Return maxProfit
+**🐌 Brute Force Solution:**
+Try every possible buy-sell pair with nested loops.
+• Time: O(n²) - Check all pairs where buy < sell day
+• Space: O(1) - Only track max profit
+• Approach: For each buy day, check all future sell days
+
+\`\`\`java
+// Brute Force: Try all buy-sell pairs
+public int maxProfitBrute(int[] prices) {
+    int maxProfit = 0;
+    for (int buy = 0; buy < prices.length; buy++) {
+        for (int sell = buy + 1; sell < prices.length; sell++) {
+            int profit = prices[sell] - prices[buy];
+            maxProfit = Math.max(maxProfit, profit);
+        }
+    }
+    return maxProfit;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Single pass: Track minimum price and maximum profit simultaneously.
+• Time: O(n) - One pass through array
+• Space: O(1) - Two variables only
+• Key Insight: At each price, best profit = current - minSoFar
+
+\`\`\`java
+// Optimal: Track min price and max profit
+public int maxProfit(int[] prices) {
+    int minPrice = Integer.MAX_VALUE;
+    int maxProfit = 0;
+    for (int price : prices) {
+        minPrice = Math.min(minPrice, price);
+        maxProfit = Math.max(maxProfit, price - minPrice);
+    }
+    return maxProfit;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Instead of checking all pairs, we realize: for any selling day, we should have bought at the minimum price before that day. So we track the running minimum.
 
 **Trace for [7,1,5,3,6,4]:**
 \`\`\`
@@ -197,20 +260,12 @@ i=0: price=7, minPrice=7, profit=0, maxProfit=0
 i=1: price=1, minPrice=1, profit=0, maxProfit=0
 i=2: price=5, minPrice=1, profit=4, maxProfit=4
 i=3: price=3, minPrice=1, profit=2, maxProfit=4
-i=4: price=6, minPrice=1, profit=5, maxProfit=5
+i=4: price=6, minPrice=1, profit=5, maxProfit=5 ← Answer!
 i=5: price=4, minPrice=1, profit=3, maxProfit=5
-Return 5
 \`\`\`
 
-**Multiple Approaches:**
-1. **Brute Force O(n²):** Check every buy-sell pair
-   - Pros: Simple logic
-   - Cons: Too slow for large inputs
-2. **One Pass O(n) (Recommended):** Track min and max profit
-   - Pros: Optimal time and space
-   - Cons: None
-
 **Time Complexity:** O(n) - single pass
+
 **Space Complexity:** O(1) - only two variables
 
 **Edge Cases:**
@@ -228,46 +283,35 @@ Input: [2,4,1] → Output: 2
 
 **Interview Tips:**
 - Don't use MAX_VALUE if constraints guarantee positive prices
-- Follow-up: "Multiple transactions allowed?" → Different algorithm (sum all profits)
+- Follow-up: "Multiple transactions allowed?" → Sum all positive differences
 - Follow-up: "At most 2 transactions?" → DP approach`,
-      codeExample: `// Best Time to Buy and Sell Stock - O(n) time, O(1) space
-// Track minimum price and maximum profit in single pass
-
+      codeExample: `// Best Time to Buy and Sell Stock - Both Approaches
 public class Solution {
-    public int maxProfit(int[] prices) {
-        // Edge case: need at least 2 days
-        if (prices == null || prices.length < 2) {
-            return 0;
-        }
-        
-        int minPrice = Integer.MAX_VALUE;
+    // ====== BRUTE FORCE: O(n²) time, O(1) space ======
+    public int maxProfitBruteForce(int[] prices) {
         int maxProfit = 0;
-        
-        for (int price : prices) {
-            // Update minimum price seen so far
-            if (price < minPrice) {
-                minPrice = price;
-            }
-            
-            // Calculate profit if we sell today
-            int profit = price - minPrice;
-            
-            // Update maximum profit
-            if (profit > maxProfit) {
-                maxProfit = profit;
+        for (int buy = 0; buy < prices.length; buy++) {
+            for (int sell = buy + 1; sell < prices.length; sell++) {
+                int profit = prices[sell] - prices[buy];
+                if (profit > maxProfit) {
+                    maxProfit = profit;
+                }
             }
         }
-        
         return maxProfit;
     }
     
-    // Alternative using Math.min/max
-    public int maxProfitClean(int[] prices) {
+    // ====== OPTIMAL: O(n) time, O(1) space ======
+    public int maxProfit(int[] prices) {
+        if (prices == null || prices.length < 2) return 0;
+        
         int minPrice = Integer.MAX_VALUE;
         int maxProfit = 0;
         
         for (int price : prices) {
+            // Track the minimum price seen so far
             minPrice = Math.min(minPrice, price);
+            // Calculate profit if we sell today
             maxProfit = Math.max(maxProfit, price - minPrice);
         }
         
@@ -278,14 +322,13 @@ public class Solution {
         Solution sol = new Solution();
         System.out.println(sol.maxProfit(new int[]{7,1,5,3,6,4})); // 5
         System.out.println(sol.maxProfit(new int[]{7,6,4,3,1}));   // 0
-        System.out.println(sol.maxProfit(new int[]{1,2}));         // 1
     }
 }`,
       keyPoints: [
-        "Track minimum price as you iterate forward",
-        "At each point, best profit = current - minSoFar",
-        "Can't sell before buying (order matters)",
-        "O(1) space makes this elegant"
+        "Brute Force: O(n²) checks all buy-sell pairs",
+        "Optimal: O(n) tracks running minimum price",
+        "Key insight: Best sell price needs lowest buy price before it",
+        "O(1) space - only need minPrice and maxProfit"
       ]
     },
     {
@@ -306,28 +349,52 @@ Input: nums = [1, 2, 3, 4]
 Output: false
 \`\`\`
 
-**Approach (Short):**
-Use a HashSet to track seen elements. If an element already exists in the set, return true.
+**Quick Explanation:**
+Check if any element appears more than once. Use a HashSet for O(1) lookups to check if we've seen an element before.
 
-**Detailed Explanation:**
-1. Create an empty HashSet
-2. Iterate through each number:
-   - If number exists in set → return true
-   - Otherwise, add number to set
-3. If loop completes, return false
+**🐌 Brute Force Solution:**
+Compare every pair of elements using nested loops.
+• Time: O(n²) - Check all pairs
+• Space: O(1) - No extra storage
+• Approach: For each element, check all other elements
 
-**Multiple Approaches:**
-1. **Brute Force O(n²):** Compare every pair
-   - Pros: No extra space
-   - Cons: Very slow
-2. **Sorting O(n log n):** Sort, then check adjacent elements
-   - Pros: O(1) extra space if in-place sort
-   - Cons: Modifies input, slower than HashSet
-3. **HashSet O(n) (Recommended):** Track seen elements
-   - Pros: Optimal time
-   - Cons: O(n) space
+\`\`\`java
+// Brute Force: Compare all pairs
+public boolean containsDuplicateBrute(int[] nums) {
+    for (int i = 0; i < nums.length; i++) {
+        for (int j = i + 1; j < nums.length; j++) {
+            if (nums[i] == nums[j]) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+\`\`\`
 
-**Time Complexity:** O(n) - single pass with O(1) set operations
+**🚀 Optimal Solution:**
+Use a HashSet - add each element and check if it already exists.
+• Time: O(n) - Single pass with O(1) set operations
+• Space: O(n) - HashSet storage
+• Key Insight: HashSet provides O(1) contains check
+
+\`\`\`java
+// Optimal: HashSet for O(1) lookup
+public boolean containsDuplicate(int[] nums) {
+    Set<Integer> seen = new HashSet<>();
+    for (int num : nums) {
+        if (seen.contains(num)) return true;
+        seen.add(num);
+    }
+    return false;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+HashSet.contains() is O(1) average, so we reduce from O(n²) to O(n). Alternative: Sort first O(n log n), then check adjacent elements.
+
+**Time Complexity:** O(n) - single pass
+
 **Space Complexity:** O(n) - HashSet storage
 
 **Edge Cases:**
@@ -344,46 +411,42 @@ Input: [1,2,3,4,5,6,7,8,9,1] → Output: true
 \`\`\`
 
 **Interview Tips:**
-- Ask about space constraints (if O(1) space required, use sorting)
-- Follow-up: "Find all duplicates" → Return list instead of boolean
-- Follow-up: "Count frequency of each" → Use HashMap`,
-      codeExample: `// Contains Duplicate - O(n) time, O(n) space
-// HashSet for O(1) lookup of previously seen elements
-import java.util.HashSet;
-import java.util.Set;
-import java.util.Arrays;
+- Ask about space constraints (if O(1) required, use sorting)
+- One-liner: return set.size() < nums.length
+- Follow-up: "Find all duplicates" → Return list`,
+      codeExample: `// Contains Duplicate - Both Approaches
+import java.util.*;
 
 public class Solution {
-    // Optimal approach: HashSet
-    public boolean containsDuplicate(int[] nums) {
-        Set<Integer> seen = new HashSet<>();
-        
-        for (int num : nums) {
-            // If already in set, we found a duplicate
-            if (seen.contains(num)) {
-                return true;
+    // ====== BRUTE FORCE: O(n²) time, O(1) space ======
+    public boolean containsDuplicateBruteForce(int[] nums) {
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = i + 1; j < nums.length; j++) {
+                if (nums[i] == nums[j]) {
+                    return true;
+                }
             }
-            // Add to set for future checks
-            seen.add(num);
         }
-        
         return false;
     }
     
-    // Alternative: One-liner using set size comparison
-    public boolean containsDuplicateOneLiner(int[] nums) {
-        Set<Integer> set = new HashSet<>();
-        for (int num : nums) set.add(num);
-        return set.size() < nums.length;
+    // ====== OPTIMAL: O(n) time, O(n) space ======
+    public boolean containsDuplicate(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int num : nums) {
+            if (seen.contains(num)) {
+                return true; // Found duplicate!
+            }
+            seen.add(num);
+        }
+        return false;
     }
     
-    // Alternative: Sorting approach - O(n log n) time, O(1) space
+    // ====== ALTERNATIVE: Sorting O(n log n), O(1) space ======
     public boolean containsDuplicateSorting(int[] nums) {
         Arrays.sort(nums);
         for (int i = 1; i < nums.length; i++) {
-            if (nums[i] == nums[i - 1]) {
-                return true;
-            }
+            if (nums[i] == nums[i - 1]) return true;
         }
         return false;
     }
@@ -392,14 +455,13 @@ public class Solution {
         Solution sol = new Solution();
         System.out.println(sol.containsDuplicate(new int[]{1,2,3,1})); // true
         System.out.println(sol.containsDuplicate(new int[]{1,2,3,4})); // false
-        System.out.println(sol.containsDuplicate(new int[]{1}));       // false
     }
 }`,
       keyPoints: [
-        "HashSet.add() returns false if element exists",
-        "Early return on first duplicate found",
-        "Sorting approach useful when space is limited",
-        "Compare set.size() vs array.length for one-liner"
+        "Brute Force: O(n²) compare all pairs",
+        "Optimal: O(n) HashSet with O(1) lookup",
+        "Alternative: Sort O(n log n) then check adjacent",
+        "Trade-off: HashSet uses O(n) space for O(n) time"
       ]
     },
     {
