@@ -57,6 +57,26 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        interview: {
+          easy: "hsl(var(--interview-easy))",
+          "easy-bg": "hsl(var(--interview-easy-bg))",
+          medium: "hsl(var(--interview-medium))",
+          "medium-bg": "hsl(var(--interview-medium-bg))",
+          hard: "hsl(var(--interview-hard))",
+          "hard-bg": "hsl(var(--interview-hard-bg))",
+        },
+        code: {
+          bg: "hsl(var(--code-bg))",
+          header: "hsl(var(--code-header))",
+        },
+        complexity: {
+          time: "hsl(var(--complexity-time))",
+          space: "hsl(var(--complexity-space))",
+        },
+        tip: {
+          bg: "hsl(var(--tip-bg))",
+          border: "hsl(var(--tip-border))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
