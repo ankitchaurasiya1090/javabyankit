@@ -19,7 +19,10 @@ import {
   ChevronRight,
   Layers,
   Binary,
-  GitBranch
+  GitBranch,
+  Snail,
+  Rocket,
+  Image as ImageIcon
 } from "lucide-react";
 import { TopicContent } from "@/data/courseContent";
 import { useProgress } from "@/hooks/useProgress";
@@ -32,6 +35,13 @@ import linkedListDiagram from "@/assets/diagrams/linked-list-reversal.png";
 import treeTraversalDiagram from "@/assets/diagrams/tree-traversal-diagram.png";
 import stackDiagram from "@/assets/diagrams/stack-operations.png";
 import slidingWindowDiagram from "@/assets/diagrams/sliding-window-diagram.png";
+// New comparison diagrams
+import twoSumBruteForceDiagram from "@/assets/diagrams/two-sum-brute-force.png";
+import twoSumOptimalDiagram from "@/assets/diagrams/two-sum-optimal.png";
+import binarySearchComparisonDiagram from "@/assets/diagrams/binary-search-comparison.png";
+import kadanesAlgorithmDiagram from "@/assets/diagrams/kadanes-algorithm.png";
+import reverseLinkedListStepsDiagram from "@/assets/diagrams/reverse-linked-list-steps.png";
+import validParenthesesStackDiagram from "@/assets/diagrams/valid-parentheses-stack.png";
 
 interface InterviewContentModalProps {
   open: boolean;
@@ -42,15 +52,48 @@ interface InterviewContentModalProps {
 }
 
 // Map keywords to diagrams
-const getDiagramForSection = (title: string): string | null => {
+const getDiagramForSection = (title: string): { overview?: string; bruteForce?: string; optimal?: string } => {
   const lowerTitle = title.toLowerCase();
-  if (lowerTitle.includes("two sum")) return twoSumDiagram;
-  if (lowerTitle.includes("binary search")) return binarySearchDiagram;
-  if (lowerTitle.includes("reverse") && lowerTitle.includes("linked")) return linkedListDiagram;
-  if (lowerTitle.includes("tree") && (lowerTitle.includes("traversal") || lowerTitle.includes("inorder"))) return treeTraversalDiagram;
-  if (lowerTitle.includes("stack") || lowerTitle.includes("valid parentheses") || lowerTitle.includes("balanced")) return stackDiagram;
-  if (lowerTitle.includes("sliding window") || lowerTitle.includes("maximum sum subarray")) return slidingWindowDiagram;
-  return null;
+  
+  if (lowerTitle.includes("two sum")) {
+    return { 
+      overview: twoSumDiagram, 
+      bruteForce: twoSumBruteForceDiagram, 
+      optimal: twoSumOptimalDiagram 
+    };
+  }
+  if (lowerTitle.includes("binary search")) {
+    return { 
+      overview: binarySearchDiagram, 
+      bruteForce: binarySearchComparisonDiagram, 
+      optimal: binarySearchComparisonDiagram 
+    };
+  }
+  if (lowerTitle.includes("reverse") && lowerTitle.includes("linked")) {
+    return { 
+      overview: linkedListDiagram, 
+      optimal: reverseLinkedListStepsDiagram 
+    };
+  }
+  if (lowerTitle.includes("tree") && (lowerTitle.includes("traversal") || lowerTitle.includes("inorder"))) {
+    return { overview: treeTraversalDiagram };
+  }
+  if (lowerTitle.includes("stack") || lowerTitle.includes("valid parentheses") || lowerTitle.includes("balanced")) {
+    return { 
+      overview: stackDiagram, 
+      optimal: validParenthesesStackDiagram 
+    };
+  }
+  if (lowerTitle.includes("sliding window") || lowerTitle.includes("maximum sum subarray")) {
+    return { overview: slidingWindowDiagram };
+  }
+  if (lowerTitle.includes("maximum subarray") || lowerTitle.includes("kadane")) {
+    return { 
+      overview: slidingWindowDiagram, 
+      optimal: kadanesAlgorithmDiagram 
+    };
+  }
+  return {};
 };
 
 // Get difficulty badge styling
@@ -77,7 +120,7 @@ const getSectionType = (title: string) => {
 };
 
 // Parse content for colored sections
-const parseContent = (content: string) => {
+const parseContent = (content: string, diagrams: { overview?: string; bruteForce?: string; optimal?: string }) => {
   const sections = content.split(/\n\n+/);
   return sections.map((section, index) => {
     // Problem Statement
@@ -120,8 +163,21 @@ const parseContent = (content: string) => {
         </div>
       );
     }
+
+    // Quick Explanation (NEW)
+    if (section.startsWith("**Quick Explanation:**")) {
+      return (
+        <div key={index} className="bg-gradient-to-r from-accent/20 to-primary/10 border-l-4 border-accent p-4 rounded-r-lg mb-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Zap className="h-5 w-5 text-accent" />
+            <span className="font-bold text-accent">Quick Explanation</span>
+          </div>
+          <p className="text-card-foreground font-medium">{section.replace("**Quick Explanation:**", "").trim()}</p>
+        </div>
+      );
+    }
     
-    // Approach
+    // Approach (Short) - legacy support
     if (section.startsWith("**Approach (Short):**")) {
       return (
         <div key={index} className="bg-accent/10 border-l-4 border-accent p-4 rounded-r-lg mb-4">
@@ -130,6 +186,100 @@ const parseContent = (content: string) => {
             <span className="font-bold text-accent">Quick Approach</span>
           </div>
           <p className="text-card-foreground font-medium">{section.replace("**Approach (Short):**", "").trim()}</p>
+        </div>
+      );
+    }
+
+    // BRUTE FORCE SOLUTION (NEW - with red/orange theme)
+    if (section.startsWith("**Brute Force Solution:**") || section.startsWith("**🐌 Brute Force Solution:**")) {
+      const cleanContent = section.replace(/\*\*🐌?\s*Brute Force Solution:\*\*/, "").trim();
+      return (
+        <div key={index} className="mb-6">
+          <div className="bg-gradient-to-r from-destructive/20 via-interview-hard-bg to-interview-medium-bg border-2 border-destructive/30 rounded-xl overflow-hidden">
+            <div className="bg-destructive/20 px-4 py-3 flex items-center gap-3 border-b border-destructive/20">
+              <div className="p-2 rounded-lg bg-destructive/30">
+                <Snail className="h-5 w-5 text-destructive" />
+              </div>
+              <div>
+                <span className="font-bold text-destructive text-lg">Brute Force Solution</span>
+                <p className="text-xs text-destructive/70">Simple but slower approach</p>
+              </div>
+              <Badge className="ml-auto bg-destructive/20 text-destructive border-destructive">O(n²)</Badge>
+            </div>
+            <div className="p-4">
+              {diagrams.bruteForce && (
+                <div className="mb-4 p-3 bg-background/50 rounded-lg border border-destructive/20">
+                  <div className="flex items-center gap-2 mb-2">
+                    <ImageIcon className="h-4 w-4 text-destructive" />
+                    <span className="text-sm font-semibold text-card-foreground">Visual Explanation</span>
+                  </div>
+                  <img 
+                    src={diagrams.bruteForce} 
+                    alt="Brute force approach visualization" 
+                    className="w-full max-w-xl mx-auto rounded-lg shadow-md"
+                  />
+                </div>
+              )}
+              <div className="text-card-foreground whitespace-pre-line text-sm leading-relaxed">
+                {cleanContent}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // OPTIMAL SOLUTION (NEW - with green theme)
+    if (section.startsWith("**Optimal Solution:**") || section.startsWith("**🚀 Optimal Solution:**")) {
+      const cleanContent = section.replace(/\*\*🚀?\s*Optimal Solution:\*\*/, "").trim();
+      return (
+        <div key={index} className="mb-6">
+          <div className="bg-gradient-to-r from-interview-easy-bg via-interview-easy-bg/50 to-primary/10 border-2 border-interview-easy/50 rounded-xl overflow-hidden">
+            <div className="bg-interview-easy/20 px-4 py-3 flex items-center gap-3 border-b border-interview-easy/30">
+              <div className="p-2 rounded-lg bg-interview-easy/30">
+                <Rocket className="h-5 w-5 text-interview-easy" />
+              </div>
+              <div>
+                <span className="font-bold text-interview-easy text-lg">Optimal Solution</span>
+                <p className="text-xs text-interview-easy/70">Efficient and recommended approach</p>
+              </div>
+              <Badge className="ml-auto bg-interview-easy/20 text-interview-easy border-interview-easy">Recommended</Badge>
+            </div>
+            <div className="p-4">
+              {diagrams.optimal && (
+                <div className="mb-4 p-3 bg-background/50 rounded-lg border border-interview-easy/20">
+                  <div className="flex items-center gap-2 mb-2">
+                    <ImageIcon className="h-4 w-4 text-interview-easy" />
+                    <span className="text-sm font-semibold text-card-foreground">Visual Explanation</span>
+                  </div>
+                  <img 
+                    src={diagrams.optimal} 
+                    alt="Optimal approach visualization" 
+                    className="w-full max-w-xl mx-auto rounded-lg shadow-md"
+                  />
+                </div>
+              )}
+              <div className="text-card-foreground whitespace-pre-line text-sm leading-relaxed">
+                {cleanContent}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // WHY OPTIMAL IS BETTER (NEW)
+    if (section.startsWith("**Why Optimal is Better:**") || section.startsWith("**💡 Why Optimal is Better:**")) {
+      const cleanContent = section.replace(/\*\*💡?\s*Why Optimal is Better:\*\*/, "").trim();
+      return (
+        <div key={index} className="bg-gradient-to-r from-primary/10 to-secondary/10 border border-primary/30 p-4 rounded-xl mb-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="p-1.5 rounded-lg bg-primary/20">
+              <Lightbulb className="h-5 w-5 text-primary" />
+            </div>
+            <span className="font-bold text-primary">Why Optimal is Better</span>
+          </div>
+          <div className="text-card-foreground text-sm leading-relaxed">{cleanContent}</div>
         </div>
       );
     }
@@ -175,15 +325,29 @@ const parseContent = (content: string) => {
           <div className="space-y-2">
             {section.replace("**Multiple Approaches:**", "").trim().split(/\d+\.\s+/).filter(Boolean).map((approach, i) => {
               const isRecommended = approach.toLowerCase().includes("recommended");
+              const isBruteForce = approach.toLowerCase().includes("brute force");
               return (
                 <div 
                   key={i} 
-                  className={`p-3 rounded-lg ${isRecommended ? "bg-interview-easy-bg border border-interview-easy" : "bg-muted/30"}`}
+                  className={`p-3 rounded-lg ${
+                    isRecommended 
+                      ? "bg-interview-easy-bg border border-interview-easy" 
+                      : isBruteForce 
+                        ? "bg-destructive/10 border border-destructive/30"
+                        : "bg-muted/30"
+                  }`}
                 >
                   <div className="flex items-start gap-2">
-                    <ChevronRight className={`h-4 w-4 mt-0.5 ${isRecommended ? "text-interview-easy" : "text-muted-foreground"}`} />
+                    <ChevronRight className={`h-4 w-4 mt-0.5 ${
+                      isRecommended 
+                        ? "text-interview-easy" 
+                        : isBruteForce 
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                    }`} />
                     <div className="text-sm">
                       {isRecommended && <Badge className="bg-interview-easy text-primary-foreground mb-1">Recommended</Badge>}
+                      {isBruteForce && <Badge className="bg-destructive/20 text-destructive border-destructive mb-1">Brute Force</Badge>}
                       <p className="text-card-foreground">{approach.replace(/\(Recommended\)/i, "").trim()}</p>
                     </div>
                   </div>
@@ -266,6 +430,42 @@ const parseContent = (content: string) => {
         </div>
       );
     }
+
+    // Brute Force Code (NEW)
+    if (section.startsWith("**Brute Force Code:**")) {
+      return (
+        <div key={index} className="mb-4">
+          <div className="bg-destructive/10 p-3 rounded-t-xl flex items-center gap-2 border border-destructive/30 border-b-0">
+            <Snail className="h-4 w-4 text-destructive" />
+            <span className="text-sm font-semibold text-destructive">Brute Force Implementation</span>
+            <Badge className="ml-auto bg-destructive/20 text-destructive text-xs">O(n²)</Badge>
+          </div>
+          <pre className="bg-code-bg p-4 rounded-b-xl overflow-x-auto border border-t-0 border-border">
+            <code className="text-xs text-primary-foreground font-mono leading-relaxed">
+              {section.replace("**Brute Force Code:**", "").trim().replace(/```java|```/g, "")}
+            </code>
+          </pre>
+        </div>
+      );
+    }
+
+    // Optimal Code (NEW)
+    if (section.startsWith("**Optimal Code:**")) {
+      return (
+        <div key={index} className="mb-4">
+          <div className="bg-interview-easy/10 p-3 rounded-t-xl flex items-center gap-2 border border-interview-easy/30 border-b-0">
+            <Rocket className="h-4 w-4 text-interview-easy" />
+            <span className="text-sm font-semibold text-interview-easy">Optimal Implementation</span>
+            <Badge className="ml-auto bg-interview-easy/20 text-interview-easy text-xs">Recommended</Badge>
+          </div>
+          <pre className="bg-code-bg p-4 rounded-b-xl overflow-x-auto border border-t-0 border-border">
+            <code className="text-xs text-primary-foreground font-mono leading-relaxed">
+              {section.replace("**Optimal Code:**", "").trim().replace(/```java|```/g, "")}
+            </code>
+          </pre>
+        </div>
+      );
+    }
     
     // Default paragraph
     if (section.trim()) {
@@ -321,7 +521,7 @@ export const InterviewContentModal = ({ open, onOpenChange, title, content, topi
                   const isComplete = isSectionComplete(topicId, sectionId);
                   const sectionType = getSectionType(section.title);
                   const difficulty = getDifficultyStyle(section.title);
-                  const diagram = getDiagramForSection(section.title);
+                  const diagrams = getDiagramForSection(section.title);
 
                   // Category header (## Arrays & Strings)
                   if (sectionType === "category") {
@@ -422,16 +622,16 @@ export const InterviewContentModal = ({ open, onOpenChange, title, content, topi
                       
                       {/* Question Content */}
                       <div className="p-6">
-                        {/* Visual Diagram */}
-                        {diagram && (
+                        {/* Visual Overview Diagram */}
+                        {diagrams.overview && (
                           <div className="mb-6 p-4 bg-muted/30 rounded-xl border border-border">
                             <div className="flex items-center gap-2 mb-3">
                               <Layers className="h-5 w-5 text-primary" />
-                              <span className="font-semibold text-card-foreground">Visual Explanation</span>
+                              <span className="font-semibold text-card-foreground">Problem Overview</span>
                             </div>
                             <img 
-                              src={diagram} 
-                              alt="Algorithm visualization" 
+                              src={diagrams.overview} 
+                              alt="Problem visualization" 
                               className="w-full max-w-2xl mx-auto rounded-lg shadow-md"
                             />
                           </div>
@@ -439,7 +639,7 @@ export const InterviewContentModal = ({ open, onOpenChange, title, content, topi
                         
                         {/* Parsed Content with Colors */}
                         <div className="space-y-1">
-                          {parseContent(section.content)}
+                          {parseContent(section.content, diagrams)}
                         </div>
                         
                         {/* Key Points */}
