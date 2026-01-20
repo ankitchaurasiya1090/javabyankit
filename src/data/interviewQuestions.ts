@@ -480,18 +480,52 @@ Output: 6
 Explanation: Subarray [4, -1, 2, 1] has maximum sum = 6
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Use Kadane's Algorithm: maintain current sum and reset to 0 when it becomes negative. Track maximum sum seen.
 
-**Detailed Explanation (Kadane's Algorithm):**
-1. Initialize currentSum = 0, maxSum = nums[0]
-2. For each element:
-   - Add element to currentSum
-   - Update maxSum if currentSum is larger
-   - If currentSum < 0, reset to 0 (start fresh)
-3. Return maxSum
+**🐌 Brute Force Solution:**
+Try all possible subarrays with nested loops.
+• Time: O(n²) - Check all subarrays
+• Space: O(1) - Only track max sum
+• Approach: For each start position, try all end positions
 
-**Key Insight:** A negative prefix never helps maximize sum. When currentSum goes negative, discard it.
+\`\`\`java
+// Brute Force: Try all subarrays
+public int maxSubArrayBrute(int[] nums) {
+    int maxSum = Integer.MIN_VALUE;
+    for (int i = 0; i < nums.length; i++) {
+        int currentSum = 0;
+        for (int j = i; j < nums.length; j++) {
+            currentSum += nums[j];
+            maxSum = Math.max(maxSum, currentSum);
+        }
+    }
+    return maxSum;
+}
+\`\`\`
+
+**🚀 Optimal Solution (Kadane's Algorithm):**
+Single pass: Track current sum, reset when negative.
+• Time: O(n) - One pass through array
+• Space: O(1) - Two variables only
+• Key Insight: A negative prefix never helps maximize sum
+
+\`\`\`java
+// Optimal: Kadane's Algorithm
+public int maxSubArray(int[] nums) {
+    int maxSum = nums[0];
+    int currentSum = 0;
+    for (int num : nums) {
+        currentSum += num;
+        maxSum = Math.max(maxSum, currentSum);
+        if (currentSum < 0) currentSum = 0;
+    }
+    return maxSum;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Kadane's insight: if the sum of a prefix is negative, it can only decrease the sum of any subarray that includes it. So we discard negative prefixes and start fresh.
 
 **Trace for [-2,1,-3,4,-1,2,1,-5,4]:**
 \`\`\`
@@ -506,11 +540,6 @@ i=7: num=-5, currentSum=1, maxSum=6
 i=8: num=4, currentSum=5, maxSum=6
 Return 6
 \`\`\`
-
-**Multiple Approaches:**
-1. **Brute Force O(n²):** Try all subarrays
-2. **Kadane's O(n) (Recommended):** Dynamic programming approach
-3. **Divide & Conquer O(n log n):** Split array and merge results
 
 **Time Complexity:** O(n) - single pass
 **Space Complexity:** O(1) - constant variables
@@ -535,6 +564,20 @@ Input: [5,4,-1,7,8] → Output: 23
 // O(n) time, O(1) space
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n²) time, O(1) space ======
+    public int maxSubArrayBruteForce(int[] nums) {
+        int maxSum = Integer.MIN_VALUE;
+        for (int i = 0; i < nums.length; i++) {
+            int currentSum = 0;
+            for (int j = i; j < nums.length; j++) {
+                currentSum += nums[j];
+                maxSum = Math.max(maxSum, currentSum);
+            }
+        }
+        return maxSum;
+    }
+    
+    // ====== OPTIMAL: Kadane's Algorithm O(n) time, O(1) space ======
     public int maxSubArray(int[] nums) {
         // maxSum starts with first element to handle all-negatives
         int maxSum = nums[0];
@@ -589,10 +632,10 @@ public class Solution {
     }
 }`,
       keyPoints: [
-        "Kadane's Algorithm is essential for interviews",
-        "Key insight: negative prefix is never helpful",
-        "Initialize maxSum to nums[0], not 0 (for all-negatives)",
-        "Classic DP problem with O(1) space optimization"
+        "Brute Force: O(n²) tries all subarrays",
+        "Optimal: Kadane's O(n) - reset when sum goes negative",
+        "Key insight: negative prefix never helps",
+        "Initialize maxSum to nums[0] for all-negative arrays"
       ]
     },
     {
@@ -617,16 +660,62 @@ Explanation:
   answer[3] = 1*2*3 = 6
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Product except self = (product of all left elements) × (product of all right elements). Build prefix and suffix products.
 
-**Detailed Explanation:**
-1. Create result array of same length
-2. First pass (left to right): Build prefix products
-   - result[i] = product of all elements to the left
-3. Second pass (right to left): Multiply by suffix products
-   - Multiply result[i] by product of all elements to the right
-4. Return result
+**🐌 Brute Force Solution:**
+For each element, multiply all other elements.
+• Time: O(n²) - For each of n elements, multiply n-1 elements
+• Space: O(1) - Only output array
+• Approach: Nested loops to skip current element
+
+\`\`\`java
+// Brute Force: Multiply all except current
+public int[] productExceptSelfBrute(int[] nums) {
+    int n = nums.length;
+    int[] result = new int[n];
+    for (int i = 0; i < n; i++) {
+        int product = 1;
+        for (int j = 0; j < n; j++) {
+            if (i != j) product *= nums[j];
+        }
+        result[i] = product;
+    }
+    return result;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Two-pass approach: Build prefix products, then multiply by suffix products.
+• Time: O(n) - Two passes through array
+• Space: O(1) - Output array doesn't count as extra space
+• Key Insight: result[i] = prefix[i] × suffix[i]
+
+\`\`\`java
+// Optimal: Prefix and suffix products
+public int[] productExceptSelf(int[] nums) {
+    int n = nums.length;
+    int[] result = new int[n];
+    
+    // First pass: prefix products
+    result[0] = 1;
+    for (int i = 1; i < n; i++) {
+        result[i] = result[i - 1] * nums[i - 1];
+    }
+    
+    // Second pass: multiply by suffix
+    int suffix = 1;
+    for (int i = n - 1; i >= 0; i--) {
+        result[i] *= suffix;
+        suffix *= nums[i];
+    }
+    
+    return result;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Instead of recalculating products for each position (O(n) per position), we precompute prefix and suffix products. Each element is visited only twice.
 
 **Trace for [1,2,3,4]:**
 \`\`\`
@@ -646,11 +735,6 @@ Right pass (multiply suffix):
   i=0: result[0] = 1 * 24 = 24
   result = [24, 12, 8, 6]
 \`\`\`
-
-**Multiple Approaches:**
-1. **Brute Force O(n²):** For each element, multiply all others
-2. **Two Arrays O(n):** Prefix and suffix arrays
-3. **Single Array O(n) (Recommended):** Use result array + one variable
 
 **Time Complexity:** O(n) - two passes
 **Space Complexity:** O(1) - output array doesn't count as extra space
@@ -676,6 +760,21 @@ Input: [2,3] → Output: [3,2]
 // Two-pass approach: prefix then suffix products
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n²) time, O(1) space ======
+    public int[] productExceptSelfBruteForce(int[] nums) {
+        int n = nums.length;
+        int[] result = new int[n];
+        for (int i = 0; i < n; i++) {
+            int product = 1;
+            for (int j = 0; j < n; j++) {
+                if (i != j) product *= nums[j];
+            }
+            result[i] = product;
+        }
+        return result;
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public int[] productExceptSelf(int[] nums) {
         int n = nums.length;
         int[] result = new int[n];
@@ -698,33 +797,6 @@ public class Solution {
         return result;
     }
     
-    // Alternative: Two separate arrays (easier to understand)
-    public int[] productExceptSelfTwoArrays(int[] nums) {
-        int n = nums.length;
-        int[] prefix = new int[n];
-        int[] suffix = new int[n];
-        int[] result = new int[n];
-        
-        // Build prefix products
-        prefix[0] = 1;
-        for (int i = 1; i < n; i++) {
-            prefix[i] = prefix[i - 1] * nums[i - 1];
-        }
-        
-        // Build suffix products
-        suffix[n - 1] = 1;
-        for (int i = n - 2; i >= 0; i--) {
-            suffix[i] = suffix[i + 1] * nums[i + 1];
-        }
-        
-        // Combine
-        for (int i = 0; i < n; i++) {
-            result[i] = prefix[i] * suffix[i];
-        }
-        
-        return result;
-    }
-    
     public static void main(String[] args) {
         Solution sol = new Solution();
         int[] result = sol.productExceptSelf(new int[]{1,2,3,4});
@@ -733,10 +805,10 @@ public class Solution {
     }
 }`,
       keyPoints: [
-        "Product except self = prefix × suffix",
+        "Brute Force: O(n²) multiplies n-1 elements for each position",
+        "Optimal: O(n) uses prefix × suffix products",
         "First pass builds prefix, second multiplies suffix",
-        "O(1) space by reusing result array",
-        "Division-free constraint requires this approach"
+        "O(1) space by reusing result array"
       ]
     },
     {
@@ -754,19 +826,48 @@ Input: s = ['h','e','l','l','o']
 Output: ['o','l','l','e','h']
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Use two pointers: one at start, one at end. Swap characters and move pointers toward center.
 
-**Detailed Explanation:**
-1. Initialize left = 0, right = s.length - 1
-2. While left < right:
-   - Swap s[left] and s[right]
-   - Move left forward, right backward
-3. Array is now reversed in-place
+**🐌 Brute Force Solution:**
+Create a new array and copy elements in reverse order.
+• Time: O(n) - Copy all elements
+• Space: O(n) - New array needed
+• Approach: Not in-place, violates constraint
 
-**Multiple Approaches:**
-1. **Two Pointers (Recommended):** Swap from ends
-2. **Recursion:** Swap then recurse on inner portion (uses O(n) stack space)
+\`\`\`java
+// Brute Force: New array (NOT recommended - uses O(n) space)
+public char[] reverseStringBrute(char[] s) {
+    char[] result = new char[s.length];
+    for (int i = 0; i < s.length; i++) {
+        result[i] = s[s.length - 1 - i];
+    }
+    return result;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Two-pointer swap: swap from both ends toward center.
+• Time: O(n/2) = O(n) - Process each element once
+• Space: O(1) - Only temp variable for swap
+• Key Insight: In-place swapping needs only one temp variable
+
+\`\`\`java
+// Optimal: Two-pointer in-place swap
+public void reverseString(char[] s) {
+    int left = 0, right = s.length - 1;
+    while (left < right) {
+        char temp = s[left];
+        s[left] = s[right];
+        s[right] = temp;
+        left++;
+        right--;
+    }
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+In-place swapping uses O(1) space while the brute force creates a new array. The two-pointer technique is a fundamental pattern for array problems.
 
 **Time Complexity:** O(n/2) = O(n)
 **Space Complexity:** O(1) - in-place swap
@@ -792,6 +893,16 @@ Input: ['a','b'] → Output: ['b','a']
 // Two-pointer swap approach
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n) time, O(n) space (NOT in-place) ======
+    public char[] reverseStringBruteForce(char[] s) {
+        char[] result = new char[s.length];
+        for (int i = 0; i < s.length; i++) {
+            result[i] = s[s.length - 1 - i];
+        }
+        return result;
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public void reverseString(char[] s) {
         int left = 0;
         int right = s.length - 1;
@@ -844,10 +955,10 @@ public class Solution {
     }
 }`,
       keyPoints: [
+        "Brute Force: O(n) space creates new array",
+        "Optimal: O(1) space with two-pointer swap",
         "Two-pointer technique is fundamental",
-        "In-place means no new array allocation",
-        "Swap requires temp variable (or XOR trick)",
-        "Process n/2 swaps for n elements"
+        "In-place means no new array allocation"
       ]
     },
     {
@@ -866,17 +977,54 @@ Output: true
 Explanation: "amanaplanacanalpanama" is a palindrome
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Use two pointers from both ends, skipping non-alphanumeric characters, comparing lowercase characters.
 
-**Detailed Explanation:**
-1. Initialize left = 0, right = s.length() - 1
-2. While left < right:
-   - Skip non-alphanumeric characters from left
-   - Skip non-alphanumeric characters from right
-   - Compare characters (case-insensitive)
-   - If not equal, return false
-3. Return true if all comparisons passed
+**🐌 Brute Force Solution:**
+Clean the string first (remove non-alphanumeric, lowercase), then check palindrome.
+• Time: O(n) - Two passes
+• Space: O(n) - New cleaned string
+• Approach: Create new string, then compare
+
+\`\`\`java
+// Brute Force: Clean string first
+public boolean isPalindromeBrute(String s) {
+    String cleaned = s.replaceAll("[^A-Za-z0-9]", "").toLowerCase();
+    int left = 0, right = cleaned.length() - 1;
+    while (left < right) {
+        if (cleaned.charAt(left) != cleaned.charAt(right)) return false;
+        left++;
+        right--;
+    }
+    return true;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Two pointers without creating new string - skip non-alphanumeric in-place.
+• Time: O(n) - Single pass
+• Space: O(1) - Only pointer variables
+• Key Insight: Skip invalid characters while comparing
+
+\`\`\`java
+// Optimal: Two pointers, skip non-alphanumeric
+public boolean isPalindrome(String s) {
+    int left = 0, right = s.length() - 1;
+    while (left < right) {
+        while (left < right && !Character.isLetterOrDigit(s.charAt(left))) left++;
+        while (left < right && !Character.isLetterOrDigit(s.charAt(right))) right--;
+        if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right))) {
+            return false;
+        }
+        left++;
+        right--;
+    }
+    return true;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Avoids creating a new string (O(n) space). Instead, we skip invalid characters in-place while comparing, using only O(1) space.
 
 **Time Complexity:** O(n) - each character visited at most twice
 **Space Complexity:** O(1) - only pointer variables
@@ -902,6 +1050,26 @@ Input: "0P" → Output: false (0 ≠ P)
 // Two pointers with character filtering
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n) time, O(n) space ======
+    public boolean isPalindromeBruteForce(String s) {
+        // Remove non-alphanumeric and convert to lowercase
+        String cleaned = s.replaceAll("[^A-Za-z0-9]", "").toLowerCase();
+        
+        int left = 0;
+        int right = cleaned.length() - 1;
+        
+        while (left < right) {
+            if (cleaned.charAt(left) != cleaned.charAt(right)) {
+                return false;
+            }
+            left++;
+            right--;
+        }
+        
+        return true;
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public boolean isPalindrome(String s) {
         int left = 0;
         int right = s.length() - 1;
@@ -930,25 +1098,6 @@ public class Solution {
         return true;
     }
     
-    // Alternative: Clean string first (uses O(n) space)
-    public boolean isPalindromeClean(String s) {
-        // Remove non-alphanumeric and convert to lowercase
-        String cleaned = s.replaceAll("[^A-Za-z0-9]", "").toLowerCase();
-        
-        int left = 0;
-        int right = cleaned.length() - 1;
-        
-        while (left < right) {
-            if (cleaned.charAt(left) != cleaned.charAt(right)) {
-                return false;
-            }
-            left++;
-            right--;
-        }
-        
-        return true;
-    }
-    
     public static void main(String[] args) {
         Solution sol = new Solution();
         System.out.println(sol.isPalindrome("A man, a plan, a canal: Panama")); // true
@@ -957,10 +1106,10 @@ public class Solution {
     }
 }`,
       keyPoints: [
-        "Two pointers from ends, moving inward",
-        "Skip non-alphanumeric characters",
-        "Case-insensitive comparison",
-        "O(1) space by not creating cleaned string"
+        "Brute Force: O(n) space for cleaned string",
+        "Optimal: O(1) space with two pointers skipping invalid chars",
+        "Case-insensitive comparison with toLowerCase()",
+        "isLetterOrDigit() checks alphanumeric"
       ]
     },
     {
@@ -981,22 +1130,51 @@ Input: s = "rat", t = "car"
 Output: false
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Count character frequencies in both strings and compare. Or sort both strings and check equality.
 
-**Detailed Explanation (Counting):**
-1. If lengths differ, return false
-2. Create frequency array of size 26
-3. For each char in s: increment count
-4. For each char in t: decrement count
-5. If all counts are 0, strings are anagrams
+**🐌 Brute Force Solution:**
+Sort both strings and compare.
+• Time: O(n log n) - Sorting dominates
+• Space: O(n) - Space for sorted arrays
+• Approach: Anagrams have same sorted form
 
-**Multiple Approaches:**
-1. **Sorting O(n log n):** Sort both and compare
-   - Pros: Simple, one-liner
-   - Cons: Slower, modifies strings
-2. **Hash Map O(n):** Count frequencies
-3. **Array O(n) (Recommended):** Use int[26] for lowercase
+\`\`\`java
+// Brute Force: Sorting
+public boolean isAnagramBrute(String s, String t) {
+    if (s.length() != t.length()) return false;
+    char[] sArr = s.toCharArray();
+    char[] tArr = t.toCharArray();
+    Arrays.sort(sArr);
+    Arrays.sort(tArr);
+    return Arrays.equals(sArr, tArr);
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Use frequency array of size 26 - increment for s, decrement for t.
+• Time: O(n) - Single pass through both strings
+• Space: O(1) - Fixed size array of 26
+• Key Insight: Anagrams have identical character counts
+
+\`\`\`java
+// Optimal: Frequency counting
+public boolean isAnagram(String s, String t) {
+    if (s.length() != t.length()) return false;
+    int[] count = new int[26];
+    for (int i = 0; i < s.length(); i++) {
+        count[s.charAt(i) - 'a']++;
+        count[t.charAt(i) - 'a']--;
+    }
+    for (int c : count) {
+        if (c != 0) return false;
+    }
+    return true;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Frequency counting is O(n) while sorting is O(n log n). We use a fixed-size array (26 letters), so space is O(1).
 
 **Time Complexity:** O(n) with counting, O(n log n) with sorting
 **Space Complexity:** O(1) - fixed size array of 26
@@ -1023,7 +1201,21 @@ Input: s="ab", t="a" → Output: false
 import java.util.Arrays;
 
 public class Solution {
-    // Optimal: Frequency counting
+    // ====== BRUTE FORCE: O(n log n) time, O(n) space ======
+    public boolean isAnagramSorting(String s, String t) {
+        if (s.length() != t.length()) {
+            return false;
+        }
+        
+        char[] sArr = s.toCharArray();
+        char[] tArr = t.toCharArray();
+        Arrays.sort(sArr);
+        Arrays.sort(tArr);
+        
+        return Arrays.equals(sArr, tArr);
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public boolean isAnagram(String s, String t) {
         // Quick length check
         if (s.length() != t.length()) {
@@ -1049,33 +1241,17 @@ public class Solution {
         return true;
     }
     
-    // Alternative: Sorting approach
-    public boolean isAnagramSorting(String s, String t) {
-        if (s.length() != t.length()) {
-            return false;
-        }
-        
-        char[] sArr = s.toCharArray();
-        char[] tArr = t.toCharArray();
-        
-        Arrays.sort(sArr);
-        Arrays.sort(tArr);
-        
-        return Arrays.equals(sArr, tArr);
-    }
-    
     public static void main(String[] args) {
         Solution sol = new Solution();
         System.out.println(sol.isAnagram("anagram", "nagaram")); // true
-        System.out.println(sol.isAnagram("rat", "car")); // false
-        System.out.println(sol.isAnagram("a", "a")); // true
+        System.out.println(sol.isAnagram("rat", "car"));         // false
     }
 }`,
       keyPoints: [
-        "Length check first for early exit",
-        "Use int[26] for lowercase English letters",
-        "Increment and decrement in same loop",
-        "All zeros means valid anagram"
+        "Brute Force: O(n log n) sorting approach",
+        "Optimal: O(n) frequency counting with int[26]",
+        "Space O(1) for fixed alphabet size",
+        "Check length first for early exit"
       ]
     },
     {
@@ -1085,121 +1261,154 @@ Given a string \`s\`, find the length of the longest substring without repeating
 
 **Constraints:**
 - 0 ≤ s.length ≤ 5 × 10⁴
-- s consists of English letters, digits, symbols, and spaces
+- s consists of English letters, digits, symbols, spaces
 
 **Sample Input/Output:**
 \`\`\`
 Input: s = "abcabcbb"
 Output: 3
-Explanation: "abc" is the longest substring
-
-Input: s = "bbbbb"
-Output: 1
+Explanation: "abc" is the longest substring without repeating characters
 \`\`\`
 
-**Approach (Short):**
-Sliding window with HashSet. Expand right pointer, shrink left when duplicate found, track maximum window size.
+**Quick Explanation:**
+Sliding window with HashSet/HashMap. Expand window right, shrink from left when duplicate found.
 
-**Detailed Explanation:**
-1. Use two pointers: left and right (sliding window)
-2. Use HashSet to track characters in current window
-3. For each character at right:
-   - If not in set: add it, update maxLength
-   - If in set: remove chars from left until duplicate is removed
-4. Return maxLength
+**🐌 Brute Force Solution:**
+Check every possible substring for uniqueness.
+• Time: O(n³) - Check all substrings, verify each
+• Space: O(min(n, m)) - Character set size
+• Approach: Triple nested loops
+
+\`\`\`java
+// Brute Force: Check all substrings
+public int lengthOfLongestSubstringBrute(String s) {
+    int maxLen = 0;
+    for (int i = 0; i < s.length(); i++) {
+        for (int j = i; j < s.length(); j++) {
+            if (allUnique(s, i, j)) {
+                maxLen = Math.max(maxLen, j - i + 1);
+            }
+        }
+    }
+    return maxLen;
+}
+
+private boolean allUnique(String s, int start, int end) {
+    Set<Character> set = new HashSet<>();
+    for (int i = start; i <= end; i++) {
+        if (set.contains(s.charAt(i))) return false;
+        set.add(s.charAt(i));
+    }
+    return true;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Sliding window with HashMap storing last index of each character.
+• Time: O(n) - Each character visited at most twice
+• Space: O(min(n, m)) - Character set size
+• Key Insight: Jump left pointer to position after duplicate
+
+\`\`\`java
+// Optimal: Sliding window with HashMap
+public int lengthOfLongestSubstring(String s) {
+    Map<Character, Integer> lastSeen = new HashMap<>();
+    int maxLen = 0, left = 0;
+    for (int right = 0; right < s.length(); right++) {
+        char c = s.charAt(right);
+        if (lastSeen.containsKey(c) && lastSeen.get(c) >= left) {
+            left = lastSeen.get(c) + 1;
+        }
+        lastSeen.put(c, right);
+        maxLen = Math.max(maxLen, right - left + 1);
+    }
+    return maxLen;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Instead of checking every substring, we slide a window. When a duplicate is found, we jump the left pointer to skip past the previous occurrence, avoiding redundant checks.
 
 **Trace for "abcabcbb":**
 \`\`\`
-left=0, right=0: 'a' not in set → add 'a', max=1, set={a}
-left=0, right=1: 'b' not in set → add 'b', max=2, set={a,b}
-left=0, right=2: 'c' not in set → add 'c', max=3, set={a,b,c}
-left=0, right=3: 'a' in set → remove 'a', left=1, set={b,c}
-                 'a' not in set → add 'a', set={b,c,a}
-... continue
+right=0: c='a', left=0, lastSeen={a:0}, maxLen=1
+right=1: c='b', left=0, lastSeen={a:0,b:1}, maxLen=2
+right=2: c='c', left=0, lastSeen={a:0,b:1,c:2}, maxLen=3
+right=3: c='a', 'a' at 0 >= left(0), left=1, lastSeen={a:3,b:1,c:2}, maxLen=3
+right=4: c='b', 'b' at 1 >= left(1), left=2, lastSeen={a:3,b:4,c:2}, maxLen=3
+...
 \`\`\`
 
-**Multiple Approaches:**
-1. **Brute Force O(n³):** Check all substrings
-2. **Sliding Window + HashSet O(n) (Recommended)**
-3. **Sliding Window + HashMap O(n):** Store last index of each char for faster jumps
-
-**Time Complexity:** O(n) - each char visited at most twice
-**Space Complexity:** O(min(m,n)) where m is charset size
+**Time Complexity:** O(n) - each character visited at most twice
+**Space Complexity:** O(min(n, m)) where m is character set size
 
 **Edge Cases:**
 - Empty string (return 0)
-- Single character (return 1)
 - All same characters (return 1)
-- All unique characters (return length)
+- All unique characters (return n)
+- Single character
 
 **Test Cases:**
 \`\`\`
+Input: "bbbbb" → Output: 1
 Input: "pwwkew" → Output: 3 ("wke")
 Input: " " → Output: 1
-Input: "au" → Output: 2
 \`\`\`
 
 **Interview Tips:**
-- Clarify charset: ASCII? Unicode?
-- HashMap approach can jump left pointer directly
-- Classic sliding window problem`,
+- Sliding window is classic pattern for substring problems
+- HashMap vs HashSet: HashMap can jump, HashSet must slide
+- Follow-up: "K distinct characters" → Similar approach`,
       codeExample: `// Longest Substring Without Repeating Characters
-// O(n) time, O(min(m,n)) space - Sliding Window
-import java.util.HashSet;
-import java.util.Set;
-import java.util.HashMap;
-import java.util.Map;
+// O(n) time, O(min(n, m)) space
+import java.util.*;
 
 public class Solution {
-    // Approach 1: Sliding Window with HashSet
-    public int lengthOfLongestSubstring(String s) {
-        Set<Character> set = new HashSet<>();
-        int maxLength = 0;
-        int left = 0;
-        
-        for (int right = 0; right < s.length(); right++) {
-            char c = s.charAt(right);
-            
-            // Remove characters from left until no duplicate
-            while (set.contains(c)) {
-                set.remove(s.charAt(left));
-                left++;
+    // ====== BRUTE FORCE: O(n³) time ======
+    public int lengthOfLongestSubstringBruteForce(String s) {
+        int maxLen = 0;
+        for (int i = 0; i < s.length(); i++) {
+            for (int j = i; j < s.length(); j++) {
+                if (allUnique(s, i, j)) {
+                    maxLen = Math.max(maxLen, j - i + 1);
+                }
             }
-            
-            // Add current character
-            set.add(c);
-            
-            // Update maximum length
-            maxLength = Math.max(maxLength, right - left + 1);
         }
-        
-        return maxLength;
+        return maxLen;
     }
     
-    // Approach 2: HashMap for O(1) jump (more efficient)
-    public int lengthOfLongestSubstringOptimized(String s) {
-        // Store character -> last seen index
-        Map<Character, Integer> map = new HashMap<>();
-        int maxLength = 0;
+    private boolean allUnique(String s, int start, int end) {
+        Set<Character> set = new HashSet<>();
+        for (int i = start; i <= end; i++) {
+            if (set.contains(s.charAt(i))) return false;
+            set.add(s.charAt(i));
+        }
+        return true;
+    }
+    
+    // ====== OPTIMAL: O(n) time, sliding window ======
+    public int lengthOfLongestSubstring(String s) {
+        Map<Character, Integer> lastSeen = new HashMap<>();
+        int maxLen = 0;
         int left = 0;
         
         for (int right = 0; right < s.length(); right++) {
             char c = s.charAt(right);
             
-            // If char seen before and is in current window
-            if (map.containsKey(c) && map.get(c) >= left) {
-                // Jump left pointer past the duplicate
-                left = map.get(c) + 1;
+            // If character seen and within current window
+            if (lastSeen.containsKey(c) && lastSeen.get(c) >= left) {
+                // Move left past the previous occurrence
+                left = lastSeen.get(c) + 1;
             }
             
             // Update last seen position
-            map.put(c, right);
+            lastSeen.put(c, right);
             
-            // Update maximum
-            maxLength = Math.max(maxLength, right - left + 1);
+            // Update max length
+            maxLen = Math.max(maxLen, right - left + 1);
         }
         
-        return maxLength;
+        return maxLen;
     }
     
     public static void main(String[] args) {
@@ -1210,123 +1419,177 @@ public class Solution {
     }
 }`,
       keyPoints: [
-        "Sliding window pattern with two pointers",
-        "HashSet tracks current window characters",
-        "HashMap can optimize by storing indices",
+        "Brute Force: O(n³) checks all substrings",
+        "Optimal: O(n) sliding window with HashMap",
+        "HashMap stores last index for O(1) jump",
         "Window size = right - left + 1"
       ]
     },
     {
-      title: "10. Merge Sorted Array (Easy)",
+      title: "10. Move Zeroes (Easy)",
       content: `**Problem Statement:**
-Given two sorted integer arrays \`nums1\` and \`nums2\`, merge \`nums2\` into \`nums1\` as one sorted array. \`nums1\` has enough space (m + n elements) with first m elements initialized.
+Given an integer array \`nums\`, move all 0's to the end while maintaining the relative order of the non-zero elements. Must be done in-place.
 
 **Constraints:**
-- nums1.length == m + n
-- nums2.length == n
-- 0 ≤ m, n ≤ 200
-- -10⁹ ≤ nums1[i], nums2[j] ≤ 10⁹
+- 1 ≤ nums.length ≤ 10⁴
+- -2³¹ ≤ nums[i] ≤ 2³¹ - 1
 
 **Sample Input/Output:**
 \`\`\`
-Input: nums1 = [1,2,3,0,0,0], m = 3, nums2 = [2,5,6], n = 3
-Output: [1,2,2,3,5,6]
+Input: nums = [0, 1, 0, 3, 12]
+Output: [1, 3, 12, 0, 0]
 \`\`\`
 
-**Approach (Short):**
-Merge from the end (right to left) to avoid overwriting elements. Compare largest elements and place at back of nums1.
+**Quick Explanation:**
+Use two pointers - one for reading (non-zeros), one for writing. Swap non-zeros to front, zeros naturally move to end.
 
-**Detailed Explanation:**
-1. Use three pointers: p1 at end of nums1's elements (m-1), p2 at end of nums2 (n-1), p at end of nums1 (m+n-1)
-2. Compare nums1[p1] and nums2[p2]
-3. Place larger at nums1[p], decrement appropriate pointers
-4. Continue until all nums2 elements are placed
+**🐌 Brute Force Solution:**
+Create new array, copy non-zeros first, then zeros.
+• Time: O(n) - Two passes
+• Space: O(n) - New array needed
+• Approach: Not in-place, violates constraint
 
-**Key Insight:** Merging from end prevents overwriting unprocessed elements.
+\`\`\`java
+// Brute Force: Extra space (NOT in-place)
+public int[] moveZeroesBrute(int[] nums) {
+    int[] result = new int[nums.length];
+    int index = 0;
+    for (int num : nums) {
+        if (num != 0) result[index++] = num;
+    }
+    return result;
+}
+\`\`\`
 
-**Time Complexity:** O(m + n)
+**🚀 Optimal Solution:**
+Two pointers: swap non-zeros to front position.
+• Time: O(n) - Single pass
+• Space: O(1) - In-place
+• Key Insight: Keep a "write pointer" for non-zeros
+
+\`\`\`java
+// Optimal: Two-pointer swap
+public void moveZeroes(int[] nums) {
+    int writeIdx = 0;
+    for (int i = 0; i < nums.length; i++) {
+        if (nums[i] != 0) {
+            int temp = nums[writeIdx];
+            nums[writeIdx] = nums[i];
+            nums[i] = temp;
+            writeIdx++;
+        }
+    }
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Swapping in-place uses O(1) space. The write pointer keeps track of where the next non-zero should go. All elements after write pointer become zeros naturally.
+
+**Trace for [0,1,0,3,12]:**
+\`\`\`
+Initial: writeIdx=0
+i=0: nums[0]=0, skip
+i=1: nums[1]=1, swap with nums[0], writeIdx=1 → [1,0,0,3,12]
+i=2: nums[2]=0, skip
+i=3: nums[3]=3, swap with nums[1], writeIdx=2 → [1,3,0,0,12]
+i=4: nums[4]=12, swap with nums[2], writeIdx=3 → [1,3,12,0,0]
+\`\`\`
+
+**Time Complexity:** O(n) - single pass
 **Space Complexity:** O(1) - in-place
 
 **Edge Cases:**
-- nums2 is empty (nothing to merge)
-- nums1 is empty (copy nums2)
-- All nums2 elements smaller than nums1
+- No zeros
+- All zeros
+- Single element
+- Zeros already at end
 
 **Test Cases:**
 \`\`\`
-Input: nums1=[1], m=1, nums2=[], n=0 → Output: [1]
-Input: nums1=[0], m=0, nums2=[1], n=1 → Output: [1]
-Input: nums1=[4,5,6,0,0,0], m=3, nums2=[1,2,3], n=3 → Output: [1,2,3,4,5,6]
+Input: [0] → Output: [0]
+Input: [1,0] → Output: [1,0]
+Input: [0,0,1] → Output: [1,0,0]
 \`\`\`
 
 **Interview Tips:**
-- Start from end to avoid shifting elements
-- Handle remaining elements in nums2
-- nums1 remaining elements already in place`,
-      codeExample: `// Merge Sorted Array - O(m+n) time, O(1) space
-// Three pointers, merge from end
+- In-place is the key requirement
+- Maintain relative order of non-zeros
+- Swap approach minimizes writes compared to shift approach`,
+      codeExample: `// Move Zeroes - O(n) time, O(1) space
+// Two-pointer in-place swap
 
 public class Solution {
-    public void merge(int[] nums1, int m, int[] nums2, int n) {
-        // Pointers for nums1, nums2, and merged position
-        int p1 = m - 1;      // Last element in nums1
-        int p2 = n - 1;      // Last element in nums2
-        int p = m + n - 1;   // Last position in result
+    // ====== BRUTE FORCE: O(n) time, O(n) space (NOT in-place) ======
+    public int[] moveZeroesBruteForce(int[] nums) {
+        int[] result = new int[nums.length];
+        int index = 0;
+        for (int num : nums) {
+            if (num != 0) result[index++] = num;
+        }
+        // Rest are already zeros (default value)
+        return result;
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
+    public void moveZeroes(int[] nums) {
+        int writeIdx = 0; // Position to write next non-zero
         
-        // Merge from end to start
-        while (p1 >= 0 && p2 >= 0) {
-            if (nums1[p1] > nums2[p2]) {
-                nums1[p] = nums1[p1];
-                p1--;
-            } else {
-                nums1[p] = nums2[p2];
-                p2--;
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] != 0) {
+                // Swap non-zero to writeIdx position
+                int temp = nums[writeIdx];
+                nums[writeIdx] = nums[i];
+                nums[i] = temp;
+                writeIdx++;
             }
-            p--;
+        }
+    }
+    
+    // Alternative: Copy then fill zeros
+    public void moveZeroesAlt(int[] nums) {
+        int writeIdx = 0;
+        
+        // Copy all non-zeros to front
+        for (int num : nums) {
+            if (num != 0) {
+                nums[writeIdx++] = num;
+            }
         }
         
-        // Copy remaining elements from nums2 (if any)
-        // Note: if p1 >= 0, elements already in correct place
-        while (p2 >= 0) {
-            nums1[p] = nums2[p2];
-            p2--;
-            p--;
+        // Fill remaining with zeros
+        while (writeIdx < nums.length) {
+            nums[writeIdx++] = 0;
         }
     }
     
     public static void main(String[] args) {
         Solution sol = new Solution();
-        
-        int[] nums1 = {1,2,3,0,0,0};
-        int[] nums2 = {2,5,6};
-        sol.merge(nums1, 3, nums2, 3);
-        
-        for (int num : nums1) {
-            System.out.print(num + " "); // 1 2 2 3 5 6
-        }
+        int[] nums = {0, 1, 0, 3, 12};
+        sol.moveZeroes(nums);
+        for (int n : nums) System.out.print(n + " "); // 1 3 12 0 0
     }
 }`,
       keyPoints: [
-        "Merge from end to avoid overwriting",
-        "Three pointers: two for reading, one for writing",
-        "Only need to handle leftover nums2 elements",
-        "nums1 leftovers are already in place"
+        "Brute Force: O(n) space creates new array",
+        "Optimal: O(1) space with two-pointer swap",
+        "Write pointer tracks next non-zero position",
+        "Relative order preserved, zeros move to end"
       ]
     },
     {
       title: "## Linked Lists (11-15)",
-      content: `Linked list problems test pointer manipulation skills. Master these fundamental operations.`,
+      content: `Linked list problems test your pointer manipulation skills. Master traversal, reversal, and the fast/slow pointer technique.`,
       keyPoints: [
-        "Two-pointer (fast/slow) technique",
-        "Dummy head node simplifies edge cases",
-        "Pointer rewiring for reversal",
-        "Cycle detection (Floyd's algorithm)"
+        "Pointer manipulation",
+        "Fast and slow pointers",
+        "Dummy head technique",
+        "In-place modifications"
       ]
     },
     {
       title: "11. Reverse Linked List (Easy)",
       content: `**Problem Statement:**
-Given the head of a singly linked list, reverse the list and return the reversed list's head.
+Given the head of a singly linked list, reverse the list and return the new head.
 
 **Constraints:**
 - Number of nodes: [0, 5000]
@@ -1338,52 +1601,89 @@ Input: head = [1,2,3,4,5]
 Output: [5,4,3,2,1]
 \`\`\`
 
-**Approach (Short):**
-Iteratively change each node's next pointer to point to previous node. Track previous, current, and next nodes.
+**Quick Explanation:**
+Iterate through the list, reversing each pointer to point to the previous node instead of the next.
 
-**Detailed Explanation:**
-1. Initialize prev = null, curr = head
-2. While curr is not null:
-   - Save next = curr.next
-   - Reverse pointer: curr.next = prev
-   - Move prev and curr forward
-3. Return prev (new head)
+**🐌 Brute Force Solution:**
+Use a stack or array to store values, then create new list.
+• Time: O(n) - Two passes
+• Space: O(n) - Extra storage
+• Approach: Store all values, rebuild in reverse
 
-**Trace for [1→2→3→4→5]:**
+\`\`\`java
+// Brute Force: Using stack
+public ListNode reverseListBrute(ListNode head) {
+    Stack<Integer> stack = new Stack<>();
+    ListNode curr = head;
+    while (curr != null) {
+        stack.push(curr.val);
+        curr = curr.next;
+    }
+    ListNode dummy = new ListNode(0);
+    curr = dummy;
+    while (!stack.isEmpty()) {
+        curr.next = new ListNode(stack.pop());
+        curr = curr.next;
+    }
+    return dummy.next;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Iteratively reverse pointers using three pointers: prev, curr, next.
+• Time: O(n) - Single pass
+• Space: O(1) - Only three pointers
+• Key Insight: Save next before reversing, then advance
+
+\`\`\`java
+// Optimal: Iterative pointer reversal
+public ListNode reverseList(ListNode head) {
+    ListNode prev = null;
+    ListNode curr = head;
+    while (curr != null) {
+        ListNode next = curr.next;
+        curr.next = prev;
+        prev = curr;
+        curr = next;
+    }
+    return prev;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+In-place reversal uses only O(1) space. We simply redirect each pointer to the previous node as we traverse.
+
+**Trace for 1→2→3→4→5:**
 \`\`\`
 Initial: prev=null, curr=1
-Step 1: next=2, 1.next=null, prev=1, curr=2
-Step 2: next=3, 2.next=1, prev=2, curr=3
-Step 3: next=4, 3.next=2, prev=3, curr=4
-Step 4: next=5, 4.next=3, prev=4, curr=5
-Step 5: next=null, 5.next=4, prev=5, curr=null
-Return prev=5 → [5→4→3→2→1]
+Step 1: next=2, 1.next=null, prev=1, curr=2 → null←1  2→3→4→5
+Step 2: next=3, 2.next=1, prev=2, curr=3 → null←1←2  3→4→5
+Step 3: next=4, 3.next=2, prev=3, curr=4 → null←1←2←3  4→5
+Step 4: next=5, 4.next=3, prev=4, curr=5 → null←1←2←3←4  5
+Step 5: next=null, 5.next=4, prev=5, curr=null → null←1←2←3←4←5
+Return prev (5)
 \`\`\`
 
-**Multiple Approaches:**
-1. **Iterative O(n) (Recommended):** Change pointers one by one
-2. **Recursive O(n):** Reverse recursively (uses O(n) stack space)
-
-**Time Complexity:** O(n)
-**Space Complexity:** O(1) iterative, O(n) recursive
+**Time Complexity:** O(n) - visit each node once
+**Space Complexity:** O(1) - only three pointers
 
 **Edge Cases:**
 - Empty list (return null)
-- Single node (return as-is)
+- Single node (return same node)
+- Two nodes
 
 **Test Cases:**
 \`\`\`
-Input: [1,2] → Output: [2,1]
 Input: [] → Output: []
 Input: [1] → Output: [1]
+Input: [1,2] → Output: [2,1]
 \`\`\`
 
 **Interview Tips:**
-- Draw the pointer changes on paper
-- Don't lose the next pointer before rewiring
-- Follow-up: "Reverse in groups of k"`,
+- Draw the pointers to visualize
+- Common follow-up: reverse between positions m and n
+- Recursive solution uses O(n) stack space`,
       codeExample: `// Reverse Linked List - O(n) time, O(1) space
-// Iterative pointer reversal
 
 class ListNode {
     int val;
@@ -1392,109 +1692,141 @@ class ListNode {
 }
 
 public class Solution {
-    // Iterative approach (recommended)
+    // ====== BRUTE FORCE: O(n) time, O(n) space ======
+    public ListNode reverseListBruteForce(ListNode head) {
+        java.util.Stack<Integer> stack = new java.util.Stack<>();
+        ListNode curr = head;
+        while (curr != null) {
+            stack.push(curr.val);
+            curr = curr.next;
+        }
+        ListNode dummy = new ListNode(0);
+        curr = dummy;
+        while (!stack.isEmpty()) {
+            curr.next = new ListNode(stack.pop());
+            curr = curr.next;
+        }
+        return dummy.next;
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public ListNode reverseList(ListNode head) {
         ListNode prev = null;
         ListNode curr = head;
         
         while (curr != null) {
-            // Save next node before we overwrite
+            // Save next before reversing
             ListNode next = curr.next;
             
             // Reverse the pointer
             curr.next = prev;
             
-            // Move prev and curr forward
+            // Advance pointers
             prev = curr;
             curr = next;
         }
         
-        // prev is now the new head
+        // prev is new head
         return prev;
     }
     
-    // Recursive approach
+    // Recursive approach (O(n) space for stack)
     public ListNode reverseListRecursive(ListNode head) {
-        // Base case: empty or single node
         if (head == null || head.next == null) {
             return head;
         }
         
-        // Reverse the rest of the list
         ListNode newHead = reverseListRecursive(head.next);
-        
-        // Make the next node point back to current
         head.next.next = head;
         head.next = null;
         
         return newHead;
     }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        
-        // Create: 1 -> 2 -> 3 -> 4 -> 5
-        ListNode head = new ListNode(1);
-        head.next = new ListNode(2);
-        head.next.next = new ListNode(3);
-        head.next.next.next = new ListNode(4);
-        head.next.next.next.next = new ListNode(5);
-        
-        ListNode reversed = sol.reverseList(head);
-        
-        // Print: 5 -> 4 -> 3 -> 2 -> 1
-        while (reversed != null) {
-            System.out.print(reversed.val + " ");
-            reversed = reversed.next;
-        }
-    }
 }`,
       keyPoints: [
-        "Save next before modifying curr.next",
-        "prev becomes new head after loop",
-        "Three variables: prev, curr, next",
-        "Most fundamental linked list operation"
+        "Brute Force: O(n) space using stack/array",
+        "Optimal: O(1) space with three pointers",
+        "Pattern: save next, reverse, advance",
+        "Foundation for many linked list problems"
       ]
     },
     {
       title: "12. Linked List Cycle (Easy)",
       content: `**Problem Statement:**
-Given the head of a linked list, determine if the list has a cycle (where a node's next points to a previous node).
+Given the head of a linked list, determine if it has a cycle. A cycle exists if a node can be reached again by following next pointers.
 
 **Constraints:**
 - Number of nodes: [0, 10⁴]
 - -10⁵ ≤ Node.val ≤ 10⁵
+- pos is -1 or valid index
 
 **Sample Input/Output:**
 \`\`\`
-Input: head = [3,2,0,-4], pos = 1 (tail connects to node 1)
+Input: head = [3,2,0,-4], pos = 1 (tail connects to node index 1)
 Output: true
 \`\`\`
 
-**Approach (Short):**
-Floyd's Cycle Detection: Use slow and fast pointers. If they meet, there's a cycle. If fast reaches null, no cycle.
+**Quick Explanation:**
+Use Floyd's Cycle Detection (tortoise and hare): slow pointer moves 1 step, fast moves 2 steps. If they meet, there's a cycle.
 
-**Detailed Explanation:**
-1. Initialize slow = head, fast = head
-2. Move slow by 1 step, fast by 2 steps
-3. If fast reaches null → no cycle
-4. If slow == fast → cycle detected
+**🐌 Brute Force Solution:**
+Use a HashSet to track visited nodes.
+• Time: O(n) - Visit each node once
+• Space: O(n) - Store all nodes
+• Approach: If we see a node twice, there's a cycle
 
-**Why it works:** If there's a cycle, fast will eventually catch up to slow inside the cycle (like runners on a circular track).
+\`\`\`java
+// Brute Force: HashSet
+public boolean hasCycleBrute(ListNode head) {
+    Set<ListNode> seen = new HashSet<>();
+    ListNode curr = head;
+    while (curr != null) {
+        if (seen.contains(curr)) return true;
+        seen.add(curr);
+        curr = curr.next;
+    }
+    return false;
+}
+\`\`\`
+
+**🚀 Optimal Solution (Floyd's Algorithm):**
+Two pointers: slow (1 step) and fast (2 steps). They meet inside cycle.
+• Time: O(n) - Fast pointer covers at most 2n steps
+• Space: O(1) - Only two pointers
+• Key Insight: In a cycle, fast will eventually lap slow
+
+\`\`\`java
+// Optimal: Floyd's Tortoise and Hare
+public boolean hasCycle(ListNode head) {
+    if (head == null || head.next == null) return false;
+    ListNode slow = head;
+    ListNode fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow == fast) return true;
+    }
+    return false;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Floyd's algorithm uses O(1) space by using two pointers instead of storing visited nodes. The fast pointer either reaches null (no cycle) or catches up to slow (cycle).
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(1)
 
 **Edge Cases:**
 - Empty list (no cycle)
-- Single node pointing to itself (cycle)
-- Single node with no cycle
+- Single node without cycle
+- Single node with self-loop
+- Cycle at beginning
 
 **Test Cases:**
 \`\`\`
-Input: [1,2], pos=0 → Output: true
-Input: [1], pos=-1 → Output: false
-Input: [], pos=-1 → Output: false
+Input: [1], no cycle → Output: false
+Input: [1,2], no cycle → Output: false
+Input: [1,2], tail connects to head → Output: true
 \`\`\`
 
 **Interview Tips:**
@@ -1513,6 +1845,19 @@ class ListNode {
 }
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n) time, O(n) space ======
+    public boolean hasCycleBruteForce(ListNode head) {
+        java.util.Set<ListNode> seen = new java.util.HashSet<>();
+        ListNode curr = head;
+        while (curr != null) {
+            if (seen.contains(curr)) return true;
+            seen.add(curr);
+            curr = curr.next;
+        }
+        return false;
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public boolean hasCycle(ListNode head) {
         if (head == null || head.next == null) {
             return false;
@@ -1563,10 +1908,10 @@ public class Solution {
     }
 }`,
       keyPoints: [
-        "Floyd's Tortoise and Hare algorithm",
+        "Brute Force: O(n) space using HashSet",
+        "Optimal: Floyd's O(1) space with two pointers",
         "Slow moves 1, fast moves 2",
-        "They meet inside cycle if one exists",
-        "O(1) space vs O(n) with HashSet"
+        "They meet inside cycle if one exists"
       ]
     },
     {
@@ -1585,17 +1930,60 @@ Input: list1 = [1,2,4], list2 = [1,3,4]
 Output: [1,1,2,3,4,4]
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Use a dummy head and compare nodes from both lists, attaching smaller one to result. Handle remaining nodes.
 
-**Detailed Explanation:**
-1. Create dummy node (simplifies edge cases)
-2. Use current pointer starting at dummy
-3. Compare list1 and list2 heads:
-   - Attach smaller node to current.next
-   - Move the pointer of chosen list forward
-4. Attach remaining nodes from non-empty list
-5. Return dummy.next (actual head)
+**🐌 Brute Force Solution:**
+Collect all values in array, sort, create new list.
+• Time: O((m+n) log(m+n)) - Sorting dominates
+• Space: O(m+n) - Array for all values
+• Approach: Ignore sorted property
+
+\`\`\`java
+// Brute Force: Collect, sort, rebuild
+public ListNode mergeTwoListsBrute(ListNode l1, ListNode l2) {
+    List<Integer> values = new ArrayList<>();
+    while (l1 != null) { values.add(l1.val); l1 = l1.next; }
+    while (l2 != null) { values.add(l2.val); l2 = l2.next; }
+    Collections.sort(values);
+    ListNode dummy = new ListNode(0);
+    ListNode curr = dummy;
+    for (int val : values) {
+        curr.next = new ListNode(val);
+        curr = curr.next;
+    }
+    return dummy.next;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Compare heads and link smaller node, then advance that pointer.
+• Time: O(m+n) - Visit each node once
+• Space: O(1) - Only pointers
+• Key Insight: Lists are already sorted, just merge
+
+\`\`\`java
+// Optimal: Two-pointer merge
+public ListNode mergeTwoLists(ListNode l1, ListNode l2) {
+    ListNode dummy = new ListNode(0);
+    ListNode curr = dummy;
+    while (l1 != null && l2 != null) {
+        if (l1.val <= l2.val) {
+            curr.next = l1;
+            l1 = l1.next;
+        } else {
+            curr.next = l2;
+            l2 = l2.next;
+        }
+        curr = curr.next;
+    }
+    curr.next = (l1 != null) ? l1 : l2;
+    return dummy.next;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+We leverage that both lists are already sorted. By comparing heads, we always pick the smallest available element in O(1) time.
 
 **Time Complexity:** O(m + n)
 **Space Complexity:** O(1)
@@ -1625,6 +2013,22 @@ class ListNode {
 }
 
 public class Solution {
+    // ====== BRUTE FORCE: O((m+n)log(m+n)) time, O(m+n) space ======
+    public ListNode mergeTwoListsBruteForce(ListNode l1, ListNode l2) {
+        java.util.List<Integer> values = new java.util.ArrayList<>();
+        while (l1 != null) { values.add(l1.val); l1 = l1.next; }
+        while (l2 != null) { values.add(l2.val); l2 = l2.next; }
+        java.util.Collections.sort(values);
+        ListNode dummy = new ListNode(0);
+        ListNode curr = dummy;
+        for (int val : values) {
+            curr.next = new ListNode(val);
+            curr = curr.next;
+        }
+        return dummy.next;
+    }
+    
+    // ====== OPTIMAL: O(m+n) time, O(1) space ======
     public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
         // Dummy node simplifies edge cases
         ListNode dummy = new ListNode(0);
@@ -1664,10 +2068,10 @@ public class Solution {
     }
 }`,
       keyPoints: [
+        "Brute Force: O((m+n)log(m+n)) ignores sorted property",
+        "Optimal: O(m+n) leverages sorted lists",
         "Dummy head avoids edge case handling",
-        "Compare heads, attach smaller",
-        "Don't forget remaining nodes",
-        "Return dummy.next, not dummy"
+        "Don't forget remaining nodes"
       ]
     },
     {
@@ -1687,15 +2091,56 @@ Output: [1,2,3,5]
 Explanation: Remove 4 (2nd from end)
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Use two pointers with n-node gap. When fast reaches end, slow is at node before target. Remove by skipping.
 
-**Detailed Explanation:**
-1. Create dummy node before head
-2. Move fast pointer n+1 steps ahead
-3. Move both pointers until fast reaches null
-4. slow.next is the node to remove
-5. Skip it: slow.next = slow.next.next
+**🐌 Brute Force Solution:**
+Two passes: first count length, second find and remove.
+• Time: O(n) - Two passes
+• Space: O(1) - Only counter
+• Approach: Position = length - n
+
+\`\`\`java
+// Brute Force: Two passes
+public ListNode removeNthFromEndBrute(ListNode head, int n) {
+    int length = 0;
+    ListNode curr = head;
+    while (curr != null) { length++; curr = curr.next; }
+    
+    int removeIdx = length - n;
+    if (removeIdx == 0) return head.next;
+    
+    curr = head;
+    for (int i = 0; i < removeIdx - 1; i++) curr = curr.next;
+    curr.next = curr.next.next;
+    return head;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+One pass with two pointers n+1 apart.
+• Time: O(n) - Single pass
+• Space: O(1) - Two pointers
+• Key Insight: When fast is at end, slow is at predecessor
+
+\`\`\`java
+// Optimal: Two pointers with n-gap
+public ListNode removeNthFromEnd(ListNode head, int n) {
+    ListNode dummy = new ListNode(0);
+    dummy.next = head;
+    ListNode fast = dummy, slow = dummy;
+    for (int i = 0; i <= n; i++) fast = fast.next;
+    while (fast != null) {
+        slow = slow.next;
+        fast = fast.next;
+    }
+    slow.next = slow.next.next;
+    return dummy.next;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+By maintaining a gap of n nodes between two pointers, when the fast pointer reaches the end, the slow pointer is exactly at the node before the one to remove.
 
 **Time Complexity:** O(n) - single pass
 **Space Complexity:** O(1)
@@ -1725,6 +2170,22 @@ class ListNode {
 }
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n) two passes ======
+    public ListNode removeNthFromEndBruteForce(ListNode head, int n) {
+        int length = 0;
+        ListNode curr = head;
+        while (curr != null) { length++; curr = curr.next; }
+        
+        int removeIdx = length - n;
+        if (removeIdx == 0) return head.next;
+        
+        curr = head;
+        for (int i = 0; i < removeIdx - 1; i++) curr = curr.next;
+        curr.next = curr.next.next;
+        return head;
+    }
+    
+    // ====== OPTIMAL: O(n) single pass ======
     public ListNode removeNthFromEnd(ListNode head, int n) {
         // Dummy handles edge case of removing head
         ListNode dummy = new ListNode(0);
@@ -1749,31 +2210,12 @@ public class Solution {
         
         return dummy.next;
     }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        
-        // Create: 1 -> 2 -> 3 -> 4 -> 5
-        ListNode head = new ListNode(1);
-        head.next = new ListNode(2);
-        head.next.next = new ListNode(3);
-        head.next.next.next = new ListNode(4);
-        head.next.next.next.next = new ListNode(5);
-        
-        ListNode result = sol.removeNthFromEnd(head, 2);
-        
-        // Print: 1 -> 2 -> 3 -> 5
-        while (result != null) {
-            System.out.print(result.val + " ");
-            result = result.next;
-        }
-    }
 }`,
       keyPoints: [
-        "Two pointers with n-step gap",
-        "When fast is at end, slow is at target's predecessor",
-        "Dummy node handles removing head",
-        "Single pass makes this elegant"
+        "Brute Force: Two passes - count then remove",
+        "Optimal: Single pass with two pointers",
+        "Pointers maintain n-step gap",
+        "Dummy node handles removing head"
       ]
     },
     {
@@ -1794,8 +2236,48 @@ Input: head = [1,2,3,4,5,6]
 Output: [4,5,6] (second middle, value 4)
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Slow and fast pointers: slow moves 1 step, fast moves 2 steps. When fast reaches end, slow is at middle.
+
+**🐌 Brute Force Solution:**
+Two passes: count length, then find middle.
+• Time: O(n) - Two passes
+• Space: O(1) - Only counter
+• Approach: Middle is at length/2
+
+\`\`\`java
+// Brute Force: Two passes
+public ListNode middleNodeBrute(ListNode head) {
+    int length = 0;
+    ListNode curr = head;
+    while (curr != null) { length++; curr = curr.next; }
+    
+    curr = head;
+    for (int i = 0; i < length / 2; i++) curr = curr.next;
+    return curr;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Fast/slow pointers: fast moves 2x speed.
+• Time: O(n) - Single pass
+• Space: O(1) - Two pointers
+• Key Insight: Fast travels 2x distance of slow
+
+\`\`\`java
+// Optimal: Fast and slow pointers
+public ListNode middleNode(ListNode head) {
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Single pass instead of two. When fast reaches the end (having traveled n steps), slow has traveled n/2 steps, landing on the middle.
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(1)
@@ -1823,6 +2305,18 @@ class ListNode {
 }
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n) two passes ======
+    public ListNode middleNodeBruteForce(ListNode head) {
+        int length = 0;
+        ListNode curr = head;
+        while (curr != null) { length++; curr = curr.next; }
+        
+        curr = head;
+        for (int i = 0; i < length / 2; i++) curr = curr.next;
+        return curr;
+    }
+    
+    // ====== OPTIMAL: O(n) single pass ======
     public ListNode middleNode(ListNode head) {
         ListNode slow = head;
         ListNode fast = head;
@@ -1836,26 +2330,12 @@ public class Solution {
         
         return slow;
     }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        
-        // Create: 1 -> 2 -> 3 -> 4 -> 5
-        ListNode head = new ListNode(1);
-        head.next = new ListNode(2);
-        head.next.next = new ListNode(3);
-        head.next.next.next = new ListNode(4);
-        head.next.next.next.next = new ListNode(5);
-        
-        ListNode middle = sol.middleNode(head);
-        System.out.println(middle.val); // 3
-    }
 }`,
       keyPoints: [
-        "Fast pointer travels 2x speed",
-        "When fast finishes, slow is halfway",
-        "For even length, returns second middle",
-        "Foundation for many linked list problems"
+        "Brute Force: Two passes - count then find",
+        "Optimal: Single pass with fast/slow pointers",
+        "Fast travels 2x speed",
+        "For even length, returns second middle"
       ]
     },
     {
@@ -1886,15 +2366,49 @@ Input: s = "([)]"
 Output: false
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Use a stack. Push opening brackets, pop and compare for closing brackets. Valid if stack is empty at end.
 
-**Detailed Explanation:**
-1. Create empty stack
-2. For each character:
-   - If opening bracket: push to stack
-   - If closing bracket: check if stack is empty (invalid) or top matches (pop)
-3. Return true if stack is empty
+**🐌 Brute Force Solution:**
+Repeatedly remove adjacent pairs until no more can be removed.
+• Time: O(n²) - Each removal is O(n), may need n/2 passes
+• Space: O(n) - String manipulation
+• Approach: Replace "()", "[]", "{}" with empty string
+
+\`\`\`java
+// Brute Force: Repeated replacement
+public boolean isValidBrute(String s) {
+    while (s.contains("()") || s.contains("[]") || s.contains("{}")) {
+        s = s.replace("()", "").replace("[]", "").replace("{}", "");
+    }
+    return s.isEmpty();
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Stack-based matching: push opening, pop and match closing.
+• Time: O(n) - Single pass
+• Space: O(n) - Stack size
+• Key Insight: Most recent opening must match first closing
+
+\`\`\`java
+// Optimal: Stack-based matching
+public boolean isValid(String s) {
+    Stack<Character> stack = new Stack<>();
+    Map<Character, Character> map = Map.of(')', '(', '}', '{', ']', '[');
+    for (char c : s.toCharArray()) {
+        if (map.containsKey(c)) {
+            if (stack.isEmpty() || stack.pop() != map.get(c)) return false;
+        } else {
+            stack.push(c);
+        }
+    }
+    return stack.isEmpty();
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Stack naturally handles nesting. Each character is processed once, giving O(n) time instead of O(n²) for repeated string operations.
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(n)
@@ -1923,6 +2437,15 @@ import java.util.Map;
 import java.util.HashMap;
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n²) time ======
+    public boolean isValidBruteForce(String s) {
+        while (s.contains("()") || s.contains("[]") || s.contains("{}")) {
+            s = s.replace("()", "").replace("[]", "").replace("{}", "");
+        }
+        return s.isEmpty();
+    }
+    
+    // ====== OPTIMAL: O(n) time ======
     public boolean isValid(String s) {
         Stack<Character> stack = new Stack<>();
         
@@ -1947,38 +2470,12 @@ public class Solution {
         // Valid only if all brackets matched
         return stack.isEmpty();
     }
-    
-    // Alternative without HashMap
-    public boolean isValidSimple(String s) {
-        Stack<Character> stack = new Stack<>();
-        
-        for (char c : s.toCharArray()) {
-            if (c == '(' || c == '{' || c == '[') {
-                stack.push(c);
-            } else {
-                if (stack.isEmpty()) return false;
-                char top = stack.pop();
-                if (c == ')' && top != '(') return false;
-                if (c == '}' && top != '{') return false;
-                if (c == ']' && top != '[') return false;
-            }
-        }
-        
-        return stack.isEmpty();
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.isValid("()[]{}")); // true
-        System.out.println(sol.isValid("([)]"));   // false
-        System.out.println(sol.isValid("{[]}"));   // true
-    }
 }`,
       keyPoints: [
+        "Brute Force: O(n²) repeated string replacement",
+        "Optimal: O(n) stack-based matching",
         "Stack naturally handles nesting",
-        "Push opening, pop and match for closing",
-        "Check stack empty at end",
-        "HashMap simplifies bracket matching"
+        "Check stack empty at end"
       ]
     },
     {
@@ -2000,14 +2497,47 @@ queue.pop();   // returns 1
 queue.empty(); // returns false
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Two stacks: input stack for push, output stack for pop/peek. Transfer elements when output is empty.
 
-**Detailed Explanation:**
-1. stack1 (input): receives all push operations
-2. stack2 (output): used for pop/peek
-3. When pop/peek and stack2 empty: transfer all from stack1 to stack2
-4. Transfer reverses order, achieving FIFO
+**🐌 Brute Force Solution:**
+Transfer all elements between stacks for every operation.
+• Time: O(n) per operation
+• Space: O(n)
+• Approach: Reverse order for each pop
+
+**🚀 Optimal Solution:**
+Lazy transfer: only transfer from input to output when output is empty.
+• Time: Amortized O(1) per operation
+• Space: O(n)
+• Key Insight: Each element is transferred at most once
+
+\`\`\`java
+// Optimal: Lazy transfer between stacks
+class MyQueue {
+    Stack<Integer> input = new Stack<>();
+    Stack<Integer> output = new Stack<>();
+    
+    public void push(int x) { input.push(x); }
+    
+    public int pop() {
+        peek();
+        return output.pop();
+    }
+    
+    public int peek() {
+        if (output.isEmpty()) {
+            while (!input.isEmpty()) output.push(input.pop());
+        }
+        return output.peek();
+    }
+    
+    public boolean empty() { return input.isEmpty() && output.isEmpty(); }
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Amortized O(1) because each element is pushed/popped from each stack at most once. The transfer happens only when needed, not for every operation.
 
 **Time Complexity:** Amortized O(1) for all operations
 **Space Complexity:** O(n)
@@ -2026,6 +2556,7 @@ class MyQueue {
     private Stack<Integer> input;   // For push
     private Stack<Integer> output;  // For pop/peek
     
+    // ====== OPTIMAL: Lazy transfer ======
     public MyQueue() {
         input = new Stack<>();
         output = new Stack<>();
@@ -2057,21 +2588,12 @@ class MyQueue {
     public boolean empty() {
         return input.isEmpty() && output.isEmpty();
     }
-    
-    public static void main(String[] args) {
-        MyQueue queue = new MyQueue();
-        queue.push(1);
-        queue.push(2);
-        System.out.println(queue.peek());  // 1
-        System.out.println(queue.pop());   // 1
-        System.out.println(queue.empty()); // false
-    }
 }`,
       keyPoints: [
-        "Two stacks: one for input, one for output",
+        "Two stacks: input for push, output for pop/peek",
+        "Lazy transfer only when output is empty",
         "Transfer reverses order (LIFO → FIFO)",
-        "Transfer only when output is empty",
-        "Amortized O(1) because each element moves twice max"
+        "Amortized O(1) per operation"
       ]
     },
     {
@@ -2080,8 +2602,9 @@ class MyQueue {
 Design a stack that supports push, pop, top, and getMin operations, all in O(1) time.
 
 **Constraints:**
+- Methods pop, top, getMin called on non-empty stacks
 - -2³¹ ≤ val ≤ 2³¹ - 1
-- pop, top, getMin always called on non-empty stack
+- At most 3 × 10⁴ calls
 
 **Sample Input/Output:**
 \`\`\`
@@ -2094,29 +2617,58 @@ minStack.pop();
 minStack.getMin(); // returns -2
 \`\`\`
 
-**Approach (Short):**
-Use two stacks: main stack for values, min stack for tracking minimums. Both push/pop in sync when needed.
+**Quick Explanation:**
+Maintain two stacks: one for values, one for minimums. Or store pairs (value, min at this point).
 
-**Multiple Approaches:**
-1. **Two stacks:** Push to minStack only if new element ≤ current min
-2. **Single stack with pairs:** Store (value, currentMin) pairs
-3. **Single stack with encoding:** Math trick to store both in one value
+**🐌 Brute Force Solution:**
+Scan entire stack to find minimum.
+• Time: O(n) for getMin
+• Space: O(n)
+• Approach: Linear search each time
+
+**🚀 Optimal Solution:**
+Store (value, currentMin) pairs or use auxiliary min stack.
+• Time: O(1) for all operations
+• Space: O(n)
+• Key Insight: Track min at each stack level
+
+\`\`\`java
+// Optimal: Two stacks approach
+class MinStack {
+    Stack<Integer> stack = new Stack<>();
+    Stack<Integer> minStack = new Stack<>();
+    
+    public void push(int val) {
+        stack.push(val);
+        int min = minStack.isEmpty() ? val : Math.min(val, minStack.peek());
+        minStack.push(min);
+    }
+    
+    public void pop() { stack.pop(); minStack.pop(); }
+    public int top() { return stack.peek(); }
+    public int getMin() { return minStack.peek(); }
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+By tracking the minimum at each level of the stack, we achieve O(1) getMin. The auxiliary stack mirrors the main stack, storing the minimum value at each point.
 
 **Time Complexity:** O(1) for all operations
 **Space Complexity:** O(n)
 
 **Edge Cases:**
-- Duplicate minimums
-- Pop the minimum element
+- Duplicates of minimum value
+- Push then immediate pop
 - All same values
 
 **Interview Tips:**
-- Key insight: track min at each stack state
-- Follow-up: "Optimize space" → Only push to minStack when value ≤ current min`,
-      codeExample: `// Min Stack - O(1) all operations
+- Space optimization: only push to minStack when new min
+- Alternative: store (value, min) pairs`,
+      codeExample: `// Min Stack - O(1) time for all operations
 import java.util.Stack;
 
 class MinStack {
+    // ====== OPTIMAL: Two stacks ======
     private Stack<Integer> stack;
     private Stack<Integer> minStack;
     
@@ -2127,20 +2679,14 @@ class MinStack {
     
     public void push(int val) {
         stack.push(val);
-        
-        // Push to minStack if empty or val <= current min
-        if (minStack.isEmpty() || val <= minStack.peek()) {
-            minStack.push(val);
-        }
+        // Push minimum at this point
+        int min = minStack.isEmpty() ? val : Math.min(val, minStack.peek());
+        minStack.push(min);
     }
     
     public void pop() {
-        int popped = stack.pop();
-        
-        // Pop from minStack if we're removing current min
-        if (popped == minStack.peek()) {
-            minStack.pop();
-        }
+        stack.pop();
+        minStack.pop();
     }
     
     public int top() {
@@ -2150,21 +2696,11 @@ class MinStack {
     public int getMin() {
         return minStack.peek();
     }
-    
-    public static void main(String[] args) {
-        MinStack minStack = new MinStack();
-        minStack.push(-2);
-        minStack.push(0);
-        minStack.push(-3);
-        System.out.println(minStack.getMin()); // -3
-        minStack.pop();
-        System.out.println(minStack.getMin()); // -2
-    }
 }
 
-// Alternative: Store pairs (value, minAtThisPoint)
+// Alternative: Single stack with pairs
 class MinStackPairs {
-    private Stack<int[]> stack;
+    private Stack<int[]> stack; // [value, min]
     
     public MinStackPairs() {
         stack = new Stack<>();
@@ -2172,127 +2708,24 @@ class MinStackPairs {
     
     public void push(int val) {
         int min = stack.isEmpty() ? val : Math.min(val, stack.peek()[1]);
-        stack.push(new int[] {val, min});
+        stack.push(new int[]{val, min});
     }
     
-    public void pop() {
-        stack.pop();
-    }
-    
-    public int top() {
-        return stack.peek()[0];
-    }
-    
-    public int getMin() {
-        return stack.peek()[1];
-    }
+    public void pop() { stack.pop(); }
+    public int top() { return stack.peek()[0]; }
+    public int getMin() { return stack.peek()[1]; }
 }`,
       keyPoints: [
-        "Track minimum at each stack state",
-        "minStack only stores when new min encountered",
-        "Use <= not < to handle duplicate minimums",
-        "Pairs approach simpler but uses more space"
+        "Brute Force: O(n) scans for min each time",
+        "Optimal: O(1) with auxiliary min stack",
+        "Each level tracks current minimum",
+        "Alternative: store (value, min) pairs"
       ]
     },
     {
-      title: "19. Next Greater Element I (Easy)",
+      title: "19. Daily Temperatures (Medium)",
       content: `**Problem Statement:**
-Given two arrays where nums1 is subset of nums2, for each element in nums1, find the next greater element in nums2 (first element to its right that is larger). Return -1 if none exists.
-
-**Constraints:**
-- 1 ≤ nums1.length ≤ nums2.length ≤ 1000
-- All elements are unique
-- nums1 is subset of nums2
-
-**Sample Input/Output:**
-\`\`\`
-Input: nums1 = [4,1,2], nums2 = [1,3,4,2]
-Output: [-1,3,-1]
-Explanation: 
-  4 → no greater element → -1
-  1 → next greater is 3
-  2 → no greater element → -1
-\`\`\`
-
-**Approach (Short):**
-Use monotonic decreasing stack on nums2. When popping, current element is the next greater for popped elements. Store in HashMap.
-
-**Detailed Explanation:**
-1. Iterate through nums2
-2. While stack not empty and current > stack.top():
-   - Pop and record: popped element's next greater is current
-3. Push current to stack
-4. Remaining stack elements have no next greater (-1)
-5. Look up nums1 elements in map
-
-**Time Complexity:** O(n + m)
-**Space Complexity:** O(n)
-
-**Edge Cases:**
-- Largest element has no next greater
-- Strictly decreasing nums2
-- Single element
-
-**Interview Tips:**
-- Monotonic stack is key pattern
-- Process nums2 first, then look up nums1`,
-      codeExample: `// Next Greater Element - O(n) time using monotonic stack
-import java.util.Stack;
-import java.util.Map;
-import java.util.HashMap;
-
-public class Solution {
-    public int[] nextGreaterElement(int[] nums1, int[] nums2) {
-        // Map: element → next greater element
-        Map<Integer, Integer> nextGreater = new HashMap<>();
-        
-        // Monotonic decreasing stack
-        Stack<Integer> stack = new Stack<>();
-        
-        // Process nums2
-        for (int num : nums2) {
-            // Pop elements smaller than current
-            while (!stack.isEmpty() && stack.peek() < num) {
-                // Current num is next greater for popped element
-                nextGreater.put(stack.pop(), num);
-            }
-            stack.push(num);
-        }
-        
-        // Remaining elements have no next greater
-        while (!stack.isEmpty()) {
-            nextGreater.put(stack.pop(), -1);
-        }
-        
-        // Build result for nums1
-        int[] result = new int[nums1.length];
-        for (int i = 0; i < nums1.length; i++) {
-            result[i] = nextGreater.get(nums1[i]);
-        }
-        
-        return result;
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        int[] result = sol.nextGreaterElement(
-            new int[]{4,1,2}, 
-            new int[]{1,3,4,2}
-        );
-        for (int r : result) System.out.print(r + " "); // -1 3 -1
-    }
-}`,
-      keyPoints: [
-        "Monotonic decreasing stack pattern",
-        "When popping, current is next greater for popped",
-        "HashMap stores results for O(1) lookup",
-        "Elements remaining in stack have no next greater"
-      ]
-    },
-    {
-      title: "20. Daily Temperatures (Medium)",
-      content: `**Problem Statement:**
-Given an array of daily temperatures, return array where answer[i] is the number of days until a warmer temperature. If no future day is warmer, put 0.
+Given array \`temperatures\`, return array where answer[i] is the number of days to wait for a warmer temperature. If no future warmer day, answer[i] = 0.
 
 **Constraints:**
 - 1 ≤ temperatures.length ≤ 10⁵
@@ -2304,84 +2737,232 @@ Input: temperatures = [73,74,75,71,69,72,76,73]
 Output: [1,1,4,2,1,1,0,0]
 \`\`\`
 
-**Approach (Short):**
-Monotonic decreasing stack storing indices. When current temp > stack.top() temp, pop and calculate days difference.
+**Quick Explanation:**
+Use a monotonic decreasing stack storing indices. When we find a warmer day, pop and calculate distances.
 
-**Detailed Explanation:**
-1. Stack stores indices (not values)
-2. For each day i:
-   - While temp[i] > temp[stack.top()]:
-     - Pop index j, answer[j] = i - j
-   - Push i
-3. Remaining indices in stack get 0 (no warmer day)
+**🐌 Brute Force Solution:**
+For each day, scan forward for warmer day.
+• Time: O(n²) - Nested loops
+• Space: O(1) - Only output array
+• Approach: Linear search for each element
+
+\`\`\`java
+// Brute Force: Linear search for each day
+public int[] dailyTemperaturesBrute(int[] temps) {
+    int[] result = new int[temps.length];
+    for (int i = 0; i < temps.length; i++) {
+        for (int j = i + 1; j < temps.length; j++) {
+            if (temps[j] > temps[i]) {
+                result[i] = j - i;
+                break;
+            }
+        }
+    }
+    return result;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Monotonic stack: store indices, pop when current is warmer.
+• Time: O(n) - Each element pushed/popped once
+• Space: O(n) - Stack size
+• Key Insight: Stack holds indices of unresolved temperatures
+
+\`\`\`java
+// Optimal: Monotonic decreasing stack
+public int[] dailyTemperatures(int[] temps) {
+    int[] result = new int[temps.length];
+    Stack<Integer> stack = new Stack<>();
+    for (int i = 0; i < temps.length; i++) {
+        while (!stack.isEmpty() && temps[i] > temps[stack.peek()]) {
+            int idx = stack.pop();
+            result[idx] = i - idx;
+        }
+        stack.push(i);
+    }
+    return result;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Each element is pushed and popped at most once, giving O(n) time. The stack maintains indices of "waiting" temperatures in decreasing order.
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(n)
 
 **Edge Cases:**
-- Monotonically increasing (all 1s except last)
-- Monotonically decreasing (all 0s)
-- All same temperature
+- All same temperatures (all zeros)
+- Strictly increasing (all ones except last)
+- Strictly decreasing (all zeros)
 
 **Interview Tips:**
-- Store indices, not values
-- Distance = currentIndex - poppedIndex
-- Similar pattern to Next Greater Element`,
+- Store indices, not values in stack
+- Monotonic stack is powerful pattern`,
       codeExample: `// Daily Temperatures - O(n) time, O(n) space
-// Monotonic stack storing indices
+// Monotonic stack pattern
 import java.util.Stack;
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n²) time ======
+    public int[] dailyTemperaturesBruteForce(int[] temperatures) {
+        int[] result = new int[temperatures.length];
+        for (int i = 0; i < temperatures.length; i++) {
+            for (int j = i + 1; j < temperatures.length; j++) {
+                if (temperatures[j] > temperatures[i]) {
+                    result[i] = j - i;
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+    
+    // ====== OPTIMAL: O(n) time, monotonic stack ======
     public int[] dailyTemperatures(int[] temperatures) {
-        int n = temperatures.length;
-        int[] answer = new int[n];
+        int[] result = new int[temperatures.length];
+        Stack<Integer> stack = new Stack<>(); // Store indices
         
-        // Stack stores indices of temperatures
-        Stack<Integer> stack = new Stack<>();
-        
-        for (int i = 0; i < n; i++) {
-            // Pop indices with lower temperatures
-            while (!stack.isEmpty() && 
-                   temperatures[i] > temperatures[stack.peek()]) {
-                int prevIndex = stack.pop();
-                answer[prevIndex] = i - prevIndex;
+        for (int i = 0; i < temperatures.length; i++) {
+            // Pop all colder temperatures
+            while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
+                int idx = stack.pop();
+                result[idx] = i - idx; // Days to wait
             }
             stack.push(i);
         }
         
-        // Remaining indices stay 0 (default)
-        return answer;
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        int[] temps = {73,74,75,71,69,72,76,73};
-        int[] result = sol.dailyTemperatures(temps);
-        for (int r : result) System.out.print(r + " "); 
-        // Output: 1 1 4 2 1 1 0 0
+        // Remaining indices have no warmer day (already 0)
+        return result;
     }
 }`,
       keyPoints: [
-        "Stack stores indices for distance calculation",
-        "Distance = current index - popped index",
-        "Default answer is 0 (no warmer day)",
-        "Classic monotonic stack application"
+        "Brute Force: O(n²) scans forward for each day",
+        "Optimal: O(n) monotonic decreasing stack",
+        "Store indices to calculate distances",
+        "Each element pushed/popped at most once"
+      ]
+    },
+    {
+      title: "20. Evaluate Reverse Polish Notation (Medium)",
+      content: `**Problem Statement:**
+Evaluate an arithmetic expression in Reverse Polish Notation (postfix). Valid operators are +, -, *, /. Division truncates toward zero.
+
+**Constraints:**
+- 1 ≤ tokens.length ≤ 10⁴
+- Each token is operator or integer in range [-200, 200]
+- Expression always evaluates to valid integer
+
+**Sample Input/Output:**
+\`\`\`
+Input: tokens = ["2","1","+","3","*"]
+Output: 9
+Explanation: ((2 + 1) * 3) = 9
+\`\`\`
+
+**Quick Explanation:**
+Use a stack. Push numbers, when operator found, pop two operands, compute, push result.
+
+**🐌 Brute Force Solution:**
+Parse expression and convert to regular notation first.
+• Time: Complex parsing, not practical
+• Space: O(n)
+• Approach: Overcomplicated
+
+**🚀 Optimal Solution:**
+Stack-based evaluation: push numbers, compute on operators.
+• Time: O(n) - Single pass
+• Space: O(n) - Stack size
+• Key Insight: RPN eliminates need for parentheses
+
+\`\`\`java
+// Optimal: Stack evaluation
+public int evalRPN(String[] tokens) {
+    Stack<Integer> stack = new Stack<>();
+    for (String token : tokens) {
+        if ("+-*/".contains(token)) {
+            int b = stack.pop(), a = stack.pop();
+            switch (token) {
+                case "+": stack.push(a + b); break;
+                case "-": stack.push(a - b); break;
+                case "*": stack.push(a * b); break;
+                case "/": stack.push(a / b); break;
+            }
+        } else {
+            stack.push(Integer.parseInt(token));
+        }
+    }
+    return stack.pop();
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+RPN is designed for stack-based evaluation. No need to handle operator precedence or parentheses - just process left to right.
+
+**Time Complexity:** O(n)
+**Space Complexity:** O(n)
+
+**Edge Cases:**
+- Negative numbers
+- Division with negative operands
+- Single number
+
+**Interview Tips:**
+- Pop order matters: second popped is left operand
+- Java division truncates toward zero`,
+      codeExample: `// Evaluate Reverse Polish Notation - O(n) time, O(n) space
+import java.util.Stack;
+
+public class Solution {
+    // ====== OPTIMAL: Stack evaluation ======
+    public int evalRPN(String[] tokens) {
+        Stack<Integer> stack = new Stack<>();
+        
+        for (String token : tokens) {
+            if ("+-*/".contains(token)) {
+                // Operator: pop two operands
+                int b = stack.pop(); // Second operand
+                int a = stack.pop(); // First operand
+                
+                int result;
+                switch (token) {
+                    case "+": result = a + b; break;
+                    case "-": result = a - b; break;
+                    case "*": result = a * b; break;
+                    case "/": result = a / b; break; // Truncates toward zero
+                    default: throw new IllegalArgumentException();
+                }
+                
+                stack.push(result);
+            } else {
+                // Number: push to stack
+                stack.push(Integer.parseInt(token));
+            }
+        }
+        
+        return stack.pop();
+    }
+}`,
+      keyPoints: [
+        "Stack-based: push numbers, compute on operators",
+        "Pop order: second popped is left operand",
+        "RPN eliminates precedence/parentheses",
+        "Division truncates toward zero in Java"
       ]
     },
     {
       title: "## Trees & Binary Search (21-26)",
-      content: `Tree problems are extremely common in interviews. Master traversals, recursion, and BST properties.`,
+      content: `Tree problems test recursion and traversal skills. Binary search is fundamental for O(log n) lookups.`,
       keyPoints: [
         "Inorder, preorder, postorder traversals",
         "Recursive vs iterative approaches",
-        "BST property: left < root < right",
-        "Level-order traversal uses queue"
+        "BST property for O(log n) operations",
+        "Level-order traversal with queue"
       ]
     },
     {
       title: "21. Maximum Depth of Binary Tree (Easy)",
       content: `**Problem Statement:**
-Given the root of a binary tree, return its maximum depth. Maximum depth is the number of nodes along the longest path from root to leaf.
+Given the root of a binary tree, return its maximum depth (number of nodes along the longest path from root to leaf).
 
 **Constraints:**
 - Number of nodes: [0, 10⁴]
@@ -2393,13 +2974,51 @@ Input: root = [3,9,20,null,null,15,7]
 Output: 3
 \`\`\`
 
-**Approach (Short):**
-Recursively find max depth of left and right subtrees, return 1 + max(left, right).
+**Quick Explanation:**
+Recursively find max depth of left and right subtrees, return 1 + max of both.
 
-**Multiple Approaches:**
-1. **DFS Recursive (Recommended):** Simple recursive formula
-2. **BFS Iterative:** Level-order traversal, count levels
-3. **DFS Iterative:** Use stack with depth tracking
+**🐌 Brute Force Solution:**
+BFS with level counting.
+• Time: O(n) - Visit all nodes
+• Space: O(n) - Queue size
+• Approach: Level-order traversal
+
+\`\`\`java
+// Brute Force: BFS level counting
+public int maxDepthBFS(TreeNode root) {
+    if (root == null) return 0;
+    Queue<TreeNode> queue = new LinkedList<>();
+    queue.offer(root);
+    int depth = 0;
+    while (!queue.isEmpty()) {
+        int size = queue.size();
+        for (int i = 0; i < size; i++) {
+            TreeNode node = queue.poll();
+            if (node.left != null) queue.offer(node.left);
+            if (node.right != null) queue.offer(node.right);
+        }
+        depth++;
+    }
+    return depth;
+}
+\`\`\`
+
+**🚀 Optimal Solution:**
+Recursive DFS: depth = 1 + max(left, right).
+• Time: O(n) - Visit all nodes
+• Space: O(h) - Recursion stack height
+• Key Insight: Tree depth = 1 + max child depth
+
+\`\`\`java
+// Optimal: Recursive DFS
+public int maxDepth(TreeNode root) {
+    if (root == null) return 0;
+    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Both are O(n) time, but DFS is more elegant with just 3 lines of code. For balanced trees, DFS uses O(log n) space vs O(n) for BFS.
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(h) where h is height
@@ -2407,14 +3026,12 @@ Recursively find max depth of left and right subtrees, return 1 + max(left, righ
 **Edge Cases:**
 - Empty tree (return 0)
 - Single node (return 1)
-- Skewed tree (becomes O(n) space)
+- Skewed tree (list-like)
 
 **Interview Tips:**
-- Height vs Depth terminology
-- Follow-up: "Minimum depth" → Stop at first leaf`,
-      codeExample: `// Maximum Depth of Binary Tree - O(n) time
-import java.util.LinkedList;
-import java.util.Queue;
+- DFS for most tree problems
+- BFS when level information needed`,
+      codeExample: `// Maximum Depth of Binary Tree - O(n) time, O(h) space
 
 class TreeNode {
     int val;
@@ -2423,7 +3040,25 @@ class TreeNode {
 }
 
 public class Solution {
-    // Approach 1: DFS Recursive (cleanest)
+    // ====== BFS Approach: O(n) time, O(n) space ======
+    public int maxDepthBFS(TreeNode root) {
+        if (root == null) return 0;
+        java.util.Queue<TreeNode> queue = new java.util.LinkedList<>();
+        queue.offer(root);
+        int depth = 0;
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                if (node.left != null) queue.offer(node.left);
+                if (node.right != null) queue.offer(node.right);
+            }
+            depth++;
+        }
+        return depth;
+    }
+    
+    // ====== OPTIMAL: DFS O(n) time, O(h) space ======
     public int maxDepth(TreeNode root) {
         if (root == null) return 0;
         
@@ -2432,46 +3067,18 @@ public class Solution {
         
         return 1 + Math.max(leftDepth, rightDepth);
     }
-    
-    // One-liner version
-    public int maxDepthOneLiner(TreeNode root) {
-        return root == null ? 0 : 
-            1 + Math.max(maxDepth(root.left), maxDepth(root.right));
-    }
-    
-    // Approach 2: BFS Level Order
-    public int maxDepthBFS(TreeNode root) {
-        if (root == null) return 0;
-        
-        Queue<TreeNode> queue = new LinkedList<>();
-        queue.offer(root);
-        int depth = 0;
-        
-        while (!queue.isEmpty()) {
-            depth++;
-            int levelSize = queue.size();
-            
-            for (int i = 0; i < levelSize; i++) {
-                TreeNode node = queue.poll();
-                if (node.left != null) queue.offer(node.left);
-                if (node.right != null) queue.offer(node.right);
-            }
-        }
-        
-        return depth;
-    }
 }`,
       keyPoints: [
-        "Base case: null returns 0",
-        "Recursive: 1 + max(left, right)",
-        "BFS counts number of levels",
-        "Space complexity depends on tree shape"
+        "BFS: Level-order counting, O(n) space",
+        "DFS: Recursive, O(h) space",
+        "Depth = 1 + max(left depth, right depth)",
+        "Base case: null → 0"
       ]
     },
     {
       title: "22. Invert Binary Tree (Easy)",
       content: `**Problem Statement:**
-Given the root of a binary tree, invert the tree (mirror it) and return its root.
+Given the root of a binary tree, invert the tree (swap left and right children at every node) and return the root.
 
 **Constraints:**
 - Number of nodes: [0, 100]
@@ -2483,8 +3090,34 @@ Input: root = [4,2,7,1,3,6,9]
 Output: [4,7,2,9,6,3,1]
 \`\`\`
 
-**Approach (Short):**
-Recursively swap left and right children for every node.
+**Quick Explanation:**
+At each node, swap left and right children, then recursively invert both subtrees.
+
+**🐌 Brute Force Solution:**
+BFS with queue, swap children at each level.
+• Time: O(n) - Visit all nodes
+• Space: O(n) - Queue size
+
+**🚀 Optimal Solution:**
+Recursive DFS: swap children, recurse on both.
+• Time: O(n) - Visit all nodes
+• Space: O(h) - Recursion stack
+
+\`\`\`java
+// Optimal: Recursive swap
+public TreeNode invertTree(TreeNode root) {
+    if (root == null) return null;
+    TreeNode temp = root.left;
+    root.left = root.right;
+    root.right = temp;
+    invertTree(root.left);
+    invertTree(root.right);
+    return root;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+DFS is more intuitive for tree transformations. The recursive solution is just 5 lines and handles all cases elegantly.
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(h)
@@ -2492,11 +3125,11 @@ Recursively swap left and right children for every node.
 **Edge Cases:**
 - Empty tree
 - Single node
-- Only left or right child
+- Already symmetric
 
 **Interview Tips:**
-- Famous "Google interview" question
-- Can be done iteratively with queue too`,
+- Famous interview question (Homebrew creator)
+- Order of swap vs recurse doesn't matter`,
       codeExample: `// Invert Binary Tree - O(n) time, O(h) space
 
 class TreeNode {
@@ -2506,7 +3139,7 @@ class TreeNode {
 }
 
 public class Solution {
-    // Recursive approach
+    // ====== OPTIMAL: Recursive DFS ======
     public TreeNode invertTree(TreeNode root) {
         if (root == null) return null;
         
@@ -2522,24 +3155,27 @@ public class Solution {
         return root;
     }
     
-    // Alternative: swap after recursion
-    public TreeNode invertTreeAlt(TreeNode root) {
+    // BFS alternative
+    public TreeNode invertTreeBFS(TreeNode root) {
         if (root == null) return null;
-        
-        TreeNode left = invertTree(root.left);
-        TreeNode right = invertTree(root.right);
-        
-        root.left = right;
-        root.right = left;
-        
+        java.util.Queue<TreeNode> queue = new java.util.LinkedList<>();
+        queue.offer(root);
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.poll();
+            TreeNode temp = node.left;
+            node.left = node.right;
+            node.right = temp;
+            if (node.left != null) queue.offer(node.left);
+            if (node.right != null) queue.offer(node.right);
+        }
         return root;
     }
 }`,
       keyPoints: [
         "Swap children at each node",
-        "Order doesn't matter (pre/post-order both work)",
-        "Base case: null node",
-        "One of the most famous interview questions"
+        "Pre/post order both work",
+        "Base case: null → null",
+        "Famous interview question"
       ]
     },
     {
@@ -2558,16 +3194,36 @@ Output: false
 Explanation: Root's right child is 4, but 4 < 5
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Use min/max bounds. Each node must be within valid range. Update bounds when traversing left (max=root.val) and right (min=root.val).
 
-**Detailed Explanation:**
-1. Root can be any value: (-∞, +∞)
-2. Left child must be in (-∞, root.val)
-3. Right child must be in (root.val, +∞)
-4. Recursively validate with updated bounds
+**🐌 Brute Force Solution:**
+Check only parent-child relationships.
+• Time: O(n)
+• Space: O(h)
+• Problem: Misses grandparent violations
 
-**Common Mistake:** Checking only parent-child relationship misses cases like a node deep in left subtree being greater than root.
+**🚀 Optimal Solution:**
+Pass valid range [min, max] to each node.
+• Time: O(n) - Visit all nodes
+• Space: O(h) - Recursion stack
+• Key Insight: Each node has a valid range
+
+\`\`\`java
+// Optimal: Range validation
+public boolean isValidBST(TreeNode root) {
+    return validate(root, Long.MIN_VALUE, Long.MAX_VALUE);
+}
+
+private boolean validate(TreeNode node, long min, long max) {
+    if (node == null) return true;
+    if (node.val <= min || node.val >= max) return false;
+    return validate(node.left, min, node.val) && validate(node.right, node.val, max);
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+By passing valid ranges, we catch violations at any depth. Just checking parent-child would miss cases like a node deep in the left subtree being greater than the root.
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(h)
@@ -2589,7 +3245,7 @@ class TreeNode {
 }
 
 public class Solution {
-    // Approach 1: Min/Max bounds
+    // ====== OPTIMAL: Range validation ======
     public boolean isValidBST(TreeNode root) {
         return validate(root, Long.MIN_VALUE, Long.MAX_VALUE);
     }
@@ -2607,40 +3263,22 @@ public class Solution {
                validate(node.right, node.val, max);
     }
     
-    // Approach 2: Inorder traversal (should be ascending)
+    // Alternative: Inorder traversal (should be ascending)
     private Integer prev = null;
     
     public boolean isValidBSTInorder(TreeNode root) {
         if (root == null) return true;
-        
-        // Check left subtree
         if (!isValidBSTInorder(root.left)) return false;
-        
-        // Check current (should be greater than previous)
         if (prev != null && root.val <= prev) return false;
         prev = root.val;
-        
-        // Check right subtree
         return isValidBSTInorder(root.right);
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        
-        TreeNode root = new TreeNode(5);
-        root.left = new TreeNode(1);
-        root.right = new TreeNode(4);
-        root.right.left = new TreeNode(3);
-        root.right.right = new TreeNode(6);
-        
-        System.out.println(sol.isValidBST(root)); // false
     }
 }`,
       keyPoints: [
-        "Every node has valid range (min, max)",
-        "Left child narrows max, right narrows min",
+        "Pass valid [min, max] range to each node",
         "Use Long to avoid integer overflow",
-        "Inorder traversal of BST is sorted"
+        "Left child: max = parent.val",
+        "Right child: min = parent.val"
       ]
     },
     {
@@ -2659,13 +3297,34 @@ Input: root = [6,2,8,0,4,7,9,null,null,3,5], p = 2, q = 8
 Output: 6
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Use BST property. If both p and q are smaller than root, go left. If both larger, go right. Otherwise, root is LCA.
 
-**Detailed Explanation:**
-1. If both p and q < root → LCA is in left subtree
-2. If both p and q > root → LCA is in right subtree
-3. Otherwise (split or one equals root) → root is LCA
+**🐌 Brute Force Solution:**
+Find paths to both nodes, compare for first common ancestor.
+• Time: O(n) - Two path-finding traversals
+• Space: O(h) - Store paths
+
+**🚀 Optimal Solution:**
+Use BST property to find split point.
+• Time: O(h) - Only traverse one path
+• Space: O(1) - Iterative
+• Key Insight: LCA is where p and q split
+
+\`\`\`java
+// Optimal: BST property
+public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    while (root != null) {
+        if (p.val < root.val && q.val < root.val) root = root.left;
+        else if (p.val > root.val && q.val > root.val) root = root.right;
+        else return root;
+    }
+    return null;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+BST property allows O(h) time instead of O(n). We don't need to find complete paths - just identify where p and q split.
 
 **Time Complexity:** O(h) where h is height
 **Space Complexity:** O(1) iterative, O(h) recursive
@@ -2687,7 +3346,7 @@ class TreeNode {
 }
 
 public class Solution {
-    // Iterative approach
+    // ====== OPTIMAL: Iterative ======
     public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
         while (root != null) {
             if (p.val < root.val && q.val < root.val) {
@@ -2737,8 +3396,35 @@ Input: root = [3,9,20,null,null,15,7]
 Output: [[3],[9,20],[15,7]]
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 BFS with queue. Process all nodes at current level before moving to next. Track level by processing queue size nodes at a time.
+
+**🚀 Optimal Solution (BFS):**
+Queue-based level-order traversal.
+• Time: O(n) - Visit all nodes
+• Space: O(n) - Queue size
+• Key Insight: Process levelSize nodes per iteration
+
+\`\`\`java
+public List<List<Integer>> levelOrder(TreeNode root) {
+    List<List<Integer>> result = new ArrayList<>();
+    if (root == null) return result;
+    Queue<TreeNode> queue = new LinkedList<>();
+    queue.offer(root);
+    while (!queue.isEmpty()) {
+        int levelSize = queue.size();
+        List<Integer> level = new ArrayList<>();
+        for (int i = 0; i < levelSize; i++) {
+            TreeNode node = queue.poll();
+            level.add(node.val);
+            if (node.left != null) queue.offer(node.left);
+            if (node.right != null) queue.offer(node.right);
+        }
+        result.add(level);
+    }
+    return result;
+}
+\`\`\`
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(n)
@@ -2761,6 +3447,7 @@ class TreeNode {
 }
 
 public class Solution {
+    // ====== OPTIMAL: BFS ======
     public List<List<Integer>> levelOrder(TreeNode root) {
         List<List<Integer>> result = new ArrayList<>();
         if (root == null) return result;
@@ -2772,12 +3459,9 @@ public class Solution {
             int levelSize = queue.size();
             List<Integer> level = new ArrayList<>();
             
-            // Process all nodes at current level
             for (int i = 0; i < levelSize; i++) {
                 TreeNode node = queue.poll();
                 level.add(node.val);
-                
-                // Add children for next level
                 if (node.left != null) queue.offer(node.left);
                 if (node.right != null) queue.offer(node.right);
             }
@@ -2788,7 +3472,7 @@ public class Solution {
         return result;
     }
     
-    // Recursive DFS approach
+    // DFS alternative
     public List<List<Integer>> levelOrderDFS(TreeNode root) {
         List<List<Integer>> result = new ArrayList<>();
         dfs(root, 0, result);
@@ -2797,12 +3481,7 @@ public class Solution {
     
     private void dfs(TreeNode node, int level, List<List<Integer>> result) {
         if (node == null) return;
-        
-        // Add new list for this level if needed
-        if (level >= result.size()) {
-            result.add(new ArrayList<>());
-        }
-        
+        if (level >= result.size()) result.add(new ArrayList<>());
         result.get(level).add(node.val);
         dfs(node.left, level + 1, result);
         dfs(node.right, level + 1, result);
@@ -2810,9 +3489,9 @@ public class Solution {
 }`,
       keyPoints: [
         "BFS with queue is natural for level-order",
-        "Process levelSize nodes before next level",
+        "Process levelSize nodes per iteration",
         "DFS alternative tracks level number",
-        "Foundation for zigzag, average of levels, etc."
+        "Foundation for zigzag, average of levels"
       ]
     },
     {
@@ -2829,22 +3508,37 @@ Given a sorted array of integers and a target, return the index of target or -1 
 \`\`\`
 Input: nums = [-1,0,3,5,9,12], target = 9
 Output: 4
-
-Input: nums = [-1,0,3,5,9,12], target = 2
-Output: -1
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 Divide search space in half each iteration. Compare middle element with target and adjust bounds.
 
-**Detailed Explanation:**
-1. Initialize left = 0, right = nums.length - 1
-2. While left ≤ right:
-   - Calculate mid = left + (right - left) / 2
-   - If nums[mid] == target: return mid
-   - If nums[mid] < target: search right half (left = mid + 1)
-   - If nums[mid] > target: search left half (right = mid - 1)
-3. Return -1 if not found
+**🐌 Brute Force Solution:**
+Linear search through entire array.
+• Time: O(n) - Check each element
+• Space: O(1)
+
+**🚀 Optimal Solution:**
+Binary search halving the search space.
+• Time: O(log n) - Halve each iteration
+• Space: O(1)
+• Key Insight: Sorted property allows elimination
+
+\`\`\`java
+public int search(int[] nums, int target) {
+    int left = 0, right = nums.length - 1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}
+\`\`\`
+
+**💡 Why Optimal is Better:**
+Binary search achieves O(log n) by eliminating half the remaining elements with each comparison. For 1 billion elements, only ~30 comparisons needed.
 
 **Time Complexity:** O(log n)
 **Space Complexity:** O(1)
@@ -2853,66 +3547,46 @@ Divide search space in half each iteration. Compare middle element with target a
 - Single element
 - Target at beginning or end
 - Target not in array
-- Target smaller/larger than all elements
 
 **Interview Tips:**
 - mid = left + (right - left) / 2 prevents overflow
-- left ≤ right (inclusive bounds)
-- Foundation for many advanced problems`,
+- left ≤ right (inclusive bounds)`,
       codeExample: `// Binary Search - O(log n) time, O(1) space
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n) linear search ======
+    public int searchBruteForce(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] == target) return i;
+        }
+        return -1;
+    }
+    
+    // ====== OPTIMAL: O(log n) binary search ======
     public int search(int[] nums, int target) {
         int left = 0;
         int right = nums.length - 1;
         
         while (left <= right) {
-            // Prevent integer overflow
-            int mid = left + (right - left) / 2;
+            int mid = left + (right - left) / 2; // Prevent overflow
             
             if (nums[mid] == target) {
                 return mid;
             } else if (nums[mid] < target) {
-                // Target in right half
                 left = mid + 1;
             } else {
-                // Target in left half
                 right = mid - 1;
             }
         }
         
-        // Target not found
         return -1;
-    }
-    
-    // Recursive version
-    public int searchRecursive(int[] nums, int target) {
-        return binarySearch(nums, target, 0, nums.length - 1);
-    }
-    
-    private int binarySearch(int[] nums, int target, int left, int right) {
-        if (left > right) return -1;
-        
-        int mid = left + (right - left) / 2;
-        
-        if (nums[mid] == target) return mid;
-        if (nums[mid] < target) {
-            return binarySearch(nums, target, mid + 1, right);
-        }
-        return binarySearch(nums, target, left, mid - 1);
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.search(new int[]{-1,0,3,5,9,12}, 9));  // 4
-        System.out.println(sol.search(new int[]{-1,0,3,5,9,12}, 2));  // -1
     }
 }`,
       keyPoints: [
+        "Brute Force: O(n) linear search",
+        "Optimal: O(log n) halves search space",
         "mid = left + (right - left) / 2 prevents overflow",
-        "Use inclusive bounds: left <= right",
-        "Adjust bounds by mid +/- 1 to avoid infinite loop",
-        "Foundation for first/last occurrence, rotated arrays"
+        "Foundation for many advanced problems"
       ]
     },
     {
@@ -2938,21 +3612,35 @@ Given a string, find the first non-repeating character and return its index. Ret
 \`\`\`
 Input: s = "leetcode"
 Output: 0 (character 'l')
-
-Input: s = "loveleetcode"
-Output: 2 (character 'v')
 \`\`\`
 
-**Approach (Short):**
+**Quick Explanation:**
 First pass: count frequency of each character. Second pass: find first character with count 1.
+
+**🐌 Brute Force Solution:**
+For each character, check if it appears again.
+• Time: O(n²) - Nested loops
+• Space: O(1)
+
+**🚀 Optimal Solution:**
+Two-pass frequency counting.
+• Time: O(n) - Two passes
+• Space: O(1) - Fixed 26 letters
+• Key Insight: Frequency array for O(1) lookup
+
+\`\`\`java
+public int firstUniqChar(String s) {
+    int[] count = new int[26];
+    for (char c : s.toCharArray()) count[c - 'a']++;
+    for (int i = 0; i < s.length(); i++) {
+        if (count[s.charAt(i) - 'a'] == 1) return i;
+    }
+    return -1;
+}
+\`\`\`
 
 **Time Complexity:** O(n)
 **Space Complexity:** O(1) - fixed size array of 26
-
-**Edge Cases:**
-- All characters repeat
-- Single character
-- All same characters
 
 **Interview Tips:**
 - int[26] is more efficient than HashMap for lowercase only
@@ -2960,8 +3648,23 @@ First pass: count frequency of each character. Second pass: find first character
       codeExample: `// First Unique Character - O(n) time, O(1) space
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n²) time ======
+    public int firstUniqCharBruteForce(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            boolean unique = true;
+            for (int j = 0; j < s.length(); j++) {
+                if (i != j && s.charAt(i) == s.charAt(j)) {
+                    unique = false;
+                    break;
+                }
+            }
+            if (unique) return i;
+        }
+        return -1;
+    }
+    
+    // ====== OPTIMAL: O(n) time ======
     public int firstUniqChar(String s) {
-        // Count frequency using array (lowercase only)
         int[] count = new int[26];
         
         // First pass: count frequencies
@@ -2978,42 +3681,18 @@ public class Solution {
         
         return -1;
     }
-    
-    // Alternative with HashMap (for any characters)
-    public int firstUniqCharHashMap(String s) {
-        java.util.Map<Character, Integer> count = new java.util.HashMap<>();
-        
-        for (char c : s.toCharArray()) {
-            count.put(c, count.getOrDefault(c, 0) + 1);
-        }
-        
-        for (int i = 0; i < s.length(); i++) {
-            if (count.get(s.charAt(i)) == 1) {
-                return i;
-            }
-        }
-        
-        return -1;
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.firstUniqChar("leetcode"));     // 0
-        System.out.println(sol.firstUniqChar("loveleetcode")); // 2
-        System.out.println(sol.firstUniqChar("aabb"));         // -1
-    }
 }`,
       keyPoints: [
-        "Two passes: count then find",
+        "Brute Force: O(n²) nested loops",
+        "Optimal: O(n) two-pass frequency counting",
         "int[26] for lowercase letters",
-        "Return index, not character",
         "O(1) space for fixed alphabet"
       ]
     },
     {
       title: "28. Group Anagrams (Medium)",
       content: `**Problem Statement:**
-Given an array of strings, group anagrams together. An anagram is a rearrangement of letters.
+Given an array of strings, group anagrams together.
 
 **Constraints:**
 - 1 ≤ strs.length ≤ 10⁴
@@ -3026,280 +3705,81 @@ Input: strs = ["eat","tea","tan","ate","nat","bat"]
 Output: [["bat"],["nat","tan"],["ate","eat","tea"]]
 \`\`\`
 
-**Approach (Short):**
-Use sorted string as key in HashMap. All anagrams have the same sorted form. Group strings by their sorted key.
+**Quick Explanation:**
+Use sorted string as key in HashMap. All anagrams have the same sorted form.
 
-**Multiple Approaches:**
-1. **Sorted key O(n * k log k):** Sort each string, use as key
-2. **Count key O(n * k):** Use character count as key (e.g., "a1b2c1")
+**🐌 Brute Force Solution:**
+Compare every pair using isAnagram.
+• Time: O(n² × k) where k is string length
+• Space: O(1)
 
-**Time Complexity:** O(n * k log k) where k is max string length
-**Space Complexity:** O(n * k)
+**🚀 Optimal Solution:**
+Sorted string as HashMap key.
+• Time: O(n × k log k) - Sort each string
+• Space: O(n × k)
 
-**Edge Cases:**
-- Empty strings (group together)
-- Single character strings
-- All strings are anagrams
+\`\`\`java
+public List<List<String>> groupAnagrams(String[] strs) {
+    Map<String, List<String>> map = new HashMap<>();
+    for (String s : strs) {
+        char[] arr = s.toCharArray();
+        Arrays.sort(arr);
+        String key = new String(arr);
+        map.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
+    }
+    return new ArrayList<>(map.values());
+}
+\`\`\`
+
+**Time Complexity:** O(n × k log k)
+**Space Complexity:** O(n × k)
 
 **Interview Tips:**
-- Character count key is theoretically faster
-- Order of groups in output doesn't matter`,
-      codeExample: `// Group Anagrams - O(n * k log k) time
+- Character count key is O(n × k) but more complex`,
+      codeExample: `// Group Anagrams - O(n × k log k) time
 import java.util.*;
 
 public class Solution {
-    // Approach 1: Sorted string as key
+    // ====== OPTIMAL: Sorted key ======
     public List<List<String>> groupAnagrams(String[] strs) {
         Map<String, List<String>> map = new HashMap<>();
         
         for (String s : strs) {
-            // Sort characters to create key
-            char[] chars = s.toCharArray();
-            Arrays.sort(chars);
-            String key = new String(chars);
+            char[] arr = s.toCharArray();
+            Arrays.sort(arr);
+            String key = new String(arr);
             
-            // Add to group
             map.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
         }
         
         return new ArrayList<>(map.values());
     }
     
-    // Approach 2: Character count as key (faster)
+    // Alternative: Count key O(n × k)
     public List<List<String>> groupAnagramsCount(String[] strs) {
         Map<String, List<String>> map = new HashMap<>();
         
         for (String s : strs) {
-            // Create count-based key
             int[] count = new int[26];
-            for (char c : s.toCharArray()) {
-                count[c - 'a']++;
-            }
-            
-            // Build key string like "a1b0c2..."
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < 26; i++) {
-                sb.append((char)('a' + i)).append(count[i]);
-            }
-            String key = sb.toString();
-            
+            for (char c : s.toCharArray()) count[c - 'a']++;
+            String key = Arrays.toString(count);
             map.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
         }
         
         return new ArrayList<>(map.values());
     }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        String[] strs = {"eat","tea","tan","ate","nat","bat"};
-        System.out.println(sol.groupAnagrams(strs));
-    }
 }`,
       keyPoints: [
-        "Anagrams share the same sorted form",
-        "HashMap groups strings by key",
-        "computeIfAbsent simplifies code",
-        "Count-based key avoids O(k log k) sorting"
+        "Sorted string as key O(n × k log k)",
+        "Character count key O(n × k)",
+        "All anagrams share same sorted form",
+        "computeIfAbsent simplifies code"
       ]
     },
     {
-      title: "29. Subarray Sum Equals K (Medium)",
+      title: "29. Intersection of Two Arrays II (Easy)",
       content: `**Problem Statement:**
-Given an integer array and an integer k, return the total number of subarrays whose sum equals k.
-
-**Constraints:**
-- 1 ≤ nums.length ≤ 2 × 10⁴
-- -1000 ≤ nums[i] ≤ 1000
-- -10⁷ ≤ k ≤ 10⁷
-
-**Sample Input/Output:**
-\`\`\`
-Input: nums = [1,1,1], k = 2
-Output: 2 (subarrays [1,1] at positions 0-1 and 1-2)
-\`\`\`
-
-**Approach (Short):**
-Use prefix sum with HashMap. For each prefix sum, check if (prefixSum - k) exists. That means there's a subarray summing to k.
-
-**Detailed Explanation:**
-1. HashMap stores {prefix_sum → count}
-2. For each element:
-   - Update current prefix sum
-   - If (prefixSum - k) in map, add its count to result
-   - Increment count of current prefixSum in map
-3. Initialize map with {0: 1} for subarrays starting at index 0
-
-**Why it works:** If prefix[j] - prefix[i] = k, then subarray [i+1, j] sums to k.
-
-**Time Complexity:** O(n)
-**Space Complexity:** O(n)
-
-**Edge Cases:**
-- Negative numbers
-- k = 0
-- Single element equals k
-- All elements sum to k
-
-**Interview Tips:**
-- Don't forget to initialize map with {0: 1}
-- Can't use sliding window (negative numbers)`,
-      codeExample: `// Subarray Sum Equals K - O(n) time, O(n) space
-import java.util.HashMap;
-import java.util.Map;
-
-public class Solution {
-    public int subarraySum(int[] nums, int k) {
-        // Map: prefix_sum -> count of occurrences
-        Map<Integer, Integer> prefixCount = new HashMap<>();
-        
-        // Initialize: empty prefix has sum 0
-        prefixCount.put(0, 1);
-        
-        int count = 0;
-        int prefixSum = 0;
-        
-        for (int num : nums) {
-            prefixSum += num;
-            
-            // Check if there's a prefix that gives us k
-            // prefixSum - (prefixSum - k) = k
-            if (prefixCount.containsKey(prefixSum - k)) {
-                count += prefixCount.get(prefixSum - k);
-            }
-            
-            // Add current prefix sum to map
-            prefixCount.put(prefixSum, 
-                prefixCount.getOrDefault(prefixSum, 0) + 1);
-        }
-        
-        return count;
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.subarraySum(new int[]{1,1,1}, 2)); // 2
-        System.out.println(sol.subarraySum(new int[]{1,2,3}, 3)); // 2
-        System.out.println(sol.subarraySum(new int[]{1,-1,0}, 0)); // 3
-    }
-}`,
-      keyPoints: [
-        "Prefix sum + HashMap pattern",
-        "Check if (currentSum - k) seen before",
-        "Initialize map with {0: 1}",
-        "Can't use sliding window with negatives"
-      ]
-    },
-    {
-      title: "30. Top K Frequent Elements (Medium)",
-      content: `**Problem Statement:**
-Given an integer array and integer k, return the k most frequent elements. Answer may be returned in any order.
-
-**Constraints:**
-- 1 ≤ nums.length ≤ 10⁵
-- -10⁴ ≤ nums[i] ≤ 10⁴
-- k is in range [1, number of unique elements]
-- Answer is guaranteed to be unique
-
-**Sample Input/Output:**
-\`\`\`
-Input: nums = [1,1,1,2,2,3], k = 2
-Output: [1,2]
-\`\`\`
-
-**Approach (Short):**
-Count frequencies with HashMap, then use min-heap of size k to find top k elements.
-
-**Multiple Approaches:**
-1. **Heap O(n log k):** Min-heap of size k
-2. **Bucket Sort O(n):** Frequency buckets
-3. **QuickSelect O(n) average:** Partition around kth element
-
-**Time Complexity:** O(n log k) with heap, O(n) with bucket sort
-**Space Complexity:** O(n)
-
-**Interview Tips:**
-- Bucket sort is O(n) when frequency range is bounded
-- QuickSelect is O(n) average but O(n²) worst case`,
-      codeExample: `// Top K Frequent Elements
-import java.util.*;
-
-public class Solution {
-    // Approach 1: HashMap + Min Heap - O(n log k)
-    public int[] topKFrequent(int[] nums, int k) {
-        // Count frequencies
-        Map<Integer, Integer> count = new HashMap<>();
-        for (int num : nums) {
-            count.put(num, count.getOrDefault(num, 0) + 1);
-        }
-        
-        // Min heap by frequency (keep k largest)
-        PriorityQueue<Integer> heap = new PriorityQueue<>(
-            (a, b) -> count.get(a) - count.get(b)
-        );
-        
-        for (int num : count.keySet()) {
-            heap.offer(num);
-            if (heap.size() > k) {
-                heap.poll(); // Remove smallest frequency
-            }
-        }
-        
-        // Extract k elements
-        int[] result = new int[k];
-        for (int i = 0; i < k; i++) {
-            result[i] = heap.poll();
-        }
-        return result;
-    }
-    
-    // Approach 2: Bucket Sort - O(n)
-    public int[] topKFrequentBucket(int[] nums, int k) {
-        // Count frequencies
-        Map<Integer, Integer> count = new HashMap<>();
-        for (int num : nums) {
-            count.put(num, count.getOrDefault(num, 0) + 1);
-        }
-        
-        // Bucket by frequency (index = frequency)
-        List<Integer>[] buckets = new List[nums.length + 1];
-        for (int i = 0; i < buckets.length; i++) {
-            buckets[i] = new ArrayList<>();
-        }
-        
-        for (Map.Entry<Integer, Integer> entry : count.entrySet()) {
-            buckets[entry.getValue()].add(entry.getKey());
-        }
-        
-        // Collect top k from highest frequency buckets
-        int[] result = new int[k];
-        int index = 0;
-        for (int i = buckets.length - 1; i >= 0 && index < k; i--) {
-            for (int num : buckets[i]) {
-                result[index++] = num;
-                if (index == k) break;
-            }
-        }
-        
-        return result;
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        int[] result = sol.topKFrequent(new int[]{1,1,1,2,2,3}, 2);
-        System.out.println(Arrays.toString(result)); // [1, 2]
-    }
-}`,
-      keyPoints: [
-        "HashMap for frequency counting",
-        "Min-heap of size k keeps top k",
-        "Bucket sort uses frequency as index",
-        "Both HashMap + Heap is classic pattern"
-      ]
-    },
-    {
-      title: "31. Intersection of Two Arrays II (Easy)",
-      content: `**Problem Statement:**
-Given two integer arrays, return an array of their intersection. Each element should appear as many times as it shows in both arrays. Result can be in any order.
+Given two integer arrays, return an array of their intersection. Each element in result appears as many times as it shows in both arrays.
 
 **Constraints:**
 - 1 ≤ nums1.length, nums2.length ≤ 1000
@@ -3311,142 +3791,325 @@ Input: nums1 = [1,2,2,1], nums2 = [2,2]
 Output: [2,2]
 \`\`\`
 
-**Approach (Short):**
-Count frequency of elements in smaller array. Iterate through larger array, add to result if count > 0, decrement count.
+**🐌 Brute Force Solution:**
+For each element in nums1, find in nums2 and mark as used.
+• Time: O(n × m)
+• Space: O(min(n, m))
 
-**Multiple Approaches:**
-1. **HashMap O(m+n):** Count one array, iterate other
-2. **Sorting O(m log m + n log n):** Sort both, two pointers
+**🚀 Optimal Solution:**
+HashMap to count smaller array, iterate larger.
+• Time: O(n + m)
+• Space: O(min(n, m))
 
-**Time Complexity:** O(m + n)
-**Space Complexity:** O(min(m, n))
+\`\`\`java
+public int[] intersect(int[] nums1, int[] nums2) {
+    if (nums1.length > nums2.length) return intersect(nums2, nums1);
+    Map<Integer, Integer> map = new HashMap<>();
+    for (int n : nums1) map.merge(n, 1, Integer::sum);
+    List<Integer> result = new ArrayList<>();
+    for (int n : nums2) {
+        if (map.getOrDefault(n, 0) > 0) {
+            result.add(n);
+            map.merge(n, -1, Integer::sum);
+        }
+    }
+    return result.stream().mapToInt(i -> i).toArray();
+}
+\`\`\`
 
-**Edge Cases:**
-- No intersection
-- One array is subset of other
-- Arrays of very different sizes
-
-**Interview Tips:**
-- Ask: "Which array is smaller?" (count that one)
-- Follow-up: "What if arrays are sorted?" → Use two pointers
-- Follow-up: "What if nums2 stored on disk?" → Read nums2 in chunks`,
-      codeExample: `// Intersection of Two Arrays II - O(m+n) time
+**Time Complexity:** O(n + m)
+**Space Complexity:** O(min(n, m))`,
+      codeExample: `// Intersection of Two Arrays II - O(n + m) time
 import java.util.*;
 
 public class Solution {
-    // HashMap approach
-    public int[] intersect(int[] nums1, int[] nums2) {
-        // Count elements in smaller array
-        if (nums1.length > nums2.length) {
-            return intersect(nums2, nums1);
-        }
-        
-        Map<Integer, Integer> count = new HashMap<>();
-        for (int num : nums1) {
-            count.put(num, count.getOrDefault(num, 0) + 1);
-        }
-        
+    // ====== BRUTE FORCE: O(n × m) time ======
+    public int[] intersectBruteForce(int[] nums1, int[] nums2) {
         List<Integer> result = new ArrayList<>();
-        for (int num : nums2) {
-            if (count.getOrDefault(num, 0) > 0) {
-                result.add(num);
-                count.put(num, count.get(num) - 1);
+        boolean[] used = new boolean[nums2.length];
+        for (int n : nums1) {
+            for (int j = 0; j < nums2.length; j++) {
+                if (!used[j] && nums2[j] == n) {
+                    result.add(n);
+                    used[j] = true;
+                    break;
+                }
             }
         }
-        
-        // Convert to array
         return result.stream().mapToInt(i -> i).toArray();
     }
     
-    // Sorting + Two Pointers approach
-    public int[] intersectSorted(int[] nums1, int[] nums2) {
-        Arrays.sort(nums1);
-        Arrays.sort(nums2);
+    // ====== OPTIMAL: O(n + m) time ======
+    public int[] intersect(int[] nums1, int[] nums2) {
+        if (nums1.length > nums2.length) {
+            return intersect(nums2, nums1); // Smaller array first
+        }
+        
+        Map<Integer, Integer> map = new HashMap<>();
+        for (int n : nums1) {
+            map.merge(n, 1, Integer::sum);
+        }
         
         List<Integer> result = new ArrayList<>();
-        int i = 0, j = 0;
-        
-        while (i < nums1.length && j < nums2.length) {
-            if (nums1[i] < nums2[j]) {
-                i++;
-            } else if (nums1[i] > nums2[j]) {
-                j++;
-            } else {
-                result.add(nums1[i]);
-                i++;
-                j++;
+        for (int n : nums2) {
+            if (map.getOrDefault(n, 0) > 0) {
+                result.add(n);
+                map.merge(n, -1, Integer::sum);
             }
         }
         
-        return result.stream().mapToInt(x -> x).toArray();
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        int[] result = sol.intersect(new int[]{1,2,2,1}, new int[]{2,2});
-        System.out.println(Arrays.toString(result)); // [2, 2]
+        return result.stream().mapToInt(i -> i).toArray();
     }
 }`,
       keyPoints: [
-        "Count smaller array for space efficiency",
-        "Decrement count when adding to result",
-        "Sorting approach uses O(1) extra space",
-        "Follow-up questions are common"
+        "Count smaller array in HashMap",
+        "Decrement count when matching",
+        "O(min(n,m)) space optimization",
+        "If sorted: two pointers O(1) space"
+      ]
+    },
+    {
+      title: "30. Subarray Sum Equals K (Medium)",
+      content: `**Problem Statement:**
+Given an array of integers and an integer k, return the total number of subarrays whose sum equals k.
+
+**Constraints:**
+- 1 ≤ nums.length ≤ 2 × 10⁴
+- -1000 ≤ nums[i] ≤ 1000
+- -10⁷ ≤ k ≤ 10⁷
+
+**Sample Input/Output:**
+\`\`\`
+Input: nums = [1,1,1], k = 2
+Output: 2
+\`\`\`
+
+**🐌 Brute Force Solution:**
+Check all subarrays.
+• Time: O(n²)
+• Space: O(1)
+
+**🚀 Optimal Solution:**
+Prefix sum with HashMap.
+• Time: O(n)
+• Space: O(n)
+• Key Insight: If prefixSum - k exists, subarray sum = k
+
+\`\`\`java
+public int subarraySum(int[] nums, int k) {
+    Map<Integer, Integer> prefixCount = new HashMap<>();
+    prefixCount.put(0, 1);
+    int sum = 0, count = 0;
+    for (int num : nums) {
+        sum += num;
+        count += prefixCount.getOrDefault(sum - k, 0);
+        prefixCount.merge(sum, 1, Integer::sum);
+    }
+    return count;
+}
+\`\`\`
+
+**Time Complexity:** O(n)
+**Space Complexity:** O(n)`,
+      codeExample: `// Subarray Sum Equals K - O(n) time, O(n) space
+import java.util.*;
+
+public class Solution {
+    // ====== BRUTE FORCE: O(n²) time ======
+    public int subarraySumBruteForce(int[] nums, int k) {
+        int count = 0;
+        for (int i = 0; i < nums.length; i++) {
+            int sum = 0;
+            for (int j = i; j < nums.length; j++) {
+                sum += nums[j];
+                if (sum == k) count++;
+            }
+        }
+        return count;
+    }
+    
+    // ====== OPTIMAL: O(n) time ======
+    public int subarraySum(int[] nums, int k) {
+        Map<Integer, Integer> prefixCount = new HashMap<>();
+        prefixCount.put(0, 1); // Empty prefix
+        
+        int sum = 0, count = 0;
+        for (int num : nums) {
+            sum += num;
+            // If (sum - k) exists, subarray [that point + 1, current] sums to k
+            count += prefixCount.getOrDefault(sum - k, 0);
+            prefixCount.merge(sum, 1, Integer::sum);
+        }
+        
+        return count;
+    }
+}`,
+      keyPoints: [
+        "Brute Force: O(n²) checks all subarrays",
+        "Optimal: O(n) prefix sum + HashMap",
+        "prefixSum - k = previous prefix means subarray = k",
+        "Initialize with (0, 1) for subarrays from start"
+      ]
+    },
+    {
+      title: "31. Top K Frequent Elements (Medium)",
+      content: `**Problem Statement:**
+Given an integer array and an integer k, return the k most frequent elements.
+
+**Constraints:**
+- 1 ≤ nums.length ≤ 10⁵
+- -10⁴ ≤ nums[i] ≤ 10⁴
+- k is in range [1, number of unique elements]
+
+**Sample Input/Output:**
+\`\`\`
+Input: nums = [1,1,1,2,2,3], k = 2
+Output: [1,2]
+\`\`\`
+
+**🐌 Brute Force Solution:**
+Count, sort by frequency, take top k.
+• Time: O(n log n)
+• Space: O(n)
+
+**🚀 Optimal Solution:**
+Bucket sort by frequency.
+• Time: O(n)
+• Space: O(n)
+
+\`\`\`java
+public int[] topKFrequent(int[] nums, int k) {
+    Map<Integer, Integer> count = new HashMap<>();
+    for (int n : nums) count.merge(n, 1, Integer::sum);
+    
+    List<Integer>[] buckets = new List[nums.length + 1];
+    for (var entry : count.entrySet()) {
+        int freq = entry.getValue();
+        if (buckets[freq] == null) buckets[freq] = new ArrayList<>();
+        buckets[freq].add(entry.getKey());
+    }
+    
+    List<Integer> result = new ArrayList<>();
+    for (int i = buckets.length - 1; i >= 0 && result.size() < k; i--) {
+        if (buckets[i] != null) result.addAll(buckets[i]);
+    }
+    return result.stream().mapToInt(i -> i).toArray();
+}
+\`\`\`
+
+**Time Complexity:** O(n)
+**Space Complexity:** O(n)`,
+      codeExample: `// Top K Frequent Elements - O(n) time
+import java.util.*;
+
+public class Solution {
+    // ====== BRUTE FORCE: O(n log n) with sorting ======
+    public int[] topKFrequentSort(int[] nums, int k) {
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int n : nums) count.merge(n, 1, Integer::sum);
+        
+        return count.entrySet().stream()
+            .sorted((a, b) -> b.getValue() - a.getValue())
+            .limit(k)
+            .mapToInt(Map.Entry::getKey)
+            .toArray();
+    }
+    
+    // ====== OPTIMAL: O(n) bucket sort ======
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int n : nums) count.merge(n, 1, Integer::sum);
+        
+        List<Integer>[] buckets = new List[nums.length + 1];
+        for (var entry : count.entrySet()) {
+            int freq = entry.getValue();
+            if (buckets[freq] == null) buckets[freq] = new ArrayList<>();
+            buckets[freq].add(entry.getKey());
+        }
+        
+        List<Integer> result = new ArrayList<>();
+        for (int i = buckets.length - 1; i >= 0 && result.size() < k; i--) {
+            if (buckets[i] != null) result.addAll(buckets[i]);
+        }
+        
+        return result.stream().mapToInt(i -> i).toArray();
+    }
+}`,
+      keyPoints: [
+        "Brute Force: O(n log n) sort by frequency",
+        "Optimal: O(n) bucket sort",
+        "Max frequency ≤ n, so fixed buckets",
+        "Collect from highest buckets first"
       ]
     },
     {
       title: "## Sorting & Searching (32-35)",
-      content: `Sorting and searching algorithms are fundamental. Know when to use each approach.`,
+      content: `Sorting and searching algorithms are fundamental. Know the complexities and when to use each.`,
       keyPoints: [
-        "Common sorts: Merge, Quick, Heap",
-        "Binary search and its variations",
-        "O(n log n) is optimal for comparison-based sorting",
-        "Counting/Radix sort for specific cases"
+        "Quick sort: O(n log n) average, O(n²) worst",
+        "Merge sort: O(n log n) guaranteed",
+        "Binary search: O(log n) on sorted data",
+        "Heap for top-k problems"
       ]
     },
     {
-      title: "32. Merge Sort Array (Medium)",
+      title: "32. Merge Sort (Medium)",
       content: `**Problem Statement:**
 Implement merge sort to sort an integer array in ascending order.
 
-**Constraints:**
-- 0 ≤ nums.length ≤ 5 × 10⁴
-- -5 × 10⁴ ≤ nums[i] ≤ 5 × 10⁴
+**🐌 Brute Force (Selection Sort):**
+Find minimum, swap to front, repeat.
+• Time: O(n²)
+• Space: O(1)
 
-**Sample Input/Output:**
+**🚀 Optimal (Merge Sort):**
+Divide array, sort halves, merge.
+• Time: O(n log n)
+• Space: O(n)
+
+\`\`\`java
+public void mergeSort(int[] nums, int left, int right) {
+    if (left >= right) return;
+    int mid = left + (right - left) / 2;
+    mergeSort(nums, left, mid);
+    mergeSort(nums, mid + 1, right);
+    merge(nums, left, mid, right);
+}
+
+private void merge(int[] nums, int left, int mid, int right) {
+    int[] temp = new int[right - left + 1];
+    int i = left, j = mid + 1, k = 0;
+    while (i <= mid && j <= right) {
+        temp[k++] = nums[i] <= nums[j] ? nums[i++] : nums[j++];
+    }
+    while (i <= mid) temp[k++] = nums[i++];
+    while (j <= right) temp[k++] = nums[j++];
+    System.arraycopy(temp, 0, nums, left, temp.length);
+}
 \`\`\`
-Input: nums = [5,2,3,1]
-Output: [1,2,3,5]
-\`\`\`
 
-**Approach (Short):**
-Divide array in half recursively until single elements, then merge sorted halves back together.
-
-**Detailed Explanation:**
-1. Base case: array of size 0 or 1 is sorted
-2. Find middle, recursively sort left and right halves
-3. Merge two sorted halves using two pointers
-
-**Time Complexity:** O(n log n) - always
-**Space Complexity:** O(n) for merge buffer
-
-**Edge Cases:**
-- Empty array
-- Single element
-- Already sorted
-- Reverse sorted
-
-**Interview Tips:**
-- Stable sort (preserves order of equal elements)
-- Good for linked lists (no random access needed)
-- Predictable O(n log n) unlike QuickSort`,
+**Time Complexity:** O(n log n)
+**Space Complexity:** O(n)`,
       codeExample: `// Merge Sort - O(n log n) time, O(n) space
 import java.util.Arrays;
 
 public class Solution {
+    // ====== BRUTE FORCE: Selection Sort O(n²) ======
+    public int[] sortArrayBruteForce(int[] nums) {
+        for (int i = 0; i < nums.length; i++) {
+            int minIdx = i;
+            for (int j = i + 1; j < nums.length; j++) {
+                if (nums[j] < nums[minIdx]) minIdx = j;
+            }
+            int temp = nums[i];
+            nums[i] = nums[minIdx];
+            nums[minIdx] = temp;
+        }
+        return nums;
+    }
+    
+    // ====== OPTIMAL: Merge Sort O(n log n) ======
     public int[] sortArray(int[] nums) {
-        if (nums.length <= 1) return nums;
-        
         mergeSort(nums, 0, nums.length - 1);
         return nums;
     }
@@ -3455,47 +4118,29 @@ public class Solution {
         if (left >= right) return;
         
         int mid = left + (right - left) / 2;
-        
-        // Recursively sort halves
         mergeSort(nums, left, mid);
         mergeSort(nums, mid + 1, right);
-        
-        // Merge sorted halves
         merge(nums, left, mid, right);
     }
     
     private void merge(int[] nums, int left, int mid, int right) {
-        // Create temp arrays
-        int[] leftArr = Arrays.copyOfRange(nums, left, mid + 1);
-        int[] rightArr = Arrays.copyOfRange(nums, mid + 1, right + 1);
+        int[] temp = new int[right - left + 1];
+        int i = left, j = mid + 1, k = 0;
         
-        int i = 0, j = 0, k = left;
-        
-        // Merge back
-        while (i < leftArr.length && j < rightArr.length) {
-            if (leftArr[i] <= rightArr[j]) {
-                nums[k++] = leftArr[i++];
-            } else {
-                nums[k++] = rightArr[j++];
-            }
+        while (i <= mid && j <= right) {
+            temp[k++] = nums[i] <= nums[j] ? nums[i++] : nums[j++];
         }
+        while (i <= mid) temp[k++] = nums[i++];
+        while (j <= right) temp[k++] = nums[j++];
         
-        // Copy remaining elements
-        while (i < leftArr.length) nums[k++] = leftArr[i++];
-        while (j < rightArr.length) nums[k++] = rightArr[j++];
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        int[] nums = {5, 2, 3, 1};
-        System.out.println(Arrays.toString(sol.sortArray(nums))); // [1,2,3,5]
+        System.arraycopy(temp, 0, nums, left, temp.length);
     }
 }`,
       keyPoints: [
-        "Divide and conquer paradigm",
-        "Always O(n log n) - no worst case",
-        "Stable sort maintains relative order",
-        "Extra space for merging"
+        "Brute Force: O(n²) selection/bubble sort",
+        "Optimal: O(n log n) divide and conquer",
+        "Stable sort (preserves order of equal elements)",
+        "O(n) extra space for merging"
       ]
     },
     {
@@ -3503,30 +4148,33 @@ public class Solution {
       content: `**Problem Statement:**
 Implement quick sort to sort an integer array in ascending order.
 
-**Approach (Short):**
-Choose a pivot, partition array so elements smaller are on left, larger on right. Recursively sort partitions.
+**🚀 Quick Sort:**
+Choose pivot, partition, recursively sort.
+• Time: O(n log n) average, O(n²) worst
+• Space: O(log n) for stack
 
-**Detailed Explanation:**
-1. Choose pivot (commonly last element or random)
-2. Partition: rearrange so all < pivot are left, all > pivot are right
-3. Recursively sort left and right partitions
-4. Array is sorted when all partitions have size 1
+\`\`\`java
+public void quickSort(int[] nums, int left, int right) {
+    if (left >= right) return;
+    int pivotIdx = partition(nums, left, right);
+    quickSort(nums, left, pivotIdx - 1);
+    quickSort(nums, pivotIdx + 1, right);
+}
 
-**Time Complexity:** O(n log n) average, O(n²) worst case
-**Space Complexity:** O(log n) for recursion stack
+private int partition(int[] nums, int left, int right) {
+    int pivot = nums[right], i = left;
+    for (int j = left; j < right; j++) {
+        if (nums[j] < pivot) swap(nums, i++, j);
+    }
+    swap(nums, i, right);
+    return i;
+}
+\`\`\`
 
-**Edge Cases:**
-- Already sorted (worst case for naive pivot selection)
-- All same elements
-- Reverse sorted
-
-**Interview Tips:**
-- In-place sort (O(1) extra space, not counting recursion)
-- Unstable sort
-- Random pivot avoids worst case`,
-      codeExample: `// Quick Sort - O(n log n) average time, O(log n) space
-import java.util.Arrays;
-import java.util.Random;
+**Time Complexity:** O(n log n) average
+**Space Complexity:** O(log n)`,
+      codeExample: `// Quick Sort - O(n log n) average time
+import java.util.*;
 
 public class Solution {
     private Random rand = new Random();
@@ -3543,26 +4191,21 @@ public class Solution {
         int pivotIdx = left + rand.nextInt(right - left + 1);
         swap(nums, pivotIdx, right);
         
-        // Partition
         int partitionIdx = partition(nums, left, right);
-        
-        // Recursively sort partitions
         quickSort(nums, left, partitionIdx - 1);
         quickSort(nums, partitionIdx + 1, right);
     }
     
     private int partition(int[] nums, int left, int right) {
         int pivot = nums[right];
-        int i = left; // Position for smaller elements
+        int i = left;
         
         for (int j = left; j < right; j++) {
             if (nums[j] < pivot) {
-                swap(nums, i, j);
-                i++;
+                swap(nums, i++, j);
             }
         }
         
-        // Place pivot in correct position
         swap(nums, i, right);
         return i;
     }
@@ -3572,29 +4215,18 @@ public class Solution {
         nums[i] = nums[j];
         nums[j] = temp;
     }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        int[] nums = {5, 2, 3, 1};
-        System.out.println(Arrays.toString(sol.sortArray(nums))); // [1,2,3,5]
-    }
 }`,
       keyPoints: [
         "In-place partitioning around pivot",
         "Random pivot prevents worst case",
-        "Partition index divides array",
-        "Average O(n log n), worst O(n²)"
+        "O(log n) stack space",
+        "Unstable sort"
       ]
     },
     {
       title: "34. Search in Rotated Sorted Array (Medium)",
       content: `**Problem Statement:**
-Given a sorted array rotated at unknown pivot and a target, return target's index or -1. Array values are unique. Must be O(log n).
-
-**Constraints:**
-- 1 ≤ nums.length ≤ 5000
-- All values are unique
-- Array was sorted ascending, then rotated
+Given a sorted array rotated at unknown pivot and a target, return target's index or -1.
 
 **Sample Input/Output:**
 \`\`\`
@@ -3602,46 +4234,57 @@ Input: nums = [4,5,6,7,0,1,2], target = 0
 Output: 4
 \`\`\`
 
-**Approach (Short):**
-Modified binary search. Determine which half is sorted, then check if target is in that half.
+**🐌 Brute Force:**
+Linear search.
+• Time: O(n)
 
-**Detailed Explanation:**
-1. Find mid, determine which half is sorted
-2. If left half sorted (nums[left] <= nums[mid]):
-   - If target in [left, mid), search left
-   - Else search right
-3. If right half sorted:
-   - If target in (mid, right], search right
-   - Else search left
+**🚀 Optimal:**
+Modified binary search.
+• Time: O(log n)
+• Key Insight: One half is always sorted
+
+\`\`\`java
+public int search(int[] nums, int target) {
+    int left = 0, right = nums.length - 1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[left] <= nums[mid]) { // Left sorted
+            if (nums[left] <= target && target < nums[mid]) right = mid - 1;
+            else left = mid + 1;
+        } else { // Right sorted
+            if (nums[mid] < target && target <= nums[right]) left = mid + 1;
+            else right = mid - 1;
+        }
+    }
+    return -1;
+}
+\`\`\`
 
 **Time Complexity:** O(log n)
-**Space Complexity:** O(1)
-
-**Edge Cases:**
-- Not rotated (fully sorted)
-- Rotated at first or last element
-- Single element
-- Target at rotation point
-
-**Interview Tips:**
-- At least one half is always sorted
-- Use <= for left comparison to handle edge cases`,
+**Space Complexity:** O(1)`,
       codeExample: `// Search in Rotated Sorted Array - O(log n)
 
 public class Solution {
+    // ====== BRUTE FORCE: O(n) ======
+    public int searchBruteForce(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] == target) return i;
+        }
+        return -1;
+    }
+    
+    // ====== OPTIMAL: O(log n) ======
     public int search(int[] nums, int target) {
         int left = 0, right = nums.length - 1;
         
         while (left <= right) {
             int mid = left + (right - left) / 2;
             
-            if (nums[mid] == target) {
-                return mid;
-            }
+            if (nums[mid] == target) return mid;
             
             // Left half is sorted
             if (nums[left] <= nums[mid]) {
-                // Target in left sorted half?
                 if (nums[left] <= target && target < nums[mid]) {
                     right = mid - 1;
                 } else {
@@ -3650,7 +4293,6 @@ public class Solution {
             }
             // Right half is sorted
             else {
-                // Target in right sorted half?
                 if (nums[mid] < target && target <= nums[right]) {
                     left = mid + 1;
                 } else {
@@ -3661,30 +4303,18 @@ public class Solution {
         
         return -1;
     }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.search(new int[]{4,5,6,7,0,1,2}, 0)); // 4
-        System.out.println(sol.search(new int[]{4,5,6,7,0,1,2}, 3)); // -1
-        System.out.println(sol.search(new int[]{1}, 0)); // -1
-    }
 }`,
       keyPoints: [
+        "Brute Force: O(n) linear search",
+        "Optimal: O(log n) modified binary search",
         "One half is always sorted",
-        "Determine which half, check if target there",
-        "Use <= for left boundary comparison",
-        "Classic binary search variation"
+        "Determine which half, check if target there"
       ]
     },
     {
       title: "35. Find First and Last Position (Medium)",
       content: `**Problem Statement:**
-Given a sorted array of integers, find the starting and ending position of a given target. Return [-1,-1] if not found. Must be O(log n).
-
-**Constraints:**
-- 0 ≤ nums.length ≤ 10⁵
-- Array sorted in non-decreasing order
-- -10⁹ ≤ nums[i] ≤ 10⁹
+Given a sorted array, find the starting and ending position of a given target.
 
 **Sample Input/Output:**
 \`\`\`
@@ -3692,97 +4322,74 @@ Input: nums = [5,7,7,8,8,10], target = 8
 Output: [3,4]
 \`\`\`
 
-**Approach (Short):**
-Two binary searches: one to find leftmost occurrence (first), one to find rightmost occurrence (last).
+**🚀 Optimal:**
+Two binary searches: one for first, one for last.
+• Time: O(log n)
+• Space: O(1)
 
-**Detailed Explanation:**
-1. Binary search for first position:
-   - When nums[mid] == target, continue searching left
-   - Record mid as potential answer
-2. Binary search for last position:
-   - When nums[mid] == target, continue searching right
-   - Record mid as potential answer
+\`\`\`java
+public int[] searchRange(int[] nums, int target) {
+    return new int[]{findFirst(nums, target), findLast(nums, target)};
+}
 
-**Time Complexity:** O(log n) - two binary searches
-**Space Complexity:** O(1)
+private int findFirst(int[] nums, int target) {
+    int left = 0, right = nums.length - 1, result = -1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] == target) { result = mid; right = mid - 1; }
+        else if (nums[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return result;
+}
+\`\`\`
 
-**Edge Cases:**
-- Target not in array
-- Single occurrence of target
-- All elements are target
-- Empty array
-
-**Interview Tips:**
-- Don't return early when finding target
-- Keep searching to find boundaries`,
+**Time Complexity:** O(log n)
+**Space Complexity:** O(1)`,
       codeExample: `// Find First and Last Position - O(log n)
 
 public class Solution {
     public int[] searchRange(int[] nums, int target) {
-        int[] result = {-1, -1};
-        
-        if (nums.length == 0) return result;
-        
-        // Find first occurrence
-        result[0] = findFirst(nums, target);
-        
-        // Find last occurrence
-        result[1] = findLast(nums, target);
-        
-        return result;
+        return new int[]{findFirst(nums, target), findLast(nums, target)};
     }
     
     private int findFirst(int[] nums, int target) {
-        int left = 0, right = nums.length - 1;
-        int result = -1;
-        
+        int left = 0, right = nums.length - 1, result = -1;
         while (left <= right) {
             int mid = left + (right - left) / 2;
-            
             if (nums[mid] == target) {
-                result = mid;         // Record potential answer
-                right = mid - 1;      // Keep searching left
+                result = mid;
+                right = mid - 1; // Keep searching left
             } else if (nums[mid] < target) {
                 left = mid + 1;
             } else {
                 right = mid - 1;
             }
         }
-        
         return result;
     }
     
     private int findLast(int[] nums, int target) {
-        int left = 0, right = nums.length - 1;
-        int result = -1;
-        
+        int left = 0, right = nums.length - 1, result = -1;
         while (left <= right) {
             int mid = left + (right - left) / 2;
-            
             if (nums[mid] == target) {
-                result = mid;         // Record potential answer
-                left = mid + 1;       // Keep searching right
+                result = mid;
+                left = mid + 1; // Keep searching right
             } else if (nums[mid] < target) {
                 left = mid + 1;
             } else {
                 right = mid - 1;
             }
         }
-        
         return result;
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        int[] result = sol.searchRange(new int[]{5,7,7,8,8,10}, 8);
-        System.out.println("[" + result[0] + "," + result[1] + "]"); // [3,4]
     }
 }`,
       keyPoints: [
         "Two separate binary searches",
         "For first: when found, search left",
         "For last: when found, search right",
-        "Record answer before narrowing search"
+        "Record answer before narrowing"
       ]
     },
     {
@@ -3798,51 +4405,54 @@ public class Solution {
     {
       title: "36. Climbing Stairs (Easy)",
       content: `**Problem Statement:**
-You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps. How many distinct ways can you climb to the top?
-
-**Constraints:**
-- 1 ≤ n ≤ 45
+You are climbing n steps. Each time you can climb 1 or 2 steps. How many distinct ways to reach the top?
 
 **Sample Input/Output:**
 \`\`\`
 Input: n = 3
-Output: 3
-Explanation: 1+1+1, 1+2, 2+1
+Output: 3 (1+1+1, 1+2, 2+1)
 \`\`\`
 
-**Approach (Short):**
-Fibonacci pattern: ways(n) = ways(n-1) + ways(n-2). Can reach step n from step n-1 or n-2.
+**🐌 Brute Force:**
+Plain recursion.
+• Time: O(2ⁿ) - Exponential
+• Space: O(n)
 
-**Detailed Explanation:**
-- To reach step n: either come from step n-1 (1 step) or step n-2 (2 steps)
-- ways(n) = ways(n-1) + ways(n-2)
-- Base cases: ways(1) = 1, ways(2) = 2
+**🚀 Optimal:**
+Fibonacci pattern with O(1) space.
+• Time: O(n)
+• Space: O(1)
 
-**Multiple Approaches:**
-1. **Recursion O(2ⁿ):** Exponential, too slow
-2. **Memoization O(n):** Top-down with cache
-3. **DP Array O(n):** Bottom-up
-4. **O(1) Space (Recommended):** Only need last two values
+\`\`\`java
+public int climbStairs(int n) {
+    if (n <= 2) return n;
+    int prev2 = 1, prev1 = 2;
+    for (int i = 3; i <= n; i++) {
+        int curr = prev1 + prev2;
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}
+\`\`\`
 
 **Time Complexity:** O(n)
-**Space Complexity:** O(1)
-
-**Edge Cases:**
-- n = 1 → 1 way
-- n = 2 → 2 ways
-
-**Interview Tips:**
-- Recognize Fibonacci pattern
-- Start with recursion, optimize to DP`,
+**Space Complexity:** O(1)`,
       codeExample: `// Climbing Stairs - O(n) time, O(1) space
 
 public class Solution {
-    // Optimal: O(1) space
+    // ====== BRUTE FORCE: O(2^n) - DON'T USE ======
+    public int climbStairsBruteForce(int n) {
+        if (n <= 2) return n;
+        return climbStairsBruteForce(n - 1) + climbStairsBruteForce(n - 2);
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public int climbStairs(int n) {
         if (n <= 2) return n;
         
-        int prev2 = 1; // ways to reach step 1
-        int prev1 = 2; // ways to reach step 2
+        int prev2 = 1; // ways to step 1
+        int prev1 = 2; // ways to step 2
         
         for (int i = 3; i <= n; i++) {
             int current = prev1 + prev2;
@@ -3851,21 +4461,6 @@ public class Solution {
         }
         
         return prev1;
-    }
-    
-    // DP Array approach
-    public int climbStairsDP(int n) {
-        if (n <= 2) return n;
-        
-        int[] dp = new int[n + 1];
-        dp[1] = 1;
-        dp[2] = 2;
-        
-        for (int i = 3; i <= n; i++) {
-            dp[i] = dp[i - 1] + dp[i - 2];
-        }
-        
-        return dp[n];
     }
     
     // Memoization approach
@@ -3877,68 +4472,68 @@ public class Solution {
     private int helper(int n, int[] memo) {
         if (n <= 2) return n;
         if (memo[n] != 0) return memo[n];
-        
         memo[n] = helper(n - 1, memo) + helper(n - 2, memo);
         return memo[n];
     }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.climbStairs(3)); // 3
-        System.out.println(sol.climbStairs(5)); // 8
-    }
 }`,
       keyPoints: [
+        "Brute Force: O(2ⁿ) exponential recursion",
+        "Optimal: O(n) with O(1) space",
         "Fibonacci pattern: f(n) = f(n-1) + f(n-2)",
-        "Only need last two values for O(1) space",
-        "Classic introduction to DP",
-        "Base cases: f(1)=1, f(2)=2"
+        "Only need last two values"
       ]
     },
     {
       title: "37. House Robber (Medium)",
       content: `**Problem Statement:**
-You are a robber planning to rob houses along a street. Each house has money. You cannot rob two adjacent houses (alarm triggers). Find maximum money you can rob.
-
-**Constraints:**
-- 1 ≤ nums.length ≤ 100
-- 0 ≤ nums[i] ≤ 400
+Rob houses along a street. Cannot rob two adjacent houses. Find maximum money.
 
 **Sample Input/Output:**
 \`\`\`
 Input: nums = [2,7,9,3,1]
-Output: 12
-Explanation: Rob houses 1, 3, 5 → 2 + 9 + 1 = 12
+Output: 12 (rob houses 1, 3, 5)
 \`\`\`
 
-**Approach (Short):**
-For each house, choose max of (rob this + max from i-2) or (skip this, use max from i-1).
+**🚀 Optimal:**
+dp[i] = max(dp[i-1], dp[i-2] + nums[i])
+• Time: O(n)
+• Space: O(1)
 
-**Detailed Explanation:**
-- State: dp[i] = max money robbing first i houses
-- Transition: dp[i] = max(dp[i-1], dp[i-2] + nums[i])
-- Either skip current (take dp[i-1]) or rob current (nums[i] + dp[i-2])
+\`\`\`java
+public int rob(int[] nums) {
+    if (nums.length == 1) return nums[0];
+    int prev2 = nums[0];
+    int prev1 = Math.max(nums[0], nums[1]);
+    for (int i = 2; i < nums.length; i++) {
+        int curr = Math.max(prev1, prev2 + nums[i]);
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}
+\`\`\`
 
 **Time Complexity:** O(n)
-**Space Complexity:** O(1)
-
-**Edge Cases:**
-- Single house
-- Two houses
-- All zeros
-
-**Interview Tips:**
-- Follow-up: "Houses in circle" → Split into two subproblems
-- Start by defining state clearly`,
+**Space Complexity:** O(1)`,
       codeExample: `// House Robber - O(n) time, O(1) space
 
 public class Solution {
-    // Optimal: O(1) space
+    // ====== BRUTE FORCE: O(2^n) recursion ======
+    public int robBruteForce(int[] nums) {
+        return robHelper(nums, nums.length - 1);
+    }
+    
+    private int robHelper(int[] nums, int i) {
+        if (i < 0) return 0;
+        return Math.max(robHelper(nums, i - 2) + nums[i], robHelper(nums, i - 1));
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public int rob(int[] nums) {
         if (nums.length == 1) return nums[0];
         
-        int prev2 = nums[0];           // max robbing first house only
-        int prev1 = Math.max(nums[0], nums[1]); // max robbing first two
+        int prev2 = nums[0];
+        int prev1 = Math.max(nums[0], nums[1]);
         
         for (int i = 2; i < nums.length; i++) {
             int current = Math.max(prev1, prev2 + nums[i]);
@@ -3948,72 +4543,50 @@ public class Solution {
         
         return prev1;
     }
-    
-    // DP Array approach
-    public int robDP(int[] nums) {
-        if (nums.length == 1) return nums[0];
-        
-        int[] dp = new int[nums.length];
-        dp[0] = nums[0];
-        dp[1] = Math.max(nums[0], nums[1]);
-        
-        for (int i = 2; i < nums.length; i++) {
-            dp[i] = Math.max(dp[i - 1], dp[i - 2] + nums[i]);
-        }
-        
-        return dp[nums.length - 1];
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.rob(new int[]{2,7,9,3,1})); // 12
-        System.out.println(sol.rob(new int[]{1,2,3,1}));   // 4
-    }
 }`,
       keyPoints: [
-        "dp[i] = max(dp[i-1], dp[i-2] + nums[i])",
-        "Either skip current or rob current",
-        "Only need last two values",
+        "dp[i] = max(skip current, rob current)",
+        "Either take prev1 or prev2 + nums[i]",
+        "O(1) space: only need last two values",
         "Classic DP problem"
       ]
     },
     {
       title: "38. Fibonacci Number (Easy)",
       content: `**Problem Statement:**
-Calculate F(n), where F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2) for n > 1.
+Calculate F(n), where F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2).
 
-**Constraints:**
-- 0 ≤ n ≤ 30
+**🐌 Brute Force:**
+Plain recursion O(2ⁿ).
 
-**Sample Input/Output:**
+**🚀 Optimal:**
+Iterative with O(1) space.
+
+\`\`\`java
+public int fib(int n) {
+    if (n <= 1) return n;
+    int prev2 = 0, prev1 = 1;
+    for (int i = 2; i <= n; i++) {
+        int curr = prev1 + prev2;
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}
 \`\`\`
-Input: n = 4
-Output: 3 (0, 1, 1, 2, 3)
-\`\`\`
-
-**Approach (Short):**
-Iterative computation keeping only last two values. Add them to get next.
-
-**Multiple Approaches:**
-1. **Recursion O(2ⁿ):** Exponential - never use in interviews
-2. **Memoization O(n):** Cache results
-3. **Iterative O(n), O(1) space (Recommended)**
-4. **Matrix Exponentiation O(log n):** Advanced
 
 **Time Complexity:** O(n)
-**Space Complexity:** O(1)
-
-**Edge Cases:**
-- n = 0 → 0
-- n = 1 → 1
-
-**Interview Tips:**
-- Know all approaches and trade-offs
-- Recursive without memo is always wrong answer`,
+**Space Complexity:** O(1)`,
       codeExample: `// Fibonacci Number - O(n) time, O(1) space
 
 public class Solution {
-    // Optimal iterative
+    // ====== BRUTE FORCE: O(2^n) - NEVER USE ======
+    public int fibBruteForce(int n) {
+        if (n <= 1) return n;
+        return fibBruteForce(n - 1) + fibBruteForce(n - 2);
+    }
+    
+    // ====== OPTIMAL: O(n) time, O(1) space ======
     public int fib(int n) {
         if (n <= 1) return n;
         
@@ -4040,27 +4613,14 @@ public class Solution {
     private int fibHelper(int n, int[] memo) {
         if (n <= 1) return n;
         if (memo[n] != 0) return memo[n];
-        
         memo[n] = fibHelper(n - 1, memo) + fibHelper(n - 2, memo);
         return memo[n];
     }
-    
-    // NEVER USE: Exponential recursion
-    public int fibBad(int n) {
-        if (n <= 1) return n;
-        return fibBad(n - 1) + fibBad(n - 2);  // O(2^n) - TOO SLOW!
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.fib(4));  // 3
-        System.out.println(sol.fib(10)); // 55
-    }
 }`,
       keyPoints: [
-        "F(n) = F(n-1) + F(n-2)",
+        "Brute Force: O(2ⁿ) - never use",
+        "Optimal: O(n) iterative",
         "Only need last two values",
-        "Never use plain recursion",
         "Foundation for DP understanding"
       ]
     },
@@ -4077,11 +4637,7 @@ public class Solution {
     {
       title: "39. Single Number (Easy)",
       content: `**Problem Statement:**
-Given a non-empty array where every element appears twice except for one, find that single one. Must have O(n) time and O(1) space.
-
-**Constraints:**
-- 1 ≤ nums.length ≤ 3 × 10⁴
-- Each element appears twice except one
+Given array where every element appears twice except one, find the single one. O(n) time, O(1) space.
 
 **Sample Input/Output:**
 \`\`\`
@@ -4089,97 +4645,89 @@ Input: nums = [4,1,2,1,2]
 Output: 4
 \`\`\`
 
-**Approach (Short):**
-XOR all elements. Pairs cancel out (a^a=0), leaving the single number.
+**🐌 Brute Force:**
+HashSet.
+• Time: O(n)
+• Space: O(n)
 
-**Detailed Explanation:**
-- XOR properties: a^a = 0, a^0 = a
-- XOR is commutative and associative
-- (a^b^a) = (a^a)^b = 0^b = b
-- All pairs cancel, only single remains
+**🚀 Optimal:**
+XOR all elements - pairs cancel.
+• Time: O(n)
+• Space: O(1)
+
+\`\`\`java
+public int singleNumber(int[] nums) {
+    int result = 0;
+    for (int num : nums) result ^= num;
+    return result;
+}
+\`\`\`
 
 **Time Complexity:** O(n)
-**Space Complexity:** O(1)
-
-**Edge Cases:**
-- Single element array
-- Single number at beginning/end
-
-**Interview Tips:**
-- XOR is the magic trick here
-- Know XOR properties cold`,
+**Space Complexity:** O(1)`,
       codeExample: `// Single Number - O(n) time, O(1) space
 
 public class Solution {
-    public int singleNumber(int[] nums) {
-        int result = 0;
-        
-        // XOR all numbers
-        // Pairs cancel: a ^ a = 0
-        // Single remains: a ^ 0 = a
+    // ====== BRUTE FORCE: O(n) time, O(n) space ======
+    public int singleNumberBruteForce(int[] nums) {
+        java.util.Set<Integer> set = new java.util.HashSet<>();
         for (int num : nums) {
-            result ^= num;
+            if (set.contains(num)) set.remove(num);
+            else set.add(num);
         }
-        
-        return result;
+        return set.iterator().next();
     }
     
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.singleNumber(new int[]{4,1,2,1,2})); // 4
-        System.out.println(sol.singleNumber(new int[]{2,2,1}));     // 1
+    // ====== OPTIMAL: O(n) time, O(1) space ======
+    public int singleNumber(int[] nums) {
+        int result = 0;
+        for (int num : nums) {
+            result ^= num; // XOR
+        }
+        return result;
     }
 }`,
       keyPoints: [
-        "XOR: a^a=0, a^0=a",
-        "Pairs cancel out",
-        "Order doesn't matter (commutative)",
+        "Brute Force: O(n) space with HashSet",
+        "Optimal: XOR - pairs cancel (a^a=0)",
+        "XOR is commutative and associative",
         "Classic bit manipulation problem"
       ]
     },
     {
       title: "40. Reverse Integer (Medium)",
       content: `**Problem Statement:**
-Given a 32-bit signed integer, return it with digits reversed. Return 0 if the result overflows.
-
-**Constraints:**
-- -2³¹ ≤ x ≤ 2³¹ - 1
+Given a 32-bit signed integer, return it with digits reversed. Return 0 if overflow.
 
 **Sample Input/Output:**
 \`\`\`
 Input: x = 123
 Output: 321
-
-Input: x = -123
-Output: -321
 \`\`\`
 
-**Approach (Short):**
-Extract digits using modulo 10, build reversed number. Check for overflow before multiplying by 10.
+**🚀 Solution:**
+Extract digits with mod 10, check overflow before building.
+• Time: O(log x)
+• Space: O(1)
 
-**Detailed Explanation:**
-1. Get last digit: digit = x % 10
-2. Remove last digit: x = x / 10
-3. Build result: result = result * 10 + digit
-4. Check overflow before step 3
+\`\`\`java
+public int reverse(int x) {
+    int result = 0;
+    while (x != 0) {
+        int digit = x % 10;
+        x /= 10;
+        if (result > Integer.MAX_VALUE / 10 || 
+            (result == Integer.MAX_VALUE / 10 && digit > 7)) return 0;
+        if (result < Integer.MIN_VALUE / 10 || 
+            (result == Integer.MIN_VALUE / 10 && digit < -8)) return 0;
+        result = result * 10 + digit;
+    }
+    return result;
+}
+\`\`\`
 
-**Overflow Check:**
-- If result > Integer.MAX_VALUE/10, will overflow
-- If result == Integer.MAX_VALUE/10 and digit > 7, will overflow
-- Similar for negative
-
-**Time Complexity:** O(log x) - number of digits
-**Space Complexity:** O(1)
-
-**Edge Cases:**
-- Negative numbers
-- Numbers ending in 0
-- Integer.MIN_VALUE (special case)
-- Overflow cases
-
-**Interview Tips:**
-- Handle overflow carefully
-- Integer.MIN_VALUE has no positive equivalent`,
+**Time Complexity:** O(log x)
+**Space Complexity:** O(1)`,
       codeExample: `// Reverse Integer - O(log n) time, O(1) space
 
 public class Solution {
@@ -4187,13 +4735,10 @@ public class Solution {
         int result = 0;
         
         while (x != 0) {
-            // Get last digit
             int digit = x % 10;
             x /= 10;
             
             // Check overflow BEFORE multiplying
-            // Integer.MAX_VALUE = 2147483647
-            // Integer.MIN_VALUE = -2147483648
             if (result > Integer.MAX_VALUE / 10 ||
                 (result == Integer.MAX_VALUE / 10 && digit > 7)) {
                 return 0;
@@ -4209,35 +4754,24 @@ public class Solution {
         return result;
     }
     
-    // Alternative using long (less elegant but simpler)
+    // Alternative using long (simpler but less elegant)
     public int reverseSimple(int x) {
         long result = 0;
-        
         while (x != 0) {
             result = result * 10 + x % 10;
             x /= 10;
         }
-        
-        // Check if result fits in int
         if (result > Integer.MAX_VALUE || result < Integer.MIN_VALUE) {
             return 0;
         }
-        
         return (int) result;
-    }
-    
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println(sol.reverse(123));        // 321
-        System.out.println(sol.reverse(-123));       // -321
-        System.out.println(sol.reverse(1534236469)); // 0 (overflow)
     }
 }`,
       keyPoints: [
         "Extract digits with % 10",
-        "Build result with * 10 + digit",
         "Check overflow BEFORE operation",
-        "Modulo preserves sign in Java"
+        "Modulo preserves sign in Java",
+        "Alternative: use long for simpler overflow check"
       ]
     },
     {
