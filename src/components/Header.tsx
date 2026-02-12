@@ -1,5 +1,6 @@
-import { Code2 } from "lucide-react";
+import { Code2, Terminal } from "lucide-react";
 import { UserMenu } from "./UserMenu";
+import { Button } from "./ui/button";
 
 export const Header = () => {
   return (
@@ -9,7 +10,15 @@ export const Header = () => {
           <Code2 className="h-6 w-6 text-primary" />
           <span className="hidden sm:inline">Java Mastery</span>
         </a>
-        <UserMenu />
+        <div className="flex items-center gap-3">
+          <a href="/compiler">
+            <Button variant="outline" size="sm" className="gap-2">
+              <Terminal className="h-4 w-4" />
+              <span className="hidden sm:inline">Compiler</span>
+            </Button>
+          </a>
+          <UserMenu />
+        </div>
       </div>
     </header>
   );
