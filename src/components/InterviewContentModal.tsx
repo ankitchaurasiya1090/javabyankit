@@ -42,6 +42,13 @@ import binarySearchComparisonDiagram from "@/assets/diagrams/binary-search-compa
 import kadanesAlgorithmDiagram from "@/assets/diagrams/kadanes-algorithm.png";
 import reverseLinkedListStepsDiagram from "@/assets/diagrams/reverse-linked-list-steps.png";
 import validParenthesesStackDiagram from "@/assets/diagrams/valid-parentheses-stack.png";
+// New algorithm diagrams
+import slidingWindowTechniqueDiagram from "@/assets/diagrams/sliding-window-technique.png";
+import dpFibonacciDiagram from "@/assets/diagrams/dynamic-programming-fibonacci.png";
+import bfsGraphDiagram from "@/assets/diagrams/bfs-graph-traversal.png";
+import dfsGraphDiagram from "@/assets/diagrams/dfs-graph-traversal.png";
+import dpKnapsackDiagram from "@/assets/diagrams/dp-knapsack.png";
+import dpLcsDiagram from "@/assets/diagrams/dp-lcs.png";
 
 interface InterviewContentModalProps {
   open: boolean;
@@ -85,13 +92,31 @@ const getDiagramForSection = (title: string): { overview?: string; bruteForce?: 
     };
   }
   if (lowerTitle.includes("sliding window") || lowerTitle.includes("maximum sum subarray")) {
-    return { overview: slidingWindowDiagram };
+    return { overview: slidingWindowTechniqueDiagram, optimal: slidingWindowDiagram };
   }
   if (lowerTitle.includes("maximum subarray") || lowerTitle.includes("kadane")) {
     return { 
-      overview: slidingWindowDiagram, 
+      overview: slidingWindowTechniqueDiagram, 
       optimal: kadanesAlgorithmDiagram 
     };
+  }
+  if (lowerTitle.includes("fibonacci") || lowerTitle.includes("climbing stairs") || lowerTitle.includes("dynamic programming")) {
+    return { overview: dpFibonacciDiagram, optimal: dpFibonacciDiagram };
+  }
+  if (lowerTitle.includes("knapsack") || lowerTitle.includes("coin change") || lowerTitle.includes("house robber")) {
+    return { overview: dpKnapsackDiagram, optimal: dpKnapsackDiagram };
+  }
+  if (lowerTitle.includes("longest common") || lowerTitle.includes("subsequence") || lowerTitle.includes("longest increasing")) {
+    return { overview: dpLcsDiagram, optimal: dpLcsDiagram };
+  }
+  if (lowerTitle.includes("bfs") || lowerTitle.includes("breadth") || lowerTitle.includes("level order") || lowerTitle.includes("number of islands")) {
+    return { overview: bfsGraphDiagram, optimal: bfsGraphDiagram };
+  }
+  if (lowerTitle.includes("dfs") || lowerTitle.includes("depth") || lowerTitle.includes("graph") || lowerTitle.includes("max depth")) {
+    return { overview: dfsGraphDiagram, optimal: dfsGraphDiagram };
+  }
+  if (lowerTitle.includes("recursion") || lowerTitle.includes("recursive")) {
+    return { overview: dpFibonacciDiagram };
   }
   return {};
 };
