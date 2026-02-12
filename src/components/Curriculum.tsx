@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TopicCard } from "./TopicCard";
 import { ContentModal } from "./ContentModal";
 import { InterviewContentModal } from "./InterviewContentModal";
+import { SpringContentModal } from "./SpringContentModal";
 import { courseContent } from "@/data/courseContent";
 import { interviewQuestionsContent } from "@/data/interviewQuestions";
 import { springContent } from "@/data/springContent";
@@ -131,6 +132,7 @@ export const Curriculum = () => {
   const currentContent = selectedTopic ? allContent[selectedTopic] : null;
   const currentTopic = topics.find(t => t.id === selectedTopic);
   const isInterviewQuestions = selectedTopic === "interview-questions";
+  const isSpring = selectedTopic === "spring";
 
   return (
     <section id="curriculum" className="py-20 px-4 bg-background">
@@ -165,6 +167,14 @@ export const Curriculum = () => {
       {currentContent && currentTopic && (
         isInterviewQuestions ? (
           <InterviewContentModal
+            open={modalOpen}
+            onOpenChange={setModalOpen}
+            title={currentTopic.title}
+            content={currentContent}
+            topicId={currentTopic.id}
+          />
+        ) : isSpring ? (
+          <SpringContentModal
             open={modalOpen}
             onOpenChange={setModalOpen}
             title={currentTopic.title}
