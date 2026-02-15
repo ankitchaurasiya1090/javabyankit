@@ -8205,7 +8205,7 @@ RETURN path`,
 };
 
 // Placeholder content for topics not yet fully detailed
-["oop-design", "microservices", "git", "security"].forEach(topicId => {
+["microservices"].forEach(topicId => {
   if (!courseContent[topicId]) {
     courseContent[topicId] = {
       overview: `Comprehensive content for ${topicId} coming soon. This will cover all essential concepts, patterns, and best practices with detailed explanations and code examples.`,
@@ -8220,3 +8220,1442 @@ RETURN path`,
     };
   }
 });
+
+// ==================== OBJECT-ORIENTED DESIGN ====================
+courseContent["oop-design"] = {
+  overview: "Master Object-Oriented Design principles including SOLID, design patterns (Creational, Structural, Behavioral), clean code practices, and building maintainable, scalable systems. Essential for SDE interviews and real-world software engineering.",
+  sections: [
+    {
+      title: "1. SOLID - Single Responsibility Principle (SRP)",
+      content: `A class should have one, and only one, reason to change. Each class should focus on doing one thing well.\n\n**Why SRP Matters:**\n- Reduces coupling between components\n- Makes code easier to test in isolation\n- Changes in one area don't break unrelated functionality\n\n**Real-World Analogy:** A chef cooks, a waiter serves, a cashier handles payments. Each has ONE responsibility.`,
+      codeExample: `// ❌ BAD: Violates SRP - class does too many things
+class Employee {
+    public double calculatePay() { return salary * 1.1; }
+    public void saveToDatabase() { /* persistence logic */ }
+    public String generateReport() { return "Report for: " + name; }
+}
+
+// ✅ GOOD: Each class has ONE responsibility
+class Employee {
+    private String name;
+    private double salary;
+    public Employee(String name, double salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+    public String getName() { return name; }
+    public double getSalary() { return salary; }
+}
+
+class PayCalculator {
+    public double calculatePay(Employee emp) {
+        return emp.getSalary() * 1.1;
+    }
+}
+
+class EmployeeRepository {
+    public void save(Employee emp) {
+        System.out.println("Saving " + emp.getName() + " to database...");
+    }
+}
+
+class ReportGenerator {
+    public String generate(Employee emp) {
+        return "Report for: " + emp.getName() + ", Salary: $" + emp.getSalary();
+    }
+}`,
+      keyPoints: [
+        "A class should have only ONE reason to change",
+        "Separate concerns: data, business logic, persistence, presentation",
+        "Smaller focused classes are easier to test and maintain",
+        "Apply SRP to methods too - each method should do one thing"
+      ]
+    },
+    {
+      title: "2. SOLID - Open/Closed Principle (OCP)",
+      content: `Software entities should be open for extension but closed for modification. Add new functionality without changing existing code using abstraction and polymorphism.\n\n**Real-World Analogy:** A USB port is CLOSED for modification but OPEN for extension - plug in any USB device without rewiring.`,
+      codeExample: `// ❌ BAD: Must modify class for each new shape
+class AreaCalculator {
+    public double calculateArea(Object shape) {
+        if (shape instanceof Circle) {
+            Circle c = (Circle) shape;
+            return Math.PI * c.radius * c.radius;
+        } else if (shape instanceof Rectangle) {
+            Rectangle r = (Rectangle) shape;
+            return r.width * r.height;
+        }
+        return 0;
+    }
+}
+
+// ✅ GOOD: Extend without modifying
+interface Shape {
+    double calculateArea();
+}
+
+class Circle implements Shape {
+    double radius;
+    public Circle(double radius) { this.radius = radius; }
+    public double calculateArea() { return Math.PI * radius * radius; }
+}
+
+class Rectangle implements Shape {
+    double width, height;
+    public Rectangle(double w, double h) { this.width = w; this.height = h; }
+    public double calculateArea() { return width * height; }
+}
+
+// Adding new shape - NO modification needed!
+class Triangle implements Shape {
+    double base, height;
+    public Triangle(double b, double h) { this.base = b; this.height = h; }
+    public double calculateArea() { return 0.5 * base * height; }
+}
+
+class AreaCalculator {
+    public double totalArea(List<Shape> shapes) {
+        return shapes.stream().mapToDouble(Shape::calculateArea).sum();
+    }
+}`,
+      keyPoints: [
+        "Open for extension, closed for modification",
+        "Use interfaces and abstract classes for abstraction",
+        "New features = new classes, NOT modified existing classes",
+        "Polymorphism is key to achieving OCP"
+      ]
+    },
+    {
+      title: "3. SOLID - Liskov Substitution (LSP)",
+      content: `Objects of a superclass should be replaceable with objects of its subclasses without breaking the application.\n\n**Classic Violation - Square/Rectangle:** A Square IS-A Rectangle mathematically, but making Square extend Rectangle violates LSP because a Square cannot independently change width/height.\n\n**Rule:** If it looks like a duck, quacks like a duck, but needs batteries - you have the wrong abstraction!`,
+      codeExample: `// ❌ BAD: Violates LSP
+class Rectangle {
+    protected int width, height;
+    public void setWidth(int w) { this.width = w; }
+    public void setHeight(int h) { this.height = h; }
+    public int getArea() { return width * height; }
+}
+
+class Square extends Rectangle {
+    public void setWidth(int w) { this.width = w; this.height = w; }
+    public void setHeight(int h) { this.width = h; this.height = h; }
+}
+
+// Breaks! rect.setWidth(5); rect.setHeight(10); getArea() expected 50, got 100!
+
+// ✅ GOOD: Proper abstraction
+interface Shape { int getArea(); }
+
+class Rectangle implements Shape {
+    private final int width, height;
+    public Rectangle(int w, int h) { this.width = w; this.height = h; }
+    public int getArea() { return width * height; }
+}
+
+class Square implements Shape {
+    private final int side;
+    public Square(int side) { this.side = side; }
+    public int getArea() { return side * side; }
+}`,
+      keyPoints: [
+        "Subtypes must be substitutable for their base types",
+        "Don't override methods with unexpected behavior",
+        "Prefer composition over inheritance when IS-A is unclear",
+        "Use immutable objects to prevent unexpected state changes"
+      ]
+    },
+    {
+      title: "4. SOLID - Interface Segregation (ISP)",
+      content: `No client should be forced to depend on methods it does not use. Instead of one large interface, create many small, specific interfaces.\n\n**Real-World Analogy:** A restaurant has separate menus for drinks, appetizers, mains, and desserts. Customers only look at what they need.`,
+      codeExample: `// ❌ BAD: Fat interface
+interface Worker {
+    void work();
+    void eat();
+    void sleep();
+    void writeCode();
+}
+
+class Robot implements Worker {
+    public void work() { System.out.println("Assembling"); }
+    public void eat() { /* Robots don't eat! */ }    // Forced 💀
+    public void sleep() { /* Robots don't sleep! */ } // Forced 💀
+    public void writeCode() { /* Nope */ }
+}
+
+// ✅ GOOD: Small, focused interfaces
+interface Workable { void work(); }
+interface Feedable { void eat(); }
+interface Codeable { void writeCode(); }
+
+class Developer implements Workable, Feedable, Codeable {
+    public void work() { System.out.println("Developing"); }
+    public void eat() { System.out.println("Lunch break"); }
+    public void writeCode() { System.out.println("Coding"); }
+}
+
+class Robot implements Workable {
+    public void work() { System.out.println("Assembling"); }
+}`,
+      keyPoints: [
+        "Many small interfaces are better than one large interface",
+        "Clients shouldn't depend on methods they don't use",
+        "Each interface should represent a single capability",
+        "Combine interfaces as needed for specific implementations"
+      ]
+    },
+    {
+      title: "5. SOLID - Dependency Inversion (DIP)",
+      content: `High-level modules should not depend on low-level modules. Both should depend on abstractions.\n\n**Why DIP Matters:**\n- Decouples components for easier testing\n- Makes swapping implementations trivial\n- Enables Dependency Injection frameworks (Spring!)\n\n**Real-World Analogy:** A power outlet (interface) doesn't care what device you plug in. The outlet defines the standard, devices conform.`,
+      codeExample: `// ❌ BAD: High-level depends on low-level
+class UserService {
+    private MySQLDatabase database = new MySQLDatabase(); // Tight coupling!
+    public void createUser(String name) { database.save(name); }
+}
+
+// ✅ GOOD: Both depend on abstraction
+interface Database {
+    void save(String data);
+    String findById(String id);
+}
+
+class MySQLDatabase implements Database {
+    public void save(String data) { System.out.println("MySQL: " + data); }
+    public String findById(String id) { return "MySQL result"; }
+}
+
+class PostgreSQLDatabase implements Database {
+    public void save(String data) { System.out.println("PostgreSQL: " + data); }
+    public String findById(String id) { return "PostgreSQL result"; }
+}
+
+class UserService {
+    private final Database database;
+    
+    public UserService(Database database) { // Constructor injection
+        this.database = database;
+    }
+    
+    public void createUser(String name) { database.save(name); }
+}
+
+// Swap easily!
+UserService s1 = new UserService(new MySQLDatabase());
+UserService s2 = new UserService(new PostgreSQLDatabase());`,
+      keyPoints: [
+        "High-level modules should NOT depend on low-level modules",
+        "Both should depend on abstractions (interfaces)",
+        "Enables Dependency Injection (constructor, setter, interface)",
+        "Foundation of frameworks like Spring IoC container"
+      ]
+    },
+    {
+      title: "6. Creational Patterns - Singleton & Factory",
+      content: `**Singleton Pattern:** Ensures a class has only ONE instance with global access. Used for database connections, loggers, configuration.\n\n**Factory Pattern:** Creates objects without exposing creation logic. Client uses a common interface to get new objects.\n\n**When to Use Singleton:** Database pool, Logger, Config manager\n**When to Use Factory:** Object creation is complex, type determined at runtime`,
+      codeExample: `// ===== SINGLETON (Bill Pugh - Recommended) =====
+class DatabaseConnection {
+    private DatabaseConnection() {}
+    
+    private static class Holder {
+        private static final DatabaseConnection INSTANCE = new DatabaseConnection();
+    }
+    
+    public static DatabaseConnection getInstance() {
+        return Holder.INSTANCE;
+    }
+    
+    public void query(String sql) { System.out.println("Executing: " + sql); }
+}
+
+// Enum Singleton (BEST - serialization safe)
+enum Logger {
+    INSTANCE;
+    public void log(String msg) { System.out.println("[LOG] " + msg); }
+}
+
+// ===== FACTORY METHOD =====
+interface Notification { void send(String message); }
+
+class EmailNotification implements Notification {
+    public void send(String msg) { System.out.println("📧 Email: " + msg); }
+}
+class SMSNotification implements Notification {
+    public void send(String msg) { System.out.println("📱 SMS: " + msg); }
+}
+class PushNotification implements Notification {
+    public void send(String msg) { System.out.println("🔔 Push: " + msg); }
+}
+
+class NotificationFactory {
+    public static Notification create(String type) {
+        return switch (type.toLowerCase()) {
+            case "email" -> new EmailNotification();
+            case "sms" -> new SMSNotification();
+            case "push" -> new PushNotification();
+            default -> throw new IllegalArgumentException("Unknown: " + type);
+        };
+    }
+}
+
+// Usage
+Notification n = NotificationFactory.create("email");
+n.send("Hello!"); // 📧 Email: Hello!`,
+      keyPoints: [
+        "Bill Pugh Singleton uses inner static class - thread-safe & lazy",
+        "Enum Singleton prevents reflection & serialization attacks",
+        "Factory decouples client from concrete implementations",
+        "switch expressions (Java 14+) make factories cleaner",
+        "Singleton can be anti-pattern if overused - consider DI"
+      ]
+    },
+    {
+      title: "7. Builder Pattern",
+      content: `Separates construction of complex objects from their representation. Perfect when an object has many optional parameters (avoids telescoping constructor problem).\n\n**When to Use:**\n- Constructor has 4+ parameters\n- Many optional parameters\n- Object needs to be immutable after creation`,
+      codeExample: `// ❌ BAD: Telescoping constructor
+// User(name), User(name, email), User(name, email, age)... 💀
+
+// ✅ GOOD: Builder Pattern
+class User {
+    private final String name, email, phone, address;
+    private final int age;
+    
+    private User(Builder b) {
+        this.name = b.name; this.email = b.email;
+        this.age = b.age; this.phone = b.phone; this.address = b.address;
+    }
+    
+    public static class Builder {
+        private final String name, email; // Required
+        private int age = 0;
+        private String phone = "", address = "";
+        
+        public Builder(String name, String email) {
+            this.name = name; this.email = email;
+        }
+        
+        public Builder age(int age) { this.age = age; return this; }
+        public Builder phone(String p) { this.phone = p; return this; }
+        public Builder address(String a) { this.address = a; return this; }
+        public User build() { return new User(this); }
+    }
+}
+
+// Clean, readable usage!
+User user = new User.Builder("John", "john@email.com")
+    .age(28)
+    .phone("+1-234-567-8900")
+    .build();`,
+      keyPoints: [
+        "Solves telescoping constructor problem elegantly",
+        "Fluent API with method chaining (return this)",
+        "Created object is immutable (only getters)",
+        "Used in Java: StringBuilder, Stream API, Lombok @Builder"
+      ]
+    },
+    {
+      title: "8. Strategy & Observer Patterns",
+      content: `**Strategy Pattern:** Defines a family of algorithms, encapsulates each one, makes them interchangeable at runtime.\n\n**Observer Pattern:** One-to-many dependency. When subject changes state, all observers are notified automatically. Think YouTube subscriptions!\n\n**Strategy Use Case:** Payment methods, sorting algorithms, compression\n**Observer Use Case:** Event systems, notifications, UI updates`,
+      codeExample: `// ===== STRATEGY PATTERN =====
+interface PaymentStrategy { void pay(double amount); }
+
+class CreditCard implements PaymentStrategy {
+    public void pay(double amt) { System.out.println("💳 Card: $" + amt); }
+}
+class PayPal implements PaymentStrategy {
+    public void pay(double amt) { System.out.println("🅿️ PayPal: $" + amt); }
+}
+
+class ShoppingCart {
+    private PaymentStrategy strategy;
+    public void setStrategy(PaymentStrategy s) { this.strategy = s; }
+    public void checkout(double amount) { strategy.pay(amount); }
+}
+
+// Swap at runtime!
+ShoppingCart cart = new ShoppingCart();
+cart.setStrategy(new CreditCard());
+cart.checkout(99.99); // 💳 Card: $99.99
+cart.setStrategy(new PayPal());
+cart.checkout(49.99); // 🅿️ PayPal: $49.99
+
+// ===== OBSERVER PATTERN =====
+interface Subscriber { void update(String channel, String video); }
+
+class YouTubeChannel {
+    private String name;
+    private List<Subscriber> subs = new ArrayList<>();
+    
+    public YouTubeChannel(String name) { this.name = name; }
+    public void subscribe(Subscriber s) { subs.add(s); }
+    
+    public void upload(String title) {
+        System.out.println("📹 " + name + " uploaded: " + title);
+        subs.forEach(s -> s.update(name, title));
+    }
+}
+
+class User implements Subscriber {
+    private String name;
+    public User(String name) { this.name = name; }
+    public void update(String ch, String vid) {
+        System.out.println("🔔 " + name + ": " + ch + " uploaded '" + vid + "'");
+    }
+}`,
+      keyPoints: [
+        "Strategy: swap algorithms at runtime without changing client code",
+        "Observer: publish-subscribe mechanism for event handling",
+        "Strategy eliminates complex if-else/switch statements",
+        "Java built-in: Comparator (Strategy), PropertyChangeListener (Observer)"
+      ]
+    },
+    {
+      title: "9. Adapter & Decorator Patterns",
+      content: `**Adapter:** Converts one interface to another clients expect. Think power adapter for traveling!\n\n**Decorator:** Attaches additional responsibilities dynamically. Think adding toppings to a pizza!\n\n**Key Difference:** Adapter wraps incompatible objects, Decorator wraps compatible objects to add behavior.`,
+      codeExample: `// ===== DECORATOR PATTERN =====
+interface Coffee {
+    double getCost();
+    String getDescription();
+}
+
+class SimpleCoffee implements Coffee {
+    public double getCost() { return 2.00; }
+    public String getDescription() { return "Coffee"; }
+}
+
+abstract class CoffeeDecorator implements Coffee {
+    protected Coffee coffee;
+    public CoffeeDecorator(Coffee c) { this.coffee = c; }
+}
+
+class MilkDecorator extends CoffeeDecorator {
+    public MilkDecorator(Coffee c) { super(c); }
+    public double getCost() { return coffee.getCost() + 0.50; }
+    public String getDescription() { return coffee.getDescription() + " + Milk"; }
+}
+
+class CaramelDecorator extends CoffeeDecorator {
+    public CaramelDecorator(Coffee c) { super(c); }
+    public double getCost() { return coffee.getCost() + 0.60; }
+    public String getDescription() { return coffee.getDescription() + " + Caramel"; }
+}
+
+// Stack decorators!
+Coffee order = new SimpleCoffee();        // $2.00
+order = new MilkDecorator(order);         // $2.50
+order = new CaramelDecorator(order);      // $3.10
+System.out.println(order.getDescription()); // Coffee + Milk + Caramel
+System.out.println("$" + order.getCost());  // $3.10`,
+      keyPoints: [
+        "Adapter: compatibility between incompatible interfaces",
+        "Decorator: adds behavior dynamically without subclassing",
+        "Java I/O uses Decorator: BufferedInputStream wraps FileInputStream",
+        "Both follow the Open/Closed Principle"
+      ]
+    },
+    {
+      title: "10. Clean Code Practices",
+      content: `Clean code is easy to read, understand, and maintain. Key principles:\n\n1. **Meaningful Names** - Variables/methods reveal intent\n2. **Small Functions** - Each does ONE thing well\n3. **DRY** - Don't Repeat Yourself\n4. **KISS** - Keep It Simple\n5. **YAGNI** - You Aren't Gonna Need It\n6. **Boy Scout Rule** - Leave code cleaner than you found it`,
+      codeExample: `// ===== NAMING =====
+// ❌ Bad
+int d; String s; List<int[]> l;
+
+// ✅ Good
+int elapsedTimeInDays;
+String userAccountStatus;
+List<Account> flaggedAccounts;
+
+// ===== SMALL FUNCTIONS =====
+// ❌ Bad: one giant method
+public void processOrder(Order order) {
+    // validate + calculate + discount + payment + email + inventory (80 lines)
+}
+
+// ✅ Good: each function does ONE thing
+public void processOrder(Order order) {
+    validateOrder(order);
+    double total = calculateTotal(order);
+    total = applyDiscount(order, total);
+    processPayment(order, total);
+    sendConfirmation(order);
+    updateInventory(order);
+}
+
+// ===== DRY =====
+// ❌ Bad: duplicate validation in multiple methods
+// ✅ Good: extract to reusable method
+private void validateEmail(String email) {
+    if (email == null || !email.contains("@"))
+        throw new IllegalArgumentException("Invalid email");
+}
+
+// ===== MAGIC NUMBERS =====
+// ❌ Bad
+if (user.getAge() > 18) { ... }
+
+// ✅ Good
+private static final int LEGAL_AGE = 18;
+if (user.getAge() > LEGAL_AGE) { ... }`,
+      keyPoints: [
+        "Use intention-revealing names for variables and methods",
+        "Functions should do one thing and be short (< 20 lines)",
+        "DRY: extract duplicate code into reusable methods",
+        "Replace magic numbers with named constants",
+        "Code should read like well-written prose"
+      ]
+    }
+  ],
+  practiceProblems: [
+    { title: "Design a Parking Lot System", difficulty: "Medium", description: "Apply SOLID principles to design a parking lot with multiple floors, vehicle types, and payment" },
+    { title: "Implement Strategy Pattern for Sorting", difficulty: "Easy", description: "Create interchangeable sorting algorithms (bubble, merge, quick) using Strategy pattern" },
+    { title: "Build a Notification System", difficulty: "Medium", description: "Use Observer pattern to notify users via email, SMS, and push notifications" },
+    { title: "Coffee Shop Menu (Builder + Decorator)", difficulty: "Medium", description: "Combine Builder and Decorator patterns for customizable drink orders" },
+    { title: "Refactor Spaghetti Code", difficulty: "Hard", description: "Take a monolithic class violating all SOLID principles and refactor into clean code" }
+  ]
+};
+
+// ==================== VERSION CONTROL & GIT ====================
+courseContent["git"] = {
+  overview: "Master Git version control from basics to advanced workflows. Learn branching strategies, collaborative development, conflict resolution, and best practices used by professional teams worldwide.",
+  sections: [
+    {
+      title: "1. Introduction to Version Control & Git",
+      content: `Git is the most popular distributed version control system, created by Linus Torvalds in 2005.\n\n**Why Git?**\n- Track every change with who, when, and why\n- Multiple developers work simultaneously\n- Branch safely without affecting main code\n- Complete project history on every machine\n- Revert mistakes by going back to any version\n\n**Git vs SVN:**\n| Feature | Git (Distributed) | SVN (Centralized) |\n|---------|-------------------|-------------------|\n| Speed | Very fast (local) | Slower (network) |\n| Offline | Full capability | Limited |\n| Branching | Lightweight | Heavyweight |`,
+      codeExample: `# ===== INITIAL SETUP =====
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
+git config --global init.defaultBranch main
+
+# ===== CREATING A REPOSITORY =====
+mkdir my-project && cd my-project
+git init
+# Output: Initialized empty Git repository in /my-project/.git/
+
+# Clone existing repository
+git clone https://github.com/user/repo.git
+
+# ===== GIT WORKFLOW =====
+git status                    # Check status
+
+# Stage files (Working Dir → Staging Area)
+git add index.html            # Add specific file
+git add .                     # Add all files
+
+# Commit (Staging Area → Local Repository)
+git commit -m "Initial commit: add HTML and CSS files"
+
+# View history
+git log --oneline --graph --all`,
+      keyPoints: [
+        "Git is distributed - every clone has full history",
+        "Three areas: Working Directory → Staging Area → Repository",
+        "git init creates new repo, git clone copies existing one",
+        "Always set user.name and user.email before first commit"
+      ]
+    },
+    {
+      title: "2. Essential Git Commands",
+      content: `Core commands you'll use daily. Master these and you'll handle 90% of Git operations.\n\n**Categories:**\n- **Inspection:** status, log, diff, show, blame\n- **Modification:** add, commit, rm, mv\n- **Undo:** restore, reset, revert\n- **Remote:** push, pull, fetch`,
+      codeExample: `# ===== VIEWING CHANGES =====
+git diff                     # Unstaged changes
+git diff --staged            # Staged changes
+git show abc1234             # Details of a commit
+git blame filename.java      # Who changed each line?
+
+# ===== COMMITTING =====
+git commit -am "Fix login bug"  # Stage tracked files + commit
+git commit --amend -m "New msg" # Fix last commit
+
+# ===== UNDOING CHANGES =====
+git restore filename.java              # Discard working dir changes
+git restore --staged filename.java     # Unstage a file
+
+git reset --soft HEAD~1     # Undo commit, keep changes staged
+git reset --mixed HEAD~1    # Undo commit, keep changes unstaged
+git reset --hard HEAD~1     # Undo commit, DISCARD changes ⚠️
+
+git revert abc1234          # Safe undo (creates new commit)
+
+# ===== STASHING =====
+git stash                   # Save work temporarily
+git stash save "WIP: feature X"
+git stash list              # List all stashes
+git stash pop               # Apply and remove latest
+git stash apply stash@{2}   # Apply specific stash
+
+# ===== .GITIGNORE =====
+# Common entries:
+# *.class       - Compiled files
+# target/       - Build output
+# .env          - Environment variables
+# node_modules/ - Dependencies
+# .idea/        - IDE settings`,
+      keyPoints: [
+        "git diff shows unstaged changes, --staged shows staged",
+        "git reset --soft/mixed/hard: 3 levels of undoing",
+        "git revert is safe (new commit), git reset rewrites history",
+        "git stash saves work-in-progress without committing",
+        ".gitignore prevents tracking unwanted files"
+      ]
+    },
+    {
+      title: "3. Branching & Merging",
+      content: `Branches are lightweight pointers to commits. They let you develop features, fix bugs, and experiment in isolation. Branching is Git's killer feature!\n\n**Why Branch?**\n- Develop features without breaking main code\n- Multiple devs work on different features simultaneously\n- Easy to experiment and discard bad ideas\n- Code review before merging`,
+      codeExample: `# ===== BRANCH BASICS =====
+git branch                        # List branches
+git switch -c feature-login       # Create and switch
+git switch main                   # Switch to main
+git branch -d feature-login       # Safe delete
+git branch -D feature-login       # Force delete
+
+# ===== MERGING =====
+git switch main
+git merge feature-login
+
+# Merge types:
+# 1. Fast-Forward: main hasn't diverged, pointer moves
+# 2. Three-Way Merge: creates merge commit
+# 3. Squash Merge: combine all commits into one
+git merge --squash feature-login
+git commit -m "Add login feature"
+
+# ===== MERGE CONFLICTS =====
+# When same lines changed in both branches:
+# <<<<<<< HEAD
+# System.out.println("Hello from main");
+# =======
+# System.out.println("Hello from feature");
+# >>>>>>> feature-login
+
+# Steps: Edit file → Remove markers → git add → git commit
+
+# ===== REBASING =====
+git switch feature-login
+git rebase main              # Replay commits on top of main
+git rebase -i HEAD~3         # Interactive: squash/reword/drop
+
+# ⚠️ NEVER rebase shared/public branches!`,
+      keyPoints: [
+        "Branches are cheap - create freely for features and fixes",
+        "Merge feature branches INTO main, not the other way",
+        "Resolve conflicts: choose code, remove markers, commit",
+        "Rebase creates linear history but never rebase shared branches",
+        "Squash merge combines feature commits into one clean commit"
+      ]
+    },
+    {
+      title: "4. Remote Repositories & Collaboration",
+      content: `Remote repositories are hosted on GitHub/GitLab/Bitbucket, enabling team collaboration.\n\n**Key Concepts:**\n- **origin:** default remote name\n- **upstream:** original repo in forks\n- **fetch:** download without merging\n- **pull:** fetch + merge\n- **push:** upload commits`,
+      codeExample: `# ===== REMOTE MANAGEMENT =====
+git remote -v                     # View remotes
+git remote add origin https://github.com/user/repo.git
+
+# ===== PUSHING =====
+git push origin main              # Push to remote
+git push -u origin feature-login  # Push new branch (set tracking)
+git push --force-with-lease origin feature  # Safe force push
+
+# ===== PULLING =====
+git pull origin main              # Fetch + merge
+git pull --rebase origin main     # Fetch + rebase (cleaner)
+
+# Fetch without merging (inspect first)
+git fetch origin
+git log origin/main
+git merge origin/main
+
+# ===== FORK WORKFLOW =====
+# 1. Fork repo on GitHub
+# 2. Clone your fork
+git clone https://github.com/YOUR-USER/repo.git
+
+# 3. Add upstream
+git remote add upstream https://github.com/ORIGINAL/repo.git
+
+# 4. Create feature branch, commit, push
+git switch -c fix-bug-123
+git commit -m "Fix: resolve null pointer (#123)"
+git push origin fix-bug-123
+
+# 5. Create Pull Request on GitHub
+
+# 6. Keep fork in sync
+git fetch upstream
+git switch main
+git merge upstream/main
+git push origin main`,
+      keyPoints: [
+        "origin is the default remote for your repository",
+        "git fetch downloads changes without merging (safe to inspect)",
+        "git pull = fetch + merge (convenience command)",
+        "Never force push to shared branches",
+        "Pull Requests are the standard for code review"
+      ]
+    },
+    {
+      title: "5. Branching Strategies",
+      content: `Branching strategies define how teams organize work. Choose based on team size and release cycle.\n\n**1. Git Flow:** feature/release/hotfix branches (complex projects)\n**2. GitHub Flow:** main + feature branches (continuous deployment)\n**3. Trunk-Based:** short-lived branches, frequent merges (CI/CD)\n\n**Naming Conventions:**\n- feature/user-authentication\n- bugfix/login-crash\n- hotfix/security-patch\n- release/v2.1.0`,
+      codeExample: `# ===== GIT FLOW =====
+# main → production code
+# develop → integration branch
+
+# Feature branch
+git switch develop
+git switch -c feature/user-auth
+# ... develop ...
+git switch develop
+git merge --no-ff feature/user-auth
+
+# Release branch
+git switch -c release/v2.0.0
+# ... test & fix ...
+git switch main
+git merge --no-ff release/v2.0.0
+git tag -a v2.0.0 -m "Release 2.0.0"
+
+# Hotfix (urgent)
+git switch main
+git switch -c hotfix/security-fix
+# ... fix ...
+git switch main && git merge --no-ff hotfix/security-fix
+git switch develop && git merge --no-ff hotfix/security-fix
+
+# ===== GITHUB FLOW (Simpler) =====
+git switch -c feature/dashboard
+# commit, push, create PR, review, merge, deploy
+
+# ===== TAGGING =====
+git tag -a v1.0.0 -m "First stable release"
+git push origin --tags`,
+      keyPoints: [
+        "Git Flow: best for scheduled releases",
+        "GitHub Flow: simple, great for continuous deployment",
+        "Trunk-Based: fastest iteration, needs strong CI/CD",
+        "Use --no-ff to preserve branch history",
+        "Tag releases with semantic versioning (vMAJOR.MINOR.PATCH)"
+      ]
+    },
+    {
+      title: "6. Advanced Git - Cherry-Pick, Bisect & Hooks",
+      content: `**Cherry-Pick:** Apply specific commits from one branch to another.\n**Bisect:** Binary search through history to find bug-introducing commit.\n**Hooks:** Scripts that run automatically at Git events (pre-commit, commit-msg).\n\n**Conventional Commits Format:** type(scope): description\n- feat, fix, docs, style, refactor, test, chore`,
+      codeExample: `# ===== CHERRY-PICK =====
+git cherry-pick abc1234        # Apply specific commit
+git cherry-pick --no-commit abc1234  # Stage only
+
+# ===== GIT BISECT =====
+git bisect start
+git bisect bad                 # Current has the bug
+git bisect good v1.0.0         # This version worked
+# Git checks out middle commit - test it:
+git bisect good   # or   git bisect bad
+# Repeat until bug commit found!
+git bisect reset
+
+# ===== GIT HOOKS =====
+# .git/hooks/pre-commit
+#!/bin/sh
+echo "Running tests..."
+./mvnw test || { echo "Tests failed!"; exit 1; }
+
+# .git/hooks/commit-msg
+#!/bin/sh
+PATTERN="^(feat|fix|docs|refactor|test|chore): .{10,72}$"
+if ! grep -qE "$PATTERN" "$1"; then
+    echo "Bad format! Use: type: description"
+    exit 1
+fi
+
+# ===== CONVENTIONAL COMMITS =====
+git commit -m "feat(auth): add JWT token refresh"
+git commit -m "fix(api): handle null response"
+git commit -m "docs(readme): update install steps"
+
+# ===== ALIASES =====
+git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.lg "log --oneline --graph --all"`,
+      keyPoints: [
+        "Cherry-pick applies specific commits without full merge",
+        "Bisect finds bug commits via binary search (very efficient!)",
+        "Hooks automate quality checks (tests, linting, messages)",
+        "Conventional commits enable automated changelogs"
+      ]
+    }
+  ],
+  practiceProblems: [
+    { title: "Resolve a Merge Conflict", difficulty: "Easy", description: "Create two branches modifying same file, practice conflict resolution" },
+    { title: "Set Up Git Flow", difficulty: "Medium", description: "Initialize Git Flow with feature, release, and hotfix branches" },
+    { title: "Find Bug with Bisect", difficulty: "Medium", description: "Use git bisect to find regression in a 50-commit history" },
+    { title: "Create Pre-Commit Hook", difficulty: "Easy", description: "Write hook that runs tests and blocks commit on failure" },
+    { title: "Collaborative PR Workflow", difficulty: "Medium", description: "Fork, create feature branch, submit PR with conventional commits" }
+  ]
+};
+
+// ==================== SYSTEM DESIGN ====================
+courseContent["system-design"] = {
+  overview: "Learn to design large-scale distributed systems. Cover scalability, availability, caching, load balancing, database scaling, message queues, and common interview patterns used at top tech companies.",
+  sections: [
+    {
+      title: "1. System Design Fundamentals",
+      content: `System design defines architecture, components, and data flow to satisfy requirements at scale.\n\n**Key Characteristics:**\n- **Scalability:** Vertical (bigger server) vs Horizontal (more servers - preferred!)\n- **Availability:** 99.99% = ~52 min downtime/year\n- **Consistency:** All nodes see same data simultaneously\n- **Reliability:** System works correctly even when components fail\n\n**CAP Theorem:** In distributed systems, choose 2 of 3:\n- **C**onsistency: Every read gets latest write\n- **A**vailability: Every request gets a response\n- **P**artition Tolerance: Works despite network failures\n\nIn practice, P is required, so choose CP or AP.`,
+      keyPoints: [
+        "Horizontal scaling (more servers) preferred over vertical (bigger server)",
+        "CAP Theorem: choose Consistency or Availability (Partition Tolerance is required)",
+        "99.99% availability = ~52 minutes downtime per year",
+        "Always design for failure - components WILL fail",
+        "Start simple, scale when needed"
+      ]
+    },
+    {
+      title: "2. Load Balancing",
+      content: `A load balancer distributes traffic across multiple servers for responsiveness, availability, and fault tolerance.\n\n**Algorithms:**\n- **Round Robin:** Sequential distribution\n- **Weighted Round Robin:** More capacity = more requests\n- **Least Connections:** Send to server with fewest active connections\n- **IP Hash:** Same client always goes to same server\n\n**Types:**\n- **L4 (Transport):** Routes by IP/port (faster)\n- **L7 (Application):** Routes by content/URL (smarter)`,
+      codeExample: `# ===== NGINX LOAD BALANCER =====
+
+# Round Robin (default)
+upstream backend {
+    server 192.168.1.10:8080;
+    server 192.168.1.11:8080;
+    server 192.168.1.12:8080;
+}
+
+# Weighted
+upstream backend_weighted {
+    server 192.168.1.10:8080 weight=5;  # Gets 5x traffic
+    server 192.168.1.11:8080 weight=3;
+    server 192.168.1.12:8080 weight=1;
+}
+
+# Least Connections
+upstream backend_least {
+    least_conn;
+    server 192.168.1.10:8080;
+    server 192.168.1.11:8080;
+}
+
+# Health checks
+upstream backend_health {
+    server 192.168.1.10:8080 max_fails=3 fail_timeout=30s;
+    server 192.168.1.11:8080 max_fails=3 fail_timeout=30s;
+    server 192.168.1.12:8080 backup;  # Failover only
+}
+
+server {
+    listen 80;
+    location / {
+        proxy_pass http://backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+
+# Architecture:
+# Clients → Load Balancer → [Server1, Server2, Server3] → Database`,
+      keyPoints: [
+        "Load balancers provide high availability and distribute traffic",
+        "Round Robin for equal servers, Least Connections for varying loads",
+        "Health checks detect and remove failed servers automatically",
+        "Use L7 for content-based routing (API vs static files)"
+      ]
+    },
+    {
+      title: "3. Caching Strategies",
+      content: `Caching stores frequently accessed data in fast storage (memory) to reduce latency and database load.\n\n**Cache Levels:** Client → CDN → Application (Redis) → Database\n\n**Strategies:**\n- **Cache-Aside:** Check cache → miss → read DB → update cache\n- **Write-Through:** Write to cache AND DB simultaneously\n- **Write-Behind:** Write to cache → async write to DB\n\n**Eviction Policies:**\n- **LRU** (Least Recently Used) - most common\n- **LFU** (Least Frequently Used)\n- **TTL** (Time To Live)`,
+      codeExample: `// ===== CACHE-ASIDE PATTERN (Most Common) =====
+class UserService {
+    private RedisCache cache;
+    private UserRepository db;
+    
+    public User getUser(String userId) {
+        // 1. Check cache first
+        User user = cache.get("user:" + userId);
+        if (user != null) return user;  // Cache HIT!
+        
+        // 2. Cache MISS - read from database
+        user = db.findById(userId);
+        
+        // 3. Store in cache (TTL: 1 hour)
+        cache.set("user:" + userId, user, Duration.ofHours(1));
+        return user;
+    }
+    
+    public void updateUser(String userId, User updated) {
+        db.save(updated);
+        cache.delete("user:" + userId); // Invalidate cache
+    }
+}
+
+// ===== LRU CACHE (Interview Classic!) =====
+class LRUCache<K, V> {
+    private final int capacity;
+    private final Map<K, V> cache;
+    
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        this.cache = new LinkedHashMap<>(capacity, 0.75f, true) {
+            protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+                return size() > capacity;
+            }
+        };
+    }
+    
+    public V get(K key) { return cache.getOrDefault(key, null); }
+    public void put(K key, V value) { cache.put(key, value); }
+}
+
+// ===== CACHE PROBLEMS =====
+// 1. Cache Stampede: many requests hit DB on expiry
+//    Solution: mutex lock - only one fetches from DB
+// 2. Cache Penetration: queries for non-existent data
+//    Solution: cache null results with short TTL`,
+      keyPoints: [
+        "Cache-Aside is the most common pattern",
+        "LRU is the most widely used eviction policy",
+        "Cache stampede: use locks to prevent thundering herd",
+        "Set appropriate TTL - balance freshness vs hit rate"
+      ]
+    },
+    {
+      title: "4. Database Scaling - Sharding & Replication",
+      content: `**Replication:** Copy data across servers\n- Master-Slave: one write node, multiple read replicas\n- Use for read-heavy workloads (90% reads)\n\n**Sharding:** Split data across databases\n- Different rows on different servers\n- Use for write-heavy or very large datasets\n\n**Sharding Strategies:**\n1. Range-Based: Users A-M on Shard 1, N-Z on Shard 2\n2. Hash-Based: hash(userId) % numShards\n3. Consistent Hashing: minimizes data movement when adding nodes`,
+      codeExample: `// ===== REPLICATION ARCHITECTURE =====
+// Master (writes) → Slave1 (reads), Slave2 (reads)
+
+class DatabaseRouter {
+    private DataSource master;
+    private List<DataSource> slaves;
+    private int idx = 0;
+    
+    public Connection getReadConnection() {
+        idx = (idx + 1) % slaves.size();
+        return slaves.get(idx).getConnection();
+    }
+    
+    public Connection getWriteConnection() {
+        return master.getConnection();
+    }
+}
+
+// ===== HASH-BASED SHARDING =====
+class ShardRouter {
+    private static final int NUM_SHARDS = 4;
+    
+    public int getShardId(String userId) {
+        return Math.abs(userId.hashCode()) % NUM_SHARDS;
+    }
+    
+    public User getUser(String userId) {
+        DataSource shard = shards.get(getShardId(userId));
+        return queryFromShard(shard, userId);
+    }
+}
+
+// ===== CONSISTENT HASHING =====
+// Solves resharding problem - only ~1/N keys remapped
+class ConsistentHashRing {
+    private TreeMap<Integer, String> ring = new TreeMap<>();
+    private int virtualNodes = 150;
+    
+    public void addNode(String node) {
+        for (int i = 0; i < virtualNodes; i++)
+            ring.put(hash(node + ":" + i), node);
+    }
+    
+    public String getNode(String key) {
+        Map.Entry<Integer, String> entry = ring.ceilingEntry(hash(key));
+        return entry != null ? entry.getValue() : ring.firstEntry().getValue();
+    }
+}`,
+      keyPoints: [
+        "Replication: read scaling and fault tolerance",
+        "Sharding: write scaling and storage capacity",
+        "Consistent hashing minimizes data movement when adding nodes",
+        "Replication lag means replicas may serve slightly stale data"
+      ]
+    },
+    {
+      title: "5. Message Queues & Async Processing",
+      content: `Message queues enable asynchronous communication between services. Producer sends messages, consumers process independently.\n\n**Popular Options:**\n- **RabbitMQ:** Traditional broker, task queues\n- **Apache Kafka:** High-throughput event streaming\n- **AWS SQS:** Managed queue service\n\n**Use Cases:** Email sending, order processing, log aggregation, event-driven microservices`,
+      codeExample: `// Architecture:
+// Producer (Order) → Queue (Kafka/RabbitMQ) → Consumer (Email)
+
+// ===== SPRING BOOT + RABBITMQ =====
+@Service
+class OrderService {
+    @Autowired private RabbitTemplate rabbit;
+    
+    public void placeOrder(Order order) {
+        orderRepository.save(order);
+        // Send async - response immediate!
+        rabbit.convertAndSend("order-exchange", "order.created",
+            new OrderEvent(order.getId(), order.getUserEmail()));
+    }
+}
+
+@Component
+class EmailConsumer {
+    @RabbitListener(queues = "email-queue")
+    public void handle(OrderEvent event) {
+        emailService.sendConfirmation(event.getUserEmail(), event.getOrderId());
+    }
+}
+
+// ===== KAFKA =====
+@Service
+class EventPublisher {
+    @Autowired private KafkaTemplate<String, String> kafka;
+    
+    public void publish(String userId, String action) {
+        kafka.send("user-actions", userId, 
+            "{\\"userId\\":\\""+userId+"\\",\\"action\\":\\""+action+"\\"}");
+    }
+}
+
+@Component
+class AnalyticsConsumer {
+    @KafkaListener(topics = "user-actions", groupId = "analytics")
+    public void consume(String message) {
+        // Process for analytics
+    }
+}
+
+// RabbitMQ: simple queues, task distribution
+// Kafka: high-throughput streaming, event replay, log aggregation`,
+      keyPoints: [
+        "Message queues decouple producers from consumers",
+        "Enables async processing - respond fast, process later",
+        "Kafka for high-throughput streaming, RabbitMQ for task queues",
+        "Dead Letter Queue handles failed message processing"
+      ]
+    },
+    {
+      title: "6. API Design & Rate Limiting",
+      content: `RESTful APIs use HTTP methods and status codes following intuitive conventions.\n\n**REST Principles:**\n1. Stateless: each request is self-contained\n2. Resource-Based: URLs = nouns, not verbs\n3. HTTP Methods: GET, POST, PUT, PATCH, DELETE\n4. Status Codes: 200, 201, 400, 404, 429, 500\n\n**Rate Limiting Algorithms:**\n- Token Bucket (most common)\n- Sliding Window\n- Fixed Window`,
+      codeExample: `// ===== REST API DESIGN =====
+// ❌ Bad                    ✅ Good
+// GET /getUsers             GET /api/v1/users
+// POST /createUser          POST /api/v1/users
+// POST /deleteUser          DELETE /api/v1/users/123
+
+// Filtering, sorting, pagination
+// GET /api/v1/users?role=admin&sort=name&page=2&limit=20
+
+@RestController
+@RequestMapping("/api/v1/users")
+class UserController {
+    @GetMapping
+    public Page<User> list(@RequestParam(defaultValue = "0") int page,
+                           @RequestParam(defaultValue = "20") int size) {
+        return userService.findAll(PageRequest.of(page, size));
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<User> get(@PathVariable Long id) {
+        return userService.findById(id)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+    }
+    
+    @PostMapping
+    public ResponseEntity<User> create(@Valid @RequestBody CreateUserRequest req) {
+        User user = userService.create(req);
+        return ResponseEntity.created(URI.create("/api/v1/users/" + user.getId())).body(user);
+    }
+}
+
+// ===== TOKEN BUCKET RATE LIMITER =====
+class TokenBucketRateLimiter {
+    private final int maxTokens;
+    private final int refillRate;
+    private double tokens;
+    private long lastRefill;
+    
+    public synchronized boolean allowRequest() {
+        refill();
+        if (tokens >= 1) { tokens--; return true; }
+        return false; // HTTP 429 Too Many Requests
+    }
+    
+    private void refill() {
+        long now = System.nanoTime();
+        tokens = Math.min(maxTokens, tokens + (now - lastRefill) / 1e9 * refillRate);
+        lastRefill = now;
+    }
+}`,
+      keyPoints: [
+        "Use nouns for URLs, HTTP methods for actions",
+        "Version your APIs (/api/v1/) for backward compatibility",
+        "Token Bucket is the most common rate limiting algorithm",
+        "Always paginate list endpoints"
+      ]
+    },
+    {
+      title: "7. Common System Design Interview Problems",
+      content: `**Interview Approach (35 min):**\n1. Clarify Requirements (2 min)\n2. Estimate Scale (3 min): QPS, storage, bandwidth\n3. High-Level Design (10 min): architecture diagram\n4. Deep Dive (15 min): critical components\n5. Wrap Up (5 min): bottlenecks, trade-offs\n\n**Back-of-Envelope Numbers:**\n- 2^10 = 1K, 2^20 = 1M, 2^30 = 1B, 2^40 = 1T\n- RAM: 100ns, SSD: 150μs, HDD: 10ms, Network: 500ms\n- 100M DAU ÷ 86400 ≈ 1200 QPS, Peak ≈ 2400 QPS`,
+      codeExample: `// ===== URL SHORTENER (like bit.ly) =====
+// Requirements: 100M URLs/month, Read:Write = 100:1
+// Architecture: Client → LB → API → Cache(Redis) + DB(MySQL)
+
+class URLShortener {
+    private static final String BASE62 = 
+        "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    
+    public String shorten(String longUrl) {
+        long id = idGenerator.getNextId();
+        String code = base62Encode(id);
+        db.save(code, longUrl);
+        cache.set(code, longUrl);
+        return "https://short.url/" + code;
+    }
+    
+    public String resolve(String code) {
+        String url = cache.get(code);
+        if (url == null) {
+            url = db.findByCode(code);
+            cache.set(code, url);
+        }
+        return url; // HTTP 301 redirect
+    }
+    
+    private String base62Encode(long num) {
+        StringBuilder sb = new StringBuilder();
+        while (num > 0) {
+            sb.append(BASE62.charAt((int)(num % 62)));
+            num /= 62;
+        }
+        return sb.reverse().toString();
+    }
+}
+
+// ===== COMMON DESIGN PROBLEMS =====
+// 1. URL Shortener: Base62 + DB + Cache
+// 2. Twitter Feed: Fan-out on write + Timeline cache
+// 3. Chat System: WebSocket + Message Queue + NoSQL
+// 4. Rate Limiter: Token Bucket + Redis
+// 5. Search Autocomplete: Trie + Top-K + Cache
+// 6. File Storage: Chunking + Dedup + CDN
+// 7. Video Streaming: Transcoding + CDN + Adaptive bitrate
+// 8. E-commerce: Microservices + Events + CQRS
+// 9. Notification: Queue + Priority + Multi-channel
+// 10. Social Graph: Graph DB + Fan-out + Cache`,
+      keyPoints: [
+        "Start with requirements and scale estimation",
+        "Read-heavy: add caching and read replicas",
+        "Write-heavy: use message queues and sharding",
+        "Know latency numbers and back-of-envelope math",
+        "Design for 80/20 rule: optimize the critical path first"
+      ]
+    }
+  ],
+  practiceProblems: [
+    { title: "Design a URL Shortener", difficulty: "Medium", description: "Design bit.ly handling 100M URLs/month with caching and analytics" },
+    { title: "Design a Chat Application", difficulty: "Hard", description: "Design WhatsApp-like system with 1-on-1 and group chats" },
+    { title: "Design a News Feed", difficulty: "Hard", description: "Design Twitter/Facebook feed with real-time updates" },
+    { title: "Design a Rate Limiter", difficulty: "Medium", description: "Design distributed rate limiter handling 10K req/sec" },
+    { title: "Design a Key-Value Store", difficulty: "Hard", description: "Design DynamoDB-like store with replication and partitioning" },
+    { title: "Design Autocomplete", difficulty: "Medium", description: "Design search typeahead system handling millions of queries" }
+  ]
+};
+
+// ==================== SECURITY BEST PRACTICES ====================
+courseContent["security"] = {
+  overview: "Learn essential security practices for Java applications. Cover OWASP Top 10, SQL injection prevention, authentication & authorization, encryption, XSS/CSRF protection, and secure coding checklists.",
+  sections: [
+    {
+      title: "1. OWASP Top 10 Overview",
+      content: `OWASP maintains the 10 most critical web application security risks.\n\n**OWASP Top 10 (2021):**\n1. **Broken Access Control** - Users act beyond permissions\n2. **Cryptographic Failures** - Weak/missing encryption\n3. **Injection** - SQL, NoSQL, LDAP injection\n4. **Insecure Design** - Missing security architecture\n5. **Security Misconfiguration** - Default configs, open storage\n6. **Vulnerable Components** - Outdated libraries with CVEs\n7. **Auth Failures** - Broken authentication/sessions\n8. **Data Integrity Failures** - Insecure deserialization\n9. **Logging Failures** - Insufficient monitoring\n10. **SSRF** - Server-Side Request Forgery`,
+      keyPoints: [
+        "Broken Access Control is #1 risk - always enforce authorization",
+        "Never store sensitive data in plain text",
+        "Injection prevented with parameterized queries",
+        "Keep dependencies updated to patch CVEs",
+        "Log security events but never log passwords or tokens"
+      ]
+    },
+    {
+      title: "2. SQL Injection Prevention",
+      content: `SQL Injection occurs when attackers insert malicious SQL into input fields, manipulating queries.\n\n**Attack Example:** Username: admin' OR '1'='1 bypasses authentication!\n\n**Prevention:**\n1. Parameterized Queries (PreparedStatement) - #1 defense\n2. ORM Frameworks (Hibernate/JPA)\n3. Input Validation (whitelist characters)\n4. Least Privilege (minimal DB permissions)\n5. WAF (Web Application Firewall)`,
+      codeExample: `// ❌ VULNERABLE: String concatenation
+String query = "SELECT * FROM users WHERE username = '" + 
+    username + "' AND password = '" + password + "'";
+// Input: admin' OR '1'='1 → Returns ALL users! 💀
+
+// ✅ SAFE: PreparedStatement
+String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+PreparedStatement stmt = conn.prepareStatement(sql);
+stmt.setString(1, username);
+stmt.setString(2, hashedPassword);
+ResultSet rs = stmt.executeQuery();
+
+// ✅ SAFE: JPA Named Parameters
+@Query("SELECT u FROM User u WHERE u.username = :username")
+User findUser(@Param("username") String username);
+
+// ✅ SAFE: Spring Data JPA
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByUsername(String username);
+    // Creates safe parameterized queries automatically!
+}
+
+// ✅ Input Validation
+public boolean isValidUsername(String input) {
+    return input != null && input.matches("^[a-zA-Z0-9_]{3,20}$");
+}`,
+      keyPoints: [
+        "NEVER concatenate user input into SQL queries",
+        "Always use PreparedStatement or ORM parameterized queries",
+        "Validate and sanitize ALL input on the server side",
+        "Use DB users with least privilege (no DROP access)",
+        "Spring Data JPA creates safe queries automatically"
+      ]
+    },
+    {
+      title: "3. Authentication - Password Hashing & JWT",
+      content: `Never store passwords in plain text! Use strong hashing with salt.\n\n**Password Rules:**\n1. Use BCrypt, SCrypt, or Argon2 (NOT MD5/SHA-256 alone)\n2. BCrypt includes salt automatically\n3. Use cost factor 10-12\n\n**JWT (JSON Web Token):** Header.Payload.Signature\n- Enables stateless API authentication\n- Set short expiry (15 min access, days for refresh)`,
+      codeExample: `// ===== BCRYPT PASSWORD HASHING =====
+BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+
+// Registration
+String hashed = encoder.encode(rawPassword);
+// $2a$12$LJ3m4ys...KjS/q5FU (60 chars with salt)
+
+// Login verification
+boolean matches = encoder.matches(rawPassword, hashed); // true/false
+
+// ❌ NEVER DO THIS
+MessageDigest.getInstance("MD5").digest(password.getBytes()); // BROKEN! 💀
+
+// ===== JWT =====
+class JwtService {
+    private final Key SECRET = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    
+    public String generateToken(User user) {
+        return Jwts.builder()
+            .setSubject(user.getUsername())
+            .claim("role", user.getRole())
+            .setIssuedAt(new Date())
+            .setExpiration(new Date(System.currentTimeMillis() + 86400000))
+            .signWith(SECRET)
+            .compact();
+    }
+    
+    public Claims validateToken(String token) {
+        return Jwts.parserBuilder()
+            .setSigningKey(SECRET).build()
+            .parseClaimsJws(token).getBody();
+    }
+}
+
+// JWT Filter for Spring Security
+class JwtFilter extends OncePerRequestFilter {
+    protected void doFilterInternal(HttpServletRequest req, 
+            HttpServletResponse res, FilterChain chain) {
+        String header = req.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            String token = header.substring(7);
+            Claims claims = jwtService.validateToken(token);
+            // Set Spring Security authentication context
+        }
+        chain.doFilter(req, res);
+    }
+}`,
+      keyPoints: [
+        "BCrypt is the standard for password hashing (includes salt)",
+        "Cost factor 10-12 recommended for BCrypt",
+        "JWT enables stateless authentication - no session storage",
+        "Set token expiration (15 min access, days for refresh)",
+        "Store JWT secret in environment variables, not code"
+      ]
+    },
+    {
+      title: "4. Authorization - RBAC & Spring Security",
+      content: `Authorization determines WHAT an authenticated user can do.\n\n**RBAC Model:** Users → Roles → Permissions\n- User "John" → ADMIN → READ, WRITE, DELETE\n- User "Jane" → USER → READ only\n\n**Authentication vs Authorization:**\n- AuthN: Are you who you claim? (login)\n- AuthZ: Are you allowed to do this? (permissions)`,
+      codeExample: `// ===== SPRING SECURITY CONFIG =====
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+class SecurityConfig {
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(STATELESS))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/users/**").hasAnyRole("ADMIN", "USER")
+                .anyRequest().authenticated()
+            )
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+}
+
+// ===== METHOD-LEVEL SECURITY =====
+@RestController
+@RequestMapping("/api/users")
+class UserController {
+    
+    @GetMapping("/profile")
+    @PreAuthorize("isAuthenticated()")
+    public User getProfile(Authentication auth) {
+        return userService.findByUsername(auth.getName());
+    }
+    
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void deleteUser(@PathVariable Long id) {
+        userService.delete(id);
+    }
+    
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
+    public User updateUser(@PathVariable Long id, @RequestBody UpdateRequest req) {
+        return userService.update(id, req);
+    }
+}`,
+      keyPoints: [
+        "RBAC: Users → Roles → Permissions (hierarchical)",
+        "@PreAuthorize enables method-level security",
+        "Always validate authorization on SERVER side",
+        "Use principle of least privilege"
+      ]
+    },
+    {
+      title: "5. XSS & CSRF Prevention",
+      content: `**XSS (Cross-Site Scripting):** Attacker injects malicious JavaScript into pages viewed by other users.\n- Stored XSS: script saved in database\n- Reflected XSS: script in URL reflected back\n\n**CSRF (Cross-Site Request Forgery):** Tricks logged-in user into making unintended requests. Browser sends cookies automatically!\n\n**Prevention:**\n- XSS: Escape output, Content Security Policy, sanitize input\n- CSRF: CSRF tokens, SameSite cookies, JWT for APIs`,
+      codeExample: `// ===== XSS PREVENTION =====
+// ❌ VULNERABLE
+out.println("<div>" + userComment + "</div>"); // Script executes! 💀
+
+// ✅ Escape HTML
+String safe = StringEscapeUtils.escapeHtml4(userComment);
+out.println("<div>" + safe + "</div>");
+
+// ✅ Content Security Policy
+http.headers(h -> h.contentSecurityPolicy(csp -> 
+    csp.policyDirectives("default-src 'self'; script-src 'self'")));
+
+// ✅ HTML Sanitizer (OWASP)
+PolicyFactory policy = new HtmlPolicyBuilder()
+    .allowElements("b", "i", "em", "strong", "p")
+    .toFactory();
+String clean = policy.sanitize(userInput);
+
+// ===== CSRF PREVENTION =====
+// For traditional forms: use CSRF tokens
+http.csrf(csrf -> csrf
+    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()));
+
+// For REST APIs: disable CSRF (stateless) + use JWT
+http.csrf(c -> c.disable());
+
+// ✅ SameSite cookies prevent CSRF
+// Set-Cookie: session=abc; SameSite=Strict; Secure; HttpOnly`,
+      keyPoints: [
+        "XSS: always escape user input before rendering",
+        "CSP headers prevent inline script execution",
+        "CSRF: use tokens for forms, SameSite cookies for APIs",
+        "HttpOnly cookies prevent JS from accessing sessions",
+        "REST APIs: disable CSRF, use JWT + CORS instead"
+      ]
+    },
+    {
+      title: "6. Encryption & Data Protection",
+      content: `**Types:**\n1. **Symmetric (AES):** Same key encrypt/decrypt - fast, data at rest\n2. **Asymmetric (RSA):** Public/private keys - key exchange, signatures\n3. **Hashing (SHA-256, BCrypt):** One-way, passwords & integrity\n\n**Data Protection:**\n- In Transit: TLS/HTTPS\n- At Rest: AES encryption\n- In Use: secure memory, don't log sensitive data`,
+      codeExample: `// ===== AES-256-GCM ENCRYPTION =====
+class AESEncryption {
+    public static byte[] encrypt(String plaintext, SecretKey key) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        byte[] iv = new byte[12];
+        new SecureRandom().nextBytes(iv);
+        cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));
+        byte[] ct = cipher.doFinal(plaintext.getBytes());
+        // Prepend IV to ciphertext
+        byte[] result = new byte[iv.length + ct.length];
+        System.arraycopy(iv, 0, result, 0, iv.length);
+        System.arraycopy(ct, 0, result, iv.length, ct.length);
+        return result;
+    }
+}
+
+// ===== SECURE CODING PRACTICES =====
+// ❌ logger.info("password=" + password);  // Never log secrets!
+// ✅ logger.info("Login attempt: user={}", username);
+
+// ❌ String dbPass = "SuperSecret123";     // Never hardcode!
+// ✅ String dbPass = System.getenv("DB_PASSWORD");
+
+// ❌ Random random = new Random();         // Predictable!
+// ✅ SecureRandom secure = new SecureRandom();
+
+// ❌ provided.equals(expected);            // Timing attack!
+// ✅ MessageDigest.isEqual(a.getBytes(), b.getBytes());
+
+// Force HTTPS
+http.requiresChannel(ch -> ch.anyRequest().requiresSecure());`,
+      keyPoints: [
+        "Use AES-256-GCM for symmetric encryption",
+        "Never hardcode secrets - use environment variables",
+        "Use SecureRandom, not Random, for crypto operations",
+        "Always use HTTPS - never send sensitive data over HTTP",
+        "Constant-time comparison prevents timing attacks"
+      ]
+    },
+    {
+      title: "7. Security Checklist & Best Practices",
+      content: `Comprehensive security measures every Java application should implement.\n\n**✅ DO:**\n- Use PreparedStatement (prevent SQLi)\n- Use BCrypt for passwords (cost 12)\n- Use JWT with short expiry\n- Use HTTPS everywhere (HSTS)\n- Validate ALL input (@Valid, @Pattern)\n- Escape ALL output\n- Set secure headers (CSP, X-Frame-Options)\n- Whitelist CORS origins (not *)\n- Scan dependencies for CVEs\n- Log security events\n\n**❌ DON'T:**\n- Hardcode secrets\n- Trust client-side validation alone\n- Use MD5 or SHA-1 for passwords\n- Disable HTTPS in production`,
+      codeExample: `// ===== INPUT VALIDATION =====
+class CreateUserRequest {
+    @NotBlank @Size(min = 3, max = 50)
+    @Pattern(regexp = "^[a-zA-Z0-9_]+$")
+    private String username;
+    
+    @NotBlank @Email
+    private String email;
+    
+    @Size(min = 8, max = 100)
+    @Pattern(regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\\\d)(?=.*[@$!%*?&]).*$")
+    private String password;
+}
+
+// ===== SECURITY HEADERS =====
+http.headers(h -> h
+    .frameOptions(f -> f.deny())                    // Prevent clickjacking
+    .contentTypeOptions(c -> {})                    // Prevent MIME sniffing
+    .httpStrictTransportSecurity(hsts -> hsts       // Force HTTPS
+        .includeSubDomains(true).maxAgeInSeconds(31536000))
+    .contentSecurityPolicy(csp -> csp               // XSS protection
+        .policyDirectives("default-src 'self'"))
+);
+
+// ===== CORS =====
+CorsConfiguration config = new CorsConfiguration();
+config.setAllowedOrigins(List.of("https://myapp.com")); // NOT "*"
+config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+config.setAllowCredentials(true);
+
+// ===== SECURITY AUDIT LOGGING =====
+@Aspect @Component
+class SecurityAudit {
+    @AfterThrowing(pointcut = "@annotation(PreAuthorize)", throwing = "ex")
+    public void logDenied(JoinPoint jp, AccessDeniedException ex) {
+        audit.warn("ACCESS_DENIED | user={} | method={}",
+            SecurityContextHolder.getContext().getAuthentication().getName(),
+            jp.getSignature().getName());
+    }
+}`,
+      keyPoints: [
+        "Validate input with Bean Validation (@NotBlank, @Pattern)",
+        "Set security headers: HSTS, CSP, X-Frame-Options",
+        "Whitelist CORS origins - never use * in production",
+        "Scan dependencies regularly for CVEs",
+        "Audit log all security events"
+      ]
+    }
+  ],
+  practiceProblems: [
+    { title: "Fix SQL Injection Vulnerabilities", difficulty: "Easy", description: "Review code and fix all SQLi vulnerabilities with PreparedStatement" },
+    { title: "Implement JWT Authentication", difficulty: "Medium", description: "Build JWT auth with login, token generation, validation, and refresh" },
+    { title: "Secure a REST API", difficulty: "Medium", description: "Apply RBAC, rate limiting, CORS, validation, and security headers" },
+    { title: "XSS Prevention Audit", difficulty: "Easy", description: "Find and fix XSS in a web app with user-generated content" },
+    { title: "Design Secure Login System", difficulty: "Hard", description: "BCrypt, account lockout, MFA, session management, and audit logging" },
+    { title: "Encrypt Sensitive Data", difficulty: "Medium", description: "Implement AES-256-GCM for sensitive DB fields like SSN and credit cards" }
+  ]
+};
