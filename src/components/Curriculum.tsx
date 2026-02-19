@@ -3,6 +3,8 @@ import { TopicCard } from "./TopicCard";
 import { ContentModal } from "./ContentModal";
 import { InterviewContentModal } from "./InterviewContentModal";
 import { SpringContentModal } from "./SpringContentModal";
+import { CoreJavaContentModal } from "./CoreJavaContentModal";
+import { DatabaseContentModal } from "./DatabaseContentModal";
 import { courseContent } from "@/data/courseContent";
 import { interviewQuestionsContent } from "@/data/interviewQuestions";
 import { springContent } from "@/data/springContent";
@@ -133,6 +135,8 @@ export const Curriculum = () => {
   const currentTopic = topics.find(t => t.id === selectedTopic);
   const isInterviewQuestions = selectedTopic === "interview-questions";
   const isSpring = selectedTopic === "spring";
+  const isCoreJava = selectedTopic === "core-java";
+  const isDatabase = selectedTopic === "database";
 
   return (
     <section id="curriculum" className="py-20 px-4 bg-background">
@@ -165,7 +169,23 @@ export const Curriculum = () => {
       </div>
 
       {currentContent && currentTopic && (
-        isInterviewQuestions ? (
+        isCoreJava ? (
+          <CoreJavaContentModal
+            open={modalOpen}
+            onOpenChange={setModalOpen}
+            title={currentTopic.title}
+            content={currentContent}
+            topicId={currentTopic.id}
+          />
+        ) : isDatabase ? (
+          <DatabaseContentModal
+            open={modalOpen}
+            onOpenChange={setModalOpen}
+            title={currentTopic.title}
+            content={currentContent}
+            topicId={currentTopic.id}
+          />
+        ) : isInterviewQuestions ? (
           <InterviewContentModal
             open={modalOpen}
             onOpenChange={setModalOpen}

@@ -1,4 +1,5 @@
 import javaFundamentals from "@/assets/java-fundamentals.jpg";
+import { coreJavaExtendedSections } from "./coreJavaExtended";
 import dataStructures from "@/assets/data-structures.jpg";
 import springFramework from "@/assets/spring-framework.jpg";
 import systemDesign from "@/assets/system-design.jpg";
@@ -9659,3 +9660,11 @@ class SecurityAudit {
     { title: "Encrypt Sensitive Data", difficulty: "Medium", description: "Implement AES-256-GCM for sensitive DB fields like SSN and credit cards" }
   ]
 };
+
+// Merge extended Core Java sections into core-java content
+if (courseContent["core-java"]) {
+  courseContent["core-java"].sections = [
+    ...courseContent["core-java"].sections,
+    ...coreJavaExtendedSections
+  ];
+}
