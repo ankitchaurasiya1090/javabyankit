@@ -1,20 +1,8 @@
-# Welcome to your Lovable project
+# Welcome to Java Study Platform 
 
 ## Project info
 
-**URL**: https://lovable.dev/projects/30fe1b9c-71f9-4192-bd59-5b2df241e5d6
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/30fe1b9c-71f9-4192-bd59-5b2df241e5d6) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
+**URL**: https://javabyankit.vercel.app/
 
 If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
 
@@ -59,15 +47,14 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
+- AWS
+- JAVA
 
 ## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/30fe1b9c-71f9-4192-bd59-5b2df241e5d6) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
+CONNECT GITHUB TO VERCEL AND DEPLOY THERE
+## Can I connect a custom domain?
 
 Yes, you can!
 
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
