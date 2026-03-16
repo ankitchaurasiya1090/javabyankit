@@ -9670,3 +9670,9 @@ if (courseContent["core-java"]) {
     ...coreJavaExtendedSections
   ];
 }
+
+// Add Multithreading content
+courseContent["multithreading"] = multithreadingContent;
+
+// Add Microservices content
+courseContent["microservices"] = microservicesContent;
