@@ -5,6 +5,8 @@ import { InterviewContentModal } from "./InterviewContentModal";
 import { SpringContentModal } from "./SpringContentModal";
 import { CoreJavaContentModal } from "./CoreJavaContentModal";
 import { DatabaseContentModal } from "./DatabaseContentModal";
+import { ThemedContentModal } from "./ThemedContentModal";
+import { oopDesignTheme, gitTheme, systemDesignTheme, securityTheme, multithreadingTheme, microservicesTheme } from "./topicThemes";
 import { courseContent } from "@/data/courseContent";
 import { interviewQuestionsContent } from "@/data/interviewQuestions";
 import { springContent } from "@/data/springContent";
@@ -121,6 +123,16 @@ const topics = [
   },
 ];
 
+// Map topic IDs to themed modals
+const themedTopics: Record<string, typeof oopDesignTheme> = {
+  "oop-design": oopDesignTheme,
+  "git": gitTheme,
+  "system-design": systemDesignTheme,
+  "security": securityTheme,
+  "multithreading": multithreadingTheme,
+  "microservices": microservicesTheme,
+};
+
 export const Curriculum = () => {
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -137,6 +149,28 @@ export const Curriculum = () => {
   const isSpring = selectedTopic === "spring";
   const isCoreJava = selectedTopic === "core-java";
   const isDatabase = selectedTopic === "database";
+  const themedModal = selectedTopic ? themedTopics[selectedTopic] : null;
+
+  const renderModal = () => {
+    if (!currentContent || !currentTopic) return null;
+
+    if (isCoreJava) {
+      return <CoreJavaContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
+    }
+    if (isDatabase) {
+      return <DatabaseContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
+    }
+    if (isInterviewQuestions) {
+      return <InterviewContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
+    }
+    if (isSpring) {
+      return <SpringContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
+    }
+    if (themedModal) {
+      return <ThemedContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} theme={themedModal} />;
+    }
+    return <ContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
+  };
 
   return (
     <section id="curriculum" className="py-20 px-4 bg-background">
@@ -168,49 +202,7 @@ export const Curriculum = () => {
         </div>
       </div>
 
-      {currentContent && currentTopic && (
-        isCoreJava ? (
-          <CoreJavaContentModal
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            title={currentTopic.title}
-            content={currentContent}
-            topicId={currentTopic.id}
-          />
-        ) : isDatabase ? (
-          <DatabaseContentModal
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            title={currentTopic.title}
-            content={currentContent}
-            topicId={currentTopic.id}
-          />
-        ) : isInterviewQuestions ? (
-          <InterviewContentModal
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            title={currentTopic.title}
-            content={currentContent}
-            topicId={currentTopic.id}
-          />
-        ) : isSpring ? (
-          <SpringContentModal
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            title={currentTopic.title}
-            content={currentContent}
-            topicId={currentTopic.id}
-          />
-        ) : (
-          <ContentModal
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            title={currentTopic.title}
-            content={currentContent}
-            topicId={currentTopic.id}
-          />
-        )
-      )}
+      {renderModal()}
     </section>
   );
 };

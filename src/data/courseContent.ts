@@ -1,5 +1,7 @@
 import javaFundamentals from "@/assets/java-fundamentals.jpg";
 import { coreJavaExtendedSections } from "./coreJavaExtended";
+import { multithreadingContent } from "./multithreadingContent";
+import { microservicesContent } from "./microservicesContent";
 import dataStructures from "@/assets/data-structures.jpg";
 import springFramework from "@/assets/spring-framework.jpg";
 import systemDesign from "@/assets/system-design.jpg";
@@ -9668,3 +9670,9 @@ if (courseContent["core-java"]) {
     ...coreJavaExtendedSections
   ];
 }
+
+// Add Multithreading content
+courseContent["multithreading"] = multithreadingContent;
+
+// Add Microservices content
+courseContent["microservices"] = microservicesContent;
