@@ -13,7 +13,7 @@ const fadeUp = {
   hidden: { opacity: 0, y: 40 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
-    transition: { delay: i * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }
+    transition: { delay: i * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }
   })
 };
 
@@ -21,7 +21,7 @@ const scaleIn = {
   hidden: { opacity: 0, scale: 0.8 },
   visible: (i: number) => ({
     opacity: 1, scale: 1,
-    transition: { delay: i * 0.08, duration: 0.5, type: "spring", stiffness: 100 }
+    transition: { delay: i * 0.08, duration: 0.5, type: "spring" as const, stiffness: 100 }
   })
 };
 
@@ -29,7 +29,7 @@ const slideIn = (direction: "left" | "right") => ({
   hidden: { opacity: 0, x: direction === "left" ? -80 : 80 },
   visible: {
     opacity: 1, x: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }
   }
 });
 
