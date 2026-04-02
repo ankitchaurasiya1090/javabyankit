@@ -1,4 +1,4 @@
-import { Code2, Terminal } from "lucide-react";
+import { Code2, Terminal, User } from "lucide-react";
 import { UserMenu } from "./UserMenu";
 import { Button } from "./ui/button";
 
