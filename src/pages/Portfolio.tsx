@@ -97,7 +97,7 @@ const SpidermanJump = () => {
       {/* Web trail */}
       <motion.div
         className="absolute top-0 left-0 w-full h-full pointer-events-none"
-        style={{ opacity: useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [0, 0.4, 0.4, 0]) }}
+        style={{ opacity: webOpacity }}
       >
         <svg className="w-full h-full" viewBox="0 0 1200 300" preserveAspectRatio="none">
           <motion.path
