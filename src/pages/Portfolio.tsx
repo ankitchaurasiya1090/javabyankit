@@ -1,45 +1,130 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import {
   Mail, Phone, Linkedin, Github, MapPin, GraduationCap, Briefcase,
-  Code2, Database, Cloud, Shield, TestTube, Brain, ExternalLink,
-  ChevronDown, Sparkles, Zap, Server, Layers
+  Code2, Database, Cloud, TestTube, Brain, Zap, Server, Layers, ChevronDown, Sparkles
 } from "lucide-react";
 import ankitPhoto from "@/assets/ankit-profile.jpg";
+import spiderBg from "@/assets/spiderman-web-bg.jpg";
+import spiderLogo from "@/assets/spider-logo.png";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }
-  })
+/* ─── Web string SVG animation ─── */
+const WebStrings = () => {
+  const lines = Array.from({ length: 12 }, (_, i) => ({
+    id: i,
+    angle: i * 30,
+    delay: i * 0.15,
+  }));
+  return (
+    <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+      {lines.map((l) => (
+        <motion.line
+          key={l.id}
+          x1="500" y1="500"
+          x2={500 + 600 * Math.cos((l.angle * Math.PI) / 180)}
+          y2={500 + 600 * Math.sin((l.angle * Math.PI) / 180)}
+          stroke="rgba(220,38,38,0.15)"
+          strokeWidth="1"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{ duration: 1.5, delay: l.delay, ease: "easeOut" }}
+        />
+      ))}
+      {[150, 250, 350, 450].map((r, i) => (
+        <motion.circle
+          key={i}
+          cx="500" cy="500" r={r}
+          fill="none"
+          stroke="rgba(220,38,38,0.08)"
+          strokeWidth="1"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{ duration: 2, delay: 1.5 + i * 0.3 }}
+        />
+      ))}
+    </svg>
+  );
 };
 
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.8 },
-  visible: (i: number) => ({
-    opacity: 1, scale: 1,
-    transition: { delay: i * 0.08, duration: 0.5, type: "spring" as const, stiffness: 100 }
-  })
+/* ─── Floating particles ─── */
+const SpiderParticles = () => {
+  const particles = Array.from({ length: 30 }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    size: Math.random() * 3 + 1,
+    dur: Math.random() * 4 + 3,
+    delay: Math.random() * 3,
+  }));
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <motion.div
+          key={p.id}
+          className="absolute rounded-full"
+          style={{
+            left: `${p.x}%`, top: `${p.y}%`,
+            width: p.size, height: p.size,
+            background: p.size > 2 ? "#dc2626" : "#3b82f6",
+            boxShadow: p.size > 2 ? "0 0 8px #dc2626" : "0 0 4px #3b82f6",
+          }}
+          animate={{ opacity: [0, 1, 0], scale: [1, 1.8, 1], y: [0, -30, 0] }}
+          transition={{ duration: p.dur, repeat: Infinity, delay: p.delay }}
+        />
+      ))}
+    </div>
+  );
 };
 
-const slideIn = (direction: "left" | "right") => ({
-  hidden: { opacity: 0, x: direction === "left" ? -80 : 80 },
-  visible: {
-    opacity: 1, x: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }
-  }
-});
+/* ─── Web shooter trail ─── */
+const WebShooter = ({ delay = 0 }: { delay?: number }) => (
+  <motion.div
+    className="absolute h-[2px] rounded-full"
+    style={{
+      width: "120px",
+      background: "linear-gradient(90deg, transparent, #dc2626, #fff)",
+      top: `${20 + delay * 15}%`,
+      left: "-120px",
+    }}
+    animate={{ x: ["0vw", "120vw"], y: [0, 150] }}
+    transition={{ duration: 1.5, repeat: Infinity, delay: delay * 3 + 1, repeatDelay: 10, ease: "easeIn" }}
+  />
+);
 
+/* ─── Glitch text effect ─── */
+const GlitchText = ({ children, className = "" }: { children: string; className?: string }) => {
+  const [glitch, setGlitch] = useState(false);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setGlitch(true);
+      setTimeout(() => setGlitch(false), 200);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <span className={`relative inline-block ${className}`}>
+      {glitch && (
+        <>
+          <span className="absolute top-0 left-0 text-red-500 opacity-70" style={{ clipPath: "inset(20% 0 40% 0)", transform: "translate(-3px, -2px)" }}>{children}</span>
+          <span className="absolute top-0 left-0 text-blue-500 opacity-70" style={{ clipPath: "inset(60% 0 10% 0)", transform: "translate(3px, 2px)" }}>{children}</span>
+        </>
+      )}
+      {children}
+    </span>
+  );
+};
+
+/* ─── Data ─── */
 const skills = [
-  { category: "Languages", items: ["Java", "SQL", "JavaScript"], icon: Code2, color: "from-orange-500 to-red-500" },
-  { category: "Frameworks", items: ["Spring Boot", "Hibernate", "Spring Security"], icon: Layers, color: "from-green-500 to-emerald-500" },
-  { category: "Architecture", items: ["Microservices", "REST APIs", "Distributed Systems", "OAuth2", "JWT"], icon: Server, color: "from-blue-500 to-cyan-500" },
-  { category: "Databases", items: ["MySQL", "PostgreSQL", "Redis"], icon: Database, color: "from-purple-500 to-violet-500" },
-  { category: "Cloud & DevOps", items: ["AWS (EC2, RDS, S3)", "Docker", "Jenkins", "CI/CD"], icon: Cloud, color: "from-sky-500 to-blue-500" },
-  { category: "Testing", items: ["JUnit", "Mockito"], icon: TestTube, color: "from-pink-500 to-rose-500" },
+  { category: "Languages", items: ["Java", "SQL", "JavaScript"], icon: Code2, color: "#dc2626" },
+  { category: "Frameworks", items: ["Spring Boot", "Hibernate", "Spring Security"], icon: Layers, color: "#2563eb" },
+  { category: "Architecture", items: ["Microservices", "REST APIs", "Distributed Systems", "OAuth2", "JWT"], icon: Server, color: "#dc2626" },
+  { category: "Databases", items: ["MySQL", "PostgreSQL", "Redis"], icon: Database, color: "#2563eb" },
+  { category: "Cloud & DevOps", items: ["AWS (EC2, RDS, S3)", "Docker", "Jenkins", "CI/CD"], icon: Cloud, color: "#dc2626" },
+  { category: "Testing", items: ["JUnit", "Mockito"], icon: TestTube, color: "#2563eb" },
 ];
 
 const experiences = [
@@ -67,7 +152,6 @@ const projects = [
       "Redis caching for performance optimization",
       "Fault tolerance with retries and circuit breakers"
     ],
-    gradient: "from-amber-500 via-orange-500 to-red-500"
   },
   {
     title: "Inventory & Demand Prediction",
@@ -78,7 +162,6 @@ const projects = [
       "ML model with 85%+ prediction accuracy",
       "Reduced overstock and stockout incidents"
     ],
-    gradient: "from-emerald-500 via-teal-500 to-cyan-500"
   }
 ];
 
@@ -89,74 +172,95 @@ const stats = [
   { label: "API Calls Reduced", value: "25%↓", icon: Server },
 ];
 
+/* ─── Main Component ─── */
 const Portfolio = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, 200]);
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 300]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.3]);
+  const [showSpider, setShowSpider] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setShowSpider(true), 2000);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen" style={{ background: "#0a0a0a" }}>
       <Header />
 
-      {/* Hero Section */}
+      {/* ═══════ HERO ═══════ */}
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Animated background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-          <div className="absolute inset-0 opacity-30">
-            {[...Array(5)].map((_, i) => (
-              <motion.div
-                key={i}
-                className="absolute rounded-full"
-                style={{
-                  background: `radial-gradient(circle, ${['rgba(139,92,246,0.3)', 'rgba(59,130,246,0.3)', 'rgba(236,72,153,0.3)', 'rgba(16,185,129,0.3)', 'rgba(245,158,11,0.3)'][i]} 0%, transparent 70%)`,
-                  width: `${300 + i * 100}px`,
-                  height: `${300 + i * 100}px`,
-                  left: `${10 + i * 18}%`,
-                  top: `${10 + i * 12}%`,
-                }}
-                animate={{
-                  x: [0, 30, -20, 0],
-                  y: [0, -40, 20, 0],
-                  scale: [1, 1.2, 0.9, 1],
-                }}
-                transition={{ duration: 8 + i * 2, repeat: Infinity, ease: "easeInOut" }}
-              />
-            ))}
-          </div>
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjAzIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-50" />
-        </div>
+        {/* Cinematic BG */}
+        <motion.div className="absolute inset-0" style={{ scale: bgScale }}>
+          <img src={spiderBg} alt="" className="w-full h-full object-cover opacity-40" />
+        </motion.div>
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(10,10,10,0.3) 0%, rgba(10,10,10,0.8) 70%, #0a0a0a 100%)" }} />
+
+        <WebStrings />
+        <SpiderParticles />
+        <WebShooter delay={0} />
+        <WebShooter delay={1} />
+        <WebShooter delay={2} />
+
+        {/* Spider logo watermark */}
+        <motion.img
+          src={spiderLogo}
+          alt=""
+          className="absolute opacity-5 pointer-events-none"
+          style={{ width: "600px", right: "-100px", top: "10%" }}
+          animate={{ rotate: [0, 5, -5, 0], scale: [1, 1.05, 1] }}
+          transition={{ duration: 8, repeat: Infinity }}
+        />
 
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative z-10 container mx-auto px-4">
           <div className="flex flex-col lg:flex-row items-center gap-12 max-w-6xl mx-auto">
-            {/* Profile Photo */}
+            {/* Profile with spider-sense ring */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
+              initial={{ opacity: 0, scale: 0, rotate: -180 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ duration: 0.8, type: "spring", stiffness: 80 }}
+              transition={{ duration: 1.2, type: "spring", stiffness: 60 }}
               className="relative"
             >
               <div className="relative w-64 h-64 md:w-80 md:h-80">
+                {/* Spider-sense pulsing rings */}
+                {[0, 1, 2].map((i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute inset-0 rounded-full"
+                    style={{ border: "2px solid rgba(220,38,38,0.3)" }}
+                    animate={{ scale: [1, 1.5 + i * 0.2], opacity: [0.6, 0] }}
+                    transition={{ duration: 2, repeat: Infinity, delay: i * 0.6 }}
+                  />
+                ))}
+                {/* Rotating border */}
                 <motion.div
-                  className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500"
+                  className="absolute inset-0 rounded-full"
+                  style={{
+                    background: "conic-gradient(from 0deg, #dc2626, #2563eb, #dc2626, transparent, #dc2626)",
+                    padding: "4px",
+                  }}
                   animate={{ rotate: 360 }}
-                  transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                  style={{ padding: "4px" }}
+                  transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
                 >
-                  <div className="w-full h-full rounded-full bg-slate-900" />
+                  <div className="w-full h-full rounded-full" style={{ background: "#0a0a0a" }} />
                 </motion.div>
                 <img
                   src={ankitPhoto}
                   alt="Ankit Chaurasiya"
-                  className="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] rounded-full object-cover object-top"
+                  className="absolute inset-3 w-[calc(100%-24px)] h-[calc(100%-24px)] rounded-full object-cover object-top"
+                  style={{ boxShadow: "0 0 40px rgba(220,38,38,0.3)" }}
                 />
+                {/* Badge */}
                 <motion.div
-                  className="absolute -bottom-2 -right-2 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full px-4 py-2 shadow-lg"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 1, type: "spring" }}
+                  className="absolute -bottom-2 -right-2 rounded-full px-4 py-2 shadow-lg"
+                  style={{ background: "linear-gradient(135deg, #dc2626, #991b1b)", boxShadow: "0 0 20px rgba(220,38,38,0.5)" }}
+                  initial={{ scale: 0, rotate: -45 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ delay: 1.5, type: "spring", stiffness: 200 }}
                 >
-                  <span className="text-white text-sm font-bold">Open to Work</span>
+                  <span className="text-white text-sm font-bold">🕷️ Open to Work</span>
                 </motion.div>
               </div>
             </motion.div>
@@ -164,143 +268,201 @@ const Portfolio = () => {
             {/* Hero Text */}
             <div className="text-center lg:text-left space-y-6 flex-1">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2"
+                initial={{ opacity: 0, x: -50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5, duration: 0.8 }}
+                className="inline-flex items-center gap-2 rounded-full px-5 py-2"
+                style={{ background: "rgba(220,38,38,0.1)", border: "1px solid rgba(220,38,38,0.3)" }}
               >
-                <Sparkles className="w-4 h-4 text-yellow-400" />
-                <span className="text-white/90 text-sm">Software Development Engineer</span>
+                <Sparkles className="w-4 h-4" style={{ color: "#dc2626" }} />
+                <span style={{ color: "#f87171" }} className="text-sm font-mono">Software Development Engineer</span>
               </motion.div>
 
               <motion.h1
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.7 }}
-                className="text-5xl md:text-7xl font-bold"
+                transition={{ delay: 0.8, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight"
               >
-                <span className="text-white">Hi, I'm </span>
-                <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                  Ankit
-                </span>
+                <span style={{ color: "#e5e5e5" }}>Hi, I'm </span>
+                <br />
+                <GlitchText className="text-6xl md:text-8xl lg:text-9xl font-black">
+                  <span style={{
+                    background: "linear-gradient(135deg, #dc2626, #ef4444, #3b82f6, #dc2626)",
+                    backgroundSize: "300% 300%",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                  }}>ANKIT</span>
+                </GlitchText>
               </motion.h1>
 
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.7 }}
-                className="text-lg md:text-xl text-white/70 max-w-xl leading-relaxed"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.2 }}
+                className="text-lg md:text-xl max-w-xl leading-relaxed font-mono"
+                style={{ color: "rgba(200,200,200,0.7)" }}
               >
-                Software Engineer specializing in scalable backend systems with Java, Spring Boot & AWS. 
-                Passionate about performance optimization and fault-tolerant architectures.
+                Building scalable backend systems with <span style={{ color: "#dc2626" }}>Java</span>, Spring Boot & AWS.
+                Performance obsessed. Fault-tolerant architectures. <span style={{ color: "#3b82f6" }}>Zero downtime.</span>
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.9 }}
+                transition={{ delay: 1.5 }}
                 className="flex flex-wrap gap-3 justify-center lg:justify-start"
               >
-                <a href="mailto:ankitchaurasiya109@gmail.com" className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full px-5 py-2.5 text-white/90 transition-all duration-300 hover:scale-105 text-sm">
-                  <Mail className="w-4 h-4" /> Email
-                </a>
-                <a href="tel:+916387051443" className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full px-5 py-2.5 text-white/90 transition-all duration-300 hover:scale-105 text-sm">
-                  <Phone className="w-4 h-4" /> +91-6387051443
-                </a>
-                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 rounded-full px-5 py-2.5 text-white transition-all duration-300 hover:scale-105 text-sm">
-                  <Linkedin className="w-4 h-4" /> LinkedIn
-                </a>
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-gradient-to-r from-gray-700 to-gray-600 hover:from-gray-600 hover:to-gray-500 rounded-full px-5 py-2.5 text-white transition-all duration-300 hover:scale-105 text-sm">
-                  <Github className="w-4 h-4" /> GitHub
-                </a>
+                {[
+                  { href: "mailto:ankitchaurasiya109@gmail.com", icon: Mail, label: "Email", bg: "#dc2626" },
+                  { href: "tel:+916387051443", icon: Phone, label: "+91-6387051443", bg: "transparent" },
+                  { href: "https://linkedin.com", icon: Linkedin, label: "LinkedIn", bg: "#2563eb" },
+                  { href: "https://github.com", icon: Github, label: "GitHub", bg: "transparent" },
+                ].map((link, i) => (
+                  <motion.a
+                    key={i}
+                    href={link.href}
+                    target={link.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300"
+                    style={{
+                      background: link.bg === "transparent" ? "rgba(255,255,255,0.05)" : link.bg,
+                      border: `1px solid ${link.bg === "transparent" ? "rgba(255,255,255,0.15)" : link.bg}`,
+                      color: "#fff",
+                    }}
+                    whileHover={{ scale: 1.08, boxShadow: `0 0 25px ${link.bg === "transparent" ? "rgba(255,255,255,0.1)" : link.bg + "80"}` }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <link.icon className="w-4 h-4" /> {link.label}
+                  </motion.a>
+                ))}
               </motion.div>
             </div>
           </div>
         </motion.div>
+
+        {/* Spider dropping animation */}
+        <AnimatePresence>
+          {showSpider && (
+            <motion.div
+              className="absolute z-20"
+              style={{ right: "12%", top: 0 }}
+              initial={{ y: -100 }}
+              animate={{ y: [0, 120, 115, 120] }}
+              transition={{ duration: 2, times: [0, 0.6, 0.8, 1] }}
+            >
+              <div className="w-[1px] h-[120px]" style={{ background: "linear-gradient(180deg, transparent, rgba(220,38,38,0.5))" }} />
+              <motion.img
+                src={spiderLogo}
+                alt="Spider"
+                className="w-10 h-10 -ml-[18px]"
+                animate={{ rotate: [0, 10, -10, 0] }}
+                transition={{ duration: 3, repeat: Infinity }}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <motion.div
           className="absolute bottom-8 left-1/2 -translate-x-1/2"
           animate={{ y: [0, 12, 0] }}
           transition={{ duration: 2, repeat: Infinity }}
         >
-          <ChevronDown className="w-8 h-8 text-white/40" />
+          <ChevronDown className="w-8 h-8" style={{ color: "rgba(220,38,38,0.5)" }} />
         </motion.div>
       </section>
 
-      {/* Stats Section */}
-      <section className="relative py-16 bg-gradient-to-r from-slate-900 via-purple-900/50 to-slate-900">
-        <div className="container mx-auto px-4 max-w-5xl">
+      {/* ═══════ STATS ═══════ */}
+      <section className="relative py-20 overflow-hidden" style={{ background: "linear-gradient(180deg, #0a0a0a, #110a0a, #0a0a0a)" }}>
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(220,38,38,0.1) 49px, rgba(220,38,38,0.1) 50px), repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(220,38,38,0.1) 49px, rgba(220,38,38,0.1) 50px)"
+          }} />
+        </div>
+        <div className="container mx-auto px-4 max-w-5xl relative z-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, i) => (
               <motion.div
                 key={i}
-                variants={scaleIn}
-                initial="hidden"
-                whileInView="visible"
+                initial={{ opacity: 0, y: 50, rotateX: -30 }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
                 viewport={{ once: true }}
-                custom={i}
-                className="relative group"
+                transition={{ delay: i * 0.15, duration: 0.6, type: "spring" }}
+                whileHover={{ scale: 1.08, boxShadow: "0 0 30px rgba(220,38,38,0.2)" }}
+                className="relative rounded-2xl p-6 text-center"
+                style={{
+                  background: "rgba(220,38,38,0.05)",
+                  border: "1px solid rgba(220,38,38,0.15)",
+                }}
               >
-                <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 text-center hover:bg-white/10 transition-all duration-500 hover:scale-105">
-                  <stat.icon className="w-6 h-6 text-purple-400 mx-auto mb-3" />
-                  <div className="text-3xl md:text-4xl font-bold text-white mb-1">{stat.value}</div>
-                  <div className="text-sm text-white/60">{stat.label}</div>
-                </div>
+                <stat.icon className="w-6 h-6 mx-auto mb-3" style={{ color: "#dc2626" }} />
+                <div className="text-3xl md:text-4xl font-black font-mono mb-1" style={{ color: "#f87171" }}>{stat.value}</div>
+                <div className="text-sm" style={{ color: "rgba(200,200,200,0.5)" }}>{stat.label}</div>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Skills Section */}
-      <section className="py-24 px-4 bg-background">
+      {/* ═══════ SKILLS ═══════ */}
+      <section className="py-24 px-4" style={{ background: "#0a0a0a" }}>
         <div className="container mx-auto max-w-6xl">
           <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            custom={0}
             className="text-center mb-16"
           >
-            <span className="inline-block bg-gradient-to-r from-violet-500 to-purple-500 text-white text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
-              Tech Stack
-            </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground">Technical Skills</h2>
+            <motion.span
+              className="inline-block text-sm font-bold px-4 py-1.5 rounded-full mb-4"
+              style={{ background: "rgba(220,38,38,0.15)", color: "#f87171", border: "1px solid rgba(220,38,38,0.3)" }}
+            >
+              🕸️ Tech Arsenal
+            </motion.span>
+            <h2 className="text-4xl md:text-5xl font-black" style={{ color: "#e5e5e5" }}>
+              <GlitchText>Technical Skills</GlitchText>
+            </h2>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {skills.map((skill, i) => (
               <motion.div
                 key={i}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
+                initial={{ opacity: 0, scale: 0.85, y: 30 }}
+                whileInView={{ opacity: 1, scale: 1, y: 0 }}
                 viewport={{ once: true }}
-                custom={i}
-                whileHover={{ y: -8, transition: { duration: 0.3 } }}
-                className="group"
+                transition={{ delay: i * 0.1, type: "spring", stiffness: 100 }}
+                whileHover={{ y: -10, boxShadow: `0 0 40px ${skill.color}30` }}
+                className="group rounded-2xl p-6 relative overflow-hidden"
+                style={{ background: "rgba(255,255,255,0.02)", border: `1px solid ${skill.color}25` }}
               >
-                <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 h-full">
-                  <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${skill.color}`} />
-                  <div className={`inline-flex p-3 rounded-xl bg-gradient-to-r ${skill.color} bg-opacity-10 mb-4`}>
-                    <skill.icon className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-card-foreground mb-3">{skill.category}</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {skill.items.map((item, j) => (
-                      <motion.span
-                        key={j}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: i * 0.1 + j * 0.05 }}
-                        className="px-3 py-1.5 bg-muted text-muted-foreground rounded-lg text-sm font-medium border border-border hover:border-primary/30 transition-colors"
-                      >
-                        {item}
-                      </motion.span>
-                    ))}
-                  </div>
+                {/* Top accent line */}
+                <motion.div
+                  className="absolute top-0 left-0 right-0 h-1"
+                  style={{ background: skill.color }}
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 + 0.3, duration: 0.6 }}
+                />
+                <div className="p-3 rounded-xl inline-flex mb-4" style={{ background: `${skill.color}15` }}>
+                  <skill.icon className="w-6 h-6" style={{ color: skill.color }} />
+                </div>
+                <h3 className="text-xl font-bold mb-3" style={{ color: "#e5e5e5" }}>{skill.category}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {skill.items.map((item, j) => (
+                    <motion.span
+                      key={j}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: i * 0.1 + j * 0.05 }}
+                      className="px-3 py-1.5 rounded-lg text-sm font-medium"
+                      style={{ background: "rgba(255,255,255,0.05)", color: "rgba(200,200,200,0.8)", border: "1px solid rgba(255,255,255,0.08)" }}
+                    >
+                      {item}
+                    </motion.span>
+                  ))}
                 </div>
               </motion.div>
             ))}
@@ -308,37 +470,53 @@ const Portfolio = () => {
         </div>
       </section>
 
-      {/* Experience Section */}
-      <section className="py-24 px-4 bg-muted/30">
-        <div className="container mx-auto max-w-5xl">
+      {/* ═══════ EXPERIENCE ═══════ */}
+      <section className="py-24 px-4 relative overflow-hidden" style={{ background: "#080808" }}>
+        {/* Web corner decoration */}
+        <svg className="absolute top-0 left-0 w-48 h-48 opacity-10" viewBox="0 0 200 200">
+          <path d="M0,0 Q100,20 200,200" fill="none" stroke="#dc2626" strokeWidth="1" />
+          <path d="M0,0 Q50,60 150,200" fill="none" stroke="#dc2626" strokeWidth="1" />
+          <path d="M0,0 Q20,100 100,200" fill="none" stroke="#dc2626" strokeWidth="1" />
+          <path d="M0,0 Q5,50 30,200" fill="none" stroke="#dc2626" strokeWidth="1" />
+        </svg>
+
+        <div className="container mx-auto max-w-5xl relative z-10">
           <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            custom={0}
             className="text-center mb-16"
           >
-            <span className="inline-block bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
-              Career
+            <span className="inline-block text-sm font-bold px-4 py-1.5 rounded-full mb-4"
+              style={{ background: "rgba(37,99,235,0.15)", color: "#60a5fa", border: "1px solid rgba(37,99,235,0.3)" }}>
+              ⚡ Career
             </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground">Experience</h2>
+            <h2 className="text-4xl md:text-5xl font-black" style={{ color: "#e5e5e5" }}>Experience</h2>
           </motion.div>
 
           {experiences.map((exp, i) => (
             <motion.div
               key={i}
-              variants={slideIn("left")}
-              initial="hidden"
-              whileInView="visible"
+              initial={{ opacity: 0, x: -80 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="relative"
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="bg-card border border-border rounded-2xl p-8 hover:shadow-lg transition-all duration-500">
+              <div className="rounded-2xl p-8 relative overflow-hidden"
+                style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(37,99,235,0.15)" }}>
+                {/* Animated side bar */}
+                <motion.div
+                  className="absolute left-0 top-0 bottom-0 w-1"
+                  style={{ background: "linear-gradient(180deg, #dc2626, #2563eb)" }}
+                  initial={{ scaleY: 0 }}
+                  whileInView={{ scaleY: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: 0.3 }}
+                />
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-6">
                   <div>
-                    <h3 className="text-2xl font-bold text-card-foreground">{exp.role}</h3>
-                    <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                    <h3 className="text-2xl font-bold" style={{ color: "#e5e5e5" }}>{exp.role}</h3>
+                    <div className="flex items-center gap-2 mt-1" style={{ color: "rgba(200,200,200,0.5)" }}>
                       <Briefcase className="w-4 h-4" />
                       <span className="font-medium">{exp.company}</span>
                       <span>·</span>
@@ -346,7 +524,8 @@ const Portfolio = () => {
                       <span>{exp.location}</span>
                     </div>
                   </div>
-                  <span className="mt-2 md:mt-0 inline-flex items-center bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full px-4 py-1.5 text-sm font-medium">
+                  <span className="mt-2 md:mt-0 inline-flex items-center rounded-full px-4 py-1.5 text-sm font-mono"
+                    style={{ background: "rgba(220,38,38,0.1)", color: "#f87171", border: "1px solid rgba(220,38,38,0.2)" }}>
                     {exp.period}
                   </span>
                 </div>
@@ -354,15 +533,14 @@ const Portfolio = () => {
                   {exp.achievements.map((a, j) => (
                     <motion.li
                       key={j}
-                      variants={fadeUp}
-                      initial="hidden"
-                      whileInView="visible"
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
-                      custom={j}
+                      transition={{ delay: j * 0.1 }}
                       className="flex items-start gap-3"
                     >
-                      <div className="mt-1.5 w-2 h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 flex-shrink-0" />
-                      <span className="text-muted-foreground leading-relaxed">{a}</span>
+                      <div className="mt-1.5 w-2 h-2 rounded-full flex-shrink-0" style={{ background: "#dc2626", boxShadow: "0 0 8px #dc2626" }} />
+                      <span style={{ color: "rgba(200,200,200,0.7)" }} className="leading-relaxed">{a}</span>
                     </motion.li>
                   ))}
                 </ul>
@@ -372,58 +550,60 @@ const Portfolio = () => {
         </div>
       </section>
 
-      {/* Projects Section */}
-      <section className="py-24 px-4 bg-background">
+      {/* ═══════ PROJECTS ═══════ */}
+      <section className="py-24 px-4" style={{ background: "#0a0a0a" }}>
         <div className="container mx-auto max-w-6xl">
           <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            custom={0}
             className="text-center mb-16"
           >
-            <span className="inline-block bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
-              Portfolio
+            <span className="inline-block text-sm font-bold px-4 py-1.5 rounded-full mb-4"
+              style={{ background: "rgba(220,38,38,0.15)", color: "#f87171", border: "1px solid rgba(220,38,38,0.3)" }}>
+              🕷️ Portfolio
             </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground">Projects</h2>
+            <h2 className="text-4xl md:text-5xl font-black" style={{ color: "#e5e5e5" }}>Projects</h2>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {projects.map((project, i) => (
               <motion.div
                 key={i}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
+                initial={{ opacity: 0, y: 50, rotateY: -15 }}
+                whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
                 viewport={{ once: true }}
-                custom={i}
-                whileHover={{ y: -8 }}
-                className="group"
+                transition={{ delay: i * 0.2, type: "spring", stiffness: 80 }}
+                whileHover={{ y: -10, boxShadow: "0 0 50px rgba(220,38,38,0.15)" }}
+                className="rounded-2xl relative overflow-hidden group"
+                style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(220,38,38,0.1)" }}
               >
-                <div className="relative overflow-hidden rounded-2xl border border-border bg-card h-full">
-                  <div className={`h-2 bg-gradient-to-r ${project.gradient}`} />
-                  <div className="p-8">
-                    <h3 className="text-2xl font-bold text-card-foreground mb-2">{project.title}</h3>
-                    <p className="text-muted-foreground mb-4 leading-relaxed">{project.description}</p>
-                    
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {project.tech.map((t, j) => (
-                        <span key={j} className={`px-3 py-1 rounded-lg text-xs font-bold text-white bg-gradient-to-r ${project.gradient}`}>
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-
-                    <ul className="space-y-2">
-                      {project.highlights.map((h, j) => (
-                        <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
-                          <Zap className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
+                {/* Top glow bar */}
+                <motion.div
+                  className="h-1"
+                  style={{ background: `linear-gradient(90deg, #dc2626, #2563eb, #dc2626)`, backgroundSize: "200% 100%" }}
+                  animate={{ backgroundPosition: ["0% 0%", "100% 0%", "0% 0%"] }}
+                  transition={{ duration: 4, repeat: Infinity }}
+                />
+                <div className="p-8">
+                  <h3 className="text-2xl font-bold mb-2" style={{ color: "#e5e5e5" }}>{project.title}</h3>
+                  <p className="mb-4 leading-relaxed" style={{ color: "rgba(200,200,200,0.6)" }}>{project.description}</p>
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {project.tech.map((t, j) => (
+                      <span key={j} className="px-3 py-1 rounded-lg text-xs font-bold"
+                        style={{ background: "rgba(220,38,38,0.15)", color: "#f87171", border: "1px solid rgba(220,38,38,0.2)" }}>
+                        {t}
+                      </span>
+                    ))}
                   </div>
+                  <ul className="space-y-2">
+                    {project.highlights.map((h, j) => (
+                      <li key={j} className="flex items-start gap-2 text-sm" style={{ color: "rgba(200,200,200,0.6)" }}>
+                        <Zap className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "#dc2626" }} />
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </motion.div>
             ))}
@@ -431,34 +611,44 @@ const Portfolio = () => {
         </div>
       </section>
 
-      {/* DSA Section */}
-      <section className="py-24 px-4 bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900">
-        <div className="container mx-auto max-w-4xl text-center">
+      {/* ═══════ DSA / PROBLEM SOLVING ═══════ */}
+      <section className="py-24 px-4 relative overflow-hidden"
+        style={{ background: "linear-gradient(135deg, #0a0a0a 0%, #1a0505 50%, #0a0a0a 100%)" }}>
+        <motion.div
+          className="absolute inset-0 opacity-5"
+          style={{ backgroundImage: `url(${spiderBg})`, backgroundSize: "cover" }}
+        />
+        <div className="container mx-auto max-w-4xl text-center relative z-10">
           <motion.div
-            variants={scaleIn}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            custom={0}
+            transition={{ type: "spring" }}
           >
-            <Brain className="w-16 h-16 text-indigo-400 mx-auto mb-6" />
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            >
+              <Brain className="w-16 h-16 mx-auto mb-6" style={{ color: "#dc2626" }} />
+            </motion.div>
+            <h2 className="text-4xl md:text-5xl font-black mb-6" style={{ color: "#e5e5e5" }}>
               Problem Solving
             </h2>
-            <p className="text-xl text-white/70 mb-8 max-w-2xl mx-auto">
-              Solved <span className="text-indigo-400 font-bold">300+</span> problems on LeetCode & Codeforces. 
+            <p className="text-xl mb-8 max-w-2xl mx-auto" style={{ color: "rgba(200,200,200,0.6)" }}>
+              Solved <span style={{ color: "#dc2626" }} className="font-black">300+</span> problems on LeetCode & Codeforces.
               Proficient in Graphs, Dynamic Programming, Trees, Sorting & Recursion.
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               {["Graphs", "Dynamic Programming", "Trees", "Sorting", "Recursion", "Competitive Programming"].map((topic, i) => (
                 <motion.span
                   key={i}
-                  variants={scaleIn}
-                  initial="hidden"
-                  whileInView="visible"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
-                  custom={i}
-                  className="px-5 py-2.5 bg-white/10 border border-white/20 text-white rounded-full text-sm font-medium backdrop-blur-sm hover:bg-white/20 transition-colors"
+                  transition={{ delay: i * 0.1 }}
+                  whileHover={{ scale: 1.1, boxShadow: "0 0 20px rgba(220,38,38,0.3)" }}
+                  className="px-5 py-2.5 rounded-full text-sm font-medium"
+                  style={{ background: "rgba(220,38,38,0.1)", color: "#f87171", border: "1px solid rgba(220,38,38,0.2)" }}
                 >
                   {topic}
                 </motion.span>
@@ -468,45 +658,46 @@ const Portfolio = () => {
         </div>
       </section>
 
-      {/* Education Section */}
-      <section className="py-24 px-4 bg-background">
+      {/* ═══════ EDUCATION ═══════ */}
+      <section className="py-24 px-4" style={{ background: "#0a0a0a" }}>
         <div className="container mx-auto max-w-4xl">
           <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            custom={0}
             className="text-center mb-12"
           >
-            <span className="inline-block bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
-              Education
+            <span className="inline-block text-sm font-bold px-4 py-1.5 rounded-full mb-4"
+              style={{ background: "rgba(37,99,235,0.15)", color: "#60a5fa", border: "1px solid rgba(37,99,235,0.3)" }}>
+              🎓 Education
             </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground">Academic Background</h2>
+            <h2 className="text-4xl md:text-5xl font-black" style={{ color: "#e5e5e5" }}>Academic Background</h2>
           </motion.div>
 
           <motion.div
-            variants={slideIn("right")}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, x: 80 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="bg-card border border-border rounded-2xl p-8"
+            transition={{ duration: 0.7 }}
+            className="rounded-2xl p-8"
+            style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(37,99,235,0.15)" }}
           >
             <div className="flex items-start gap-6">
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-500 to-cyan-500 flex-shrink-0">
+              <div className="p-4 rounded-2xl flex-shrink-0" style={{ background: "linear-gradient(135deg, #dc2626, #2563eb)" }}>
                 <GraduationCap className="w-8 h-8 text-white" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-card-foreground">Chandigarh University</h3>
-                <p className="text-muted-foreground mt-1">Bachelor of Engineering in Computer Science</p>
+                <h3 className="text-2xl font-bold" style={{ color: "#e5e5e5" }}>Chandigarh University</h3>
+                <p className="mt-1" style={{ color: "rgba(200,200,200,0.6)" }}>Bachelor of Engineering in Computer Science</p>
                 <div className="flex items-center gap-4 mt-3">
-                  <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1 text-sm" style={{ color: "rgba(200,200,200,0.5)" }}>
                     <MapPin className="w-4 h-4" /> Chandigarh, India
                   </span>
-                  <span className="text-sm text-muted-foreground">2021 – 2025</span>
+                  <span className="text-sm" style={{ color: "rgba(200,200,200,0.5)" }}>2021 – 2025</span>
                 </div>
-                <div className="mt-4 inline-flex items-center bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/20 rounded-full px-4 py-2">
-                  <span className="text-blue-600 dark:text-blue-400 font-bold">CGPA: 7.3 / 10</span>
+                <div className="mt-4 inline-flex items-center rounded-full px-4 py-2"
+                  style={{ background: "rgba(220,38,38,0.1)", border: "1px solid rgba(220,38,38,0.2)" }}>
+                  <span className="font-bold" style={{ color: "#f87171" }}>CGPA: 7.3 / 10</span>
                 </div>
               </div>
             </div>
@@ -514,44 +705,54 @@ const Portfolio = () => {
         </div>
       </section>
 
-      {/* CTA / Contact */}
-      <section className="py-24 px-4 bg-gradient-to-br from-violet-600 via-purple-600 to-pink-600 relative overflow-hidden">
+      {/* ═══════ CTA ═══════ */}
+      <section className="py-24 px-4 relative overflow-hidden"
+        style={{ background: "linear-gradient(135deg, #7f1d1d 0%, #1e1b4b 50%, #7f1d1d 100%)" }}>
+        <SpiderParticles />
         <motion.div
-          className="absolute inset-0 opacity-20"
-          animate={{ backgroundPosition: ["0% 0%", "100% 100%"] }}
-          transition={{ duration: 20, repeat: Infinity, repeatType: "reverse" }}
-          style={{
-            backgroundImage: "radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 50%, white 1px, transparent 1px)",
-            backgroundSize: "60px 60px"
-          }}
+          className="absolute inset-0 opacity-10"
+          style={{ backgroundImage: `url(${spiderBg})`, backgroundSize: "cover" }}
         />
         <div className="container mx-auto max-w-3xl text-center relative z-10">
           <motion.div
-            variants={scaleIn}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            custom={0}
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Let's Build Something Amazing</h2>
-            <p className="text-xl text-white/80 mb-8">
+            <motion.img
+              src={spiderLogo}
+              alt=""
+              className="w-16 h-16 mx-auto mb-6 opacity-60"
+              animate={{ rotate: [0, 10, -10, 0] }}
+              transition={{ duration: 4, repeat: Infinity }}
+            />
+            <h2 className="text-4xl md:text-5xl font-black text-white mb-6">
+              Let's Build Something <span style={{ color: "#f87171" }}>Amazing</span>
+            </h2>
+            <p className="text-xl mb-8" style={{ color: "rgba(255,255,255,0.7)" }}>
               I'm looking for SDE opportunities where I can contribute to production-grade systems.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <a
+              <motion.a
                 href="mailto:ankitchaurasiya109@gmail.com"
-                className="inline-flex items-center gap-2 bg-white text-purple-700 font-bold px-8 py-4 rounded-full hover:scale-105 transition-transform duration-300 shadow-xl"
+                className="inline-flex items-center gap-2 font-bold px-8 py-4 rounded-full"
+                style={{ background: "#dc2626", color: "#fff", boxShadow: "0 0 30px rgba(220,38,38,0.5)" }}
+                whileHover={{ scale: 1.08, boxShadow: "0 0 50px rgba(220,38,38,0.7)" }}
+                whileTap={{ scale: 0.95 }}
               >
                 <Mail className="w-5 h-5" /> Get In Touch
-              </a>
-              <a
+              </motion.a>
+              <motion.a
                 href="https://linkedin.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white font-bold px-8 py-4 rounded-full hover:bg-white/30 hover:scale-105 transition-all duration-300"
+                className="inline-flex items-center gap-2 font-bold px-8 py-4 rounded-full"
+                style={{ background: "rgba(255,255,255,0.1)", border: "2px solid rgba(255,255,255,0.2)", color: "#fff" }}
+                whileHover={{ scale: 1.08, background: "rgba(255,255,255,0.2)" }}
+                whileTap={{ scale: 0.95 }}
               >
                 <Linkedin className="w-5 h-5" /> Connect on LinkedIn
-              </a>
+              </motion.a>
             </div>
           </motion.div>
         </div>
