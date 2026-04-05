@@ -113,7 +113,7 @@ const SpidermanJump = () => {
       {/* Spiderman swinging */}
       <motion.div
         className="absolute z-10"
-        style={{ x, y, rotate, scale, top: "20%" }}
+        style={{ x, y, rotate, scale: scaleVal, top: "20%" }}
       >
         <img
           src={spidermanSwing}
