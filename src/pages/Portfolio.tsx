@@ -22,7 +22,8 @@ const SpidermanJump = () => {
   const x = useTransform(scrollYProgress, [0, 0.3, 0.5, 0.7, 1], ["-15%", "20%", "50%", "80%", "115%"]);
   const y = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], ["60px", "-80px", "30px", "-60px", "40px"]);
   const rotate = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [-20, 15, -10, 20, -15]);
-  const scale = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [0.8, 1.1, 0.9, 1.05, 0.8]);
+  const scaleVal = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [0.8, 1.1, 0.9, 1.05, 0.8]);
+  const webOpacity = useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [0, 0.4, 0.4, 0]);
 
   return (
     <div ref={ref} className="relative h-[300px] overflow-hidden pointer-events-none" style={{ background: "transparent" }}>
