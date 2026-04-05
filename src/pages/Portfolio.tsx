@@ -286,14 +286,14 @@ const Portfolio = () => {
               >
                 <span style={{ color: "#e5e5e5" }}>Hi, I'm </span>
                 <br />
-                <GlitchText className="text-6xl md:text-8xl lg:text-9xl font-black">
-                  <span style={{
+                <span className="text-6xl md:text-8xl lg:text-9xl font-black inline-block" style={{
                     background: "linear-gradient(135deg, #dc2626, #ef4444, #3b82f6, #dc2626)",
                     backgroundSize: "300% 300%",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
-                  }}>ANKIT</span>
-                </GlitchText>
+                  }}>
+                  <GlitchText>ANKIT</GlitchText>
+                </span>
               </motion.h1>
 
               <motion.p
