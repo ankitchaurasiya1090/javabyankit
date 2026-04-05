@@ -530,7 +530,9 @@ const Portfolio = () => {
         </div>
       </section>
 
-      {/* ═══════ SKILLS ═══════ */}
+      <SpidermanJump />
+
+
       <section className="py-24 px-4" style={{ background: "#0a0a0a" }}>
         <div className="container mx-auto max-w-6xl">
           <motion.div
