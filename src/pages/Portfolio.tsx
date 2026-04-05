@@ -9,6 +9,132 @@ import {
 import ankitPhoto from "@/assets/ankit-profile.jpg";
 import spiderBg from "@/assets/spiderman-web-bg.jpg";
 import spiderLogo from "@/assets/spider-logo.png";
+import spidermanSwing from "@/assets/spiderman-swing.png";
+
+/* ─── Spiderman building jump animation ─── */
+const SpidermanJump = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const x = useTransform(scrollYProgress, [0, 0.3, 0.5, 0.7, 1], ["-15%", "20%", "50%", "80%", "115%"]);
+  const y = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], ["60px", "-80px", "30px", "-60px", "40px"]);
+  const rotate = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [-20, 15, -10, 20, -15]);
+  const scale = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [0.8, 1.1, 0.9, 1.05, 0.8]);
+
+  return (
+    <div ref={ref} className="relative h-[300px] overflow-hidden pointer-events-none" style={{ background: "transparent" }}>
+      {/* City buildings silhouette */}
+      <svg className="absolute bottom-0 w-full h-[180px]" viewBox="0 0 1200 180" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="buildingGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1a1a2e" />
+            <stop offset="100%" stopColor="#0a0a0a" />
+          </linearGradient>
+        </defs>
+        {/* Buildings */}
+        <rect x="0" y="60" width="60" height="120" fill="url(#buildingGrad)" />
+        <rect x="5" y="70" width="12" height="8" fill="rgba(220,38,38,0.3)" />
+        <rect x="25" y="85" width="12" height="8" fill="rgba(59,130,246,0.2)" />
+        
+        <rect x="70" y="30" width="80" height="150" fill="url(#buildingGrad)" />
+        <rect x="80" y="40" width="10" height="8" fill="rgba(220,38,38,0.4)" />
+        <rect x="100" y="55" width="10" height="8" fill="rgba(255,255,100,0.3)" />
+        <rect x="80" y="75" width="10" height="8" fill="rgba(59,130,246,0.3)" />
+        <rect x="120" y="40" width="10" height="8" fill="rgba(255,255,100,0.2)" />
+        
+        <rect x="160" y="80" width="50" height="100" fill="url(#buildingGrad)" />
+        <rect x="170" y="90" width="8" height="6" fill="rgba(220,38,38,0.3)" />
+        
+        <rect x="220" y="20" width="70" height="160" fill="url(#buildingGrad)" />
+        <rect x="230" y="30" width="10" height="8" fill="rgba(255,255,100,0.4)" />
+        <rect x="255" y="50" width="10" height="8" fill="rgba(59,130,246,0.2)" />
+        <rect x="230" y="70" width="10" height="8" fill="rgba(220,38,38,0.3)" />
+        
+        <rect x="300" y="50" width="90" height="130" fill="url(#buildingGrad)" />
+        <rect x="310" y="60" width="10" height="8" fill="rgba(255,255,100,0.3)" />
+        <rect x="340" y="75" width="10" height="8" fill="rgba(220,38,38,0.4)" />
+        <rect x="360" y="60" width="10" height="8" fill="rgba(59,130,246,0.3)" />
+        
+        <rect x="400" y="70" width="55" height="110" fill="url(#buildingGrad)" />
+        
+        <rect x="470" y="15" width="85" height="165" fill="url(#buildingGrad)" />
+        <rect x="480" y="25" width="10" height="8" fill="rgba(255,255,100,0.4)" />
+        <rect x="510" y="45" width="10" height="8" fill="rgba(220,38,38,0.3)" />
+        <rect x="480" y="65" width="10" height="8" fill="rgba(59,130,246,0.4)" />
+        
+        <rect x="565" y="55" width="60" height="125" fill="url(#buildingGrad)" />
+        <rect x="575" y="65" width="8" height="6" fill="rgba(255,255,100,0.3)" />
+        
+        <rect x="635" y="35" width="75" height="145" fill="url(#buildingGrad)" />
+        <rect x="645" y="45" width="10" height="8" fill="rgba(220,38,38,0.4)" />
+        <rect x="675" y="60" width="10" height="8" fill="rgba(59,130,246,0.3)" />
+        
+        <rect x="720" y="65" width="50" height="115" fill="url(#buildingGrad)" />
+        
+        <rect x="780" y="25" width="90" height="155" fill="url(#buildingGrad)" />
+        <rect x="790" y="35" width="10" height="8" fill="rgba(255,255,100,0.4)" />
+        <rect x="820" y="50" width="10" height="8" fill="rgba(220,38,38,0.3)" />
+        <rect x="840" y="35" width="10" height="8" fill="rgba(59,130,246,0.2)" />
+        
+        <rect x="880" y="60" width="65" height="120" fill="url(#buildingGrad)" />
+        <rect x="890" y="70" width="8" height="6" fill="rgba(255,255,100,0.3)" />
+        
+        <rect x="955" y="40" width="80" height="140" fill="url(#buildingGrad)" />
+        <rect x="965" y="50" width="10" height="8" fill="rgba(220,38,38,0.4)" />
+        <rect x="995" y="65" width="10" height="8" fill="rgba(255,255,100,0.2)" />
+        
+        <rect x="1045" y="75" width="50" height="105" fill="url(#buildingGrad)" />
+        
+        <rect x="1105" y="30" width="95" height="150" fill="url(#buildingGrad)" />
+        <rect x="1115" y="40" width="10" height="8" fill="rgba(59,130,246,0.4)" />
+        <rect x="1145" y="55" width="10" height="8" fill="rgba(220,38,38,0.3)" />
+      </svg>
+
+      {/* Web trail */}
+      <motion.div
+        className="absolute top-0 left-0 w-full h-full pointer-events-none"
+        style={{ opacity: useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [0, 0.4, 0.4, 0]) }}
+      >
+        <svg className="w-full h-full" viewBox="0 0 1200 300" preserveAspectRatio="none">
+          <motion.path
+            d="M0,200 Q150,80 300,180 Q450,40 600,160 Q750,60 900,140 Q1050,30 1200,180"
+            fill="none"
+            stroke="rgba(220,38,38,0.2)"
+            strokeWidth="1.5"
+            strokeDasharray="8 6"
+          />
+        </svg>
+      </motion.div>
+
+      {/* Spiderman swinging */}
+      <motion.div
+        className="absolute z-10"
+        style={{ x, y, rotate, scale, top: "20%" }}
+      >
+        <img
+          src={spidermanSwing}
+          alt="Spider-Man swinging"
+          className="w-24 h-24 md:w-32 md:h-32 drop-shadow-[0_0_15px_rgba(220,38,38,0.6)]"
+          style={{ filter: "brightness(0) saturate(100%) invert(14%) sepia(95%) saturate(6000%) hue-rotate(358deg) brightness(95%)" }}
+        />
+      </motion.div>
+
+      {/* Red glow following spiderman */}
+      <motion.div
+        className="absolute w-20 h-20 rounded-full pointer-events-none"
+        style={{
+          x, y,
+          top: "25%",
+          background: "radial-gradient(circle, rgba(220,38,38,0.15) 0%, transparent 70%)",
+          filter: "blur(20px)",
+        }}
+      />
+    </div>
+  );
+};
 
 /* ─── Web string SVG animation ─── */
 const WebStrings = () => {
