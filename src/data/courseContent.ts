@@ -9670,7 +9670,43 @@ class SecurityAudit {
 if (courseContent["core-java"]) {
   courseContent["core-java"].sections = [
     ...courseContent["core-java"].sections,
-    ...coreJavaExtendedSections
+    ...coreJavaExtendedSections,
+    ...coreJavaAdvancedSections
+  ];
+}
+
+// Add advanced DSA sections
+if (courseContent["dsa"]) {
+  courseContent["dsa"].sections = [
+    ...courseContent["dsa"].sections,
+    ...dsaAdvancedSections
+  ];
+  // Add more practice problems
+  courseContent["dsa"].practiceProblems = [
+    ...(courseContent["dsa"].practiceProblems || []),
+    { title: "Implement Trie with Autocomplete", difficulty: "Medium", description: "Build a Trie that supports insert, search, startsWith, and returns top-k suggestions for a prefix" },
+    { title: "Range Sum Query - Mutable", difficulty: "Hard", description: "Use Segment Tree or BIT for range sum queries with point updates" },
+    { title: "Sliding Window Maximum", difficulty: "Hard", description: "Find maximum in every window of size k using monotonic deque in O(n)" },
+    { title: "Largest Rectangle in Histogram", difficulty: "Hard", description: "Find largest rectangular area using monotonic stack in O(n)" },
+    { title: "Merge Intervals", difficulty: "Medium", description: "Merge all overlapping intervals and return non-overlapping intervals" },
+    { title: "Meeting Rooms II", difficulty: "Medium", description: "Find minimum number of conference rooms needed for given meeting intervals" },
+    { title: "KMP Pattern Matching", difficulty: "Hard", description: "Implement KMP algorithm with failure function for O(n+m) string matching" },
+    { title: "Minimum Window Substring", difficulty: "Hard", description: "Find shortest substring containing all characters of target string" }
+  ];
+}
+
+// Add advanced Database sections
+if (courseContent["database"]) {
+  courseContent["database"].sections = [
+    ...courseContent["database"].sections,
+    ...databaseAdvancedSections
+  ];
+  courseContent["database"].practiceProblems = [
+    ...(courseContent["database"].practiceProblems || []),
+    { title: "Write Window Function Queries", difficulty: "Medium", description: "Use ROW_NUMBER, RANK, LAG/LEAD for analytics reporting" },
+    { title: "Design Multi-Tenant Database", difficulty: "Hard", description: "Implement row-level security for tenant isolation in shared database" },
+    { title: "Optimize Slow Queries", difficulty: "Medium", description: "Use EXPLAIN ANALYZE to identify and fix performance bottlenecks" },
+    { title: "Recursive CTE for Org Chart", difficulty: "Medium", description: "Build organization hierarchy tree using recursive CTE" }
   ];
 }
 
