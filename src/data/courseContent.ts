@@ -1,5 +1,8 @@
 import javaFundamentals from "@/assets/java-fundamentals.jpg";
 import { coreJavaExtendedSections } from "./coreJavaExtended";
+import { coreJavaAdvancedSections } from "./coreJavaAdvanced";
+import { dsaAdvancedSections } from "./dsaAdvanced";
+import { databaseAdvancedSections } from "./databaseAdvanced";
 import { multithreadingContent } from "./multithreadingContent";
 import { microservicesContent } from "./microservicesContent";
 import dataStructures from "@/assets/data-structures.jpg";
