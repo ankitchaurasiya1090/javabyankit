@@ -92,6 +92,20 @@ export const Header = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a href="/ai-assistant">
+            <Button
+              size="sm"
+              className="gap-2 rounded-lg border-0 transition-all duration-300 hover:scale-105"
+              style={{
+                background: "linear-gradient(135deg, rgba(74,222,128,0.2), rgba(34,211,238,0.15))",
+                color: "#4ade80",
+                border: "1px solid rgba(74,222,128,0.3)",
+              }}
+            >
+              <Bot className="h-4 w-4" />
+              <span className="hidden sm:inline">AI Assistant</span>
+            </Button>
+          </a>
           <a href="/portfolio">
             <Button
               size="sm"
