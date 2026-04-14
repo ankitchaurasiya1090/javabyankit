@@ -5,6 +5,7 @@ import { dsaAdvancedSections } from "./dsaAdvanced";
 import { databaseAdvancedSections } from "./databaseAdvanced";
 import { multithreadingContent } from "./multithreadingContent";
 import { microservicesContent } from "./microservicesContent";
+import { aiMlJavaSections } from "./aiMlJavaContent";
 import dataStructures from "@/assets/data-structures.jpg";
 import springFramework from "@/assets/spring-framework.jpg";
 import systemDesign from "@/assets/system-design.jpg";
@@ -9715,3 +9716,16 @@ courseContent["multithreading"] = multithreadingContent;
 
 // Add Microservices content
 courseContent["microservices"] = microservicesContent;
+
+// Add AI/ML with Java content
+courseContent["ai-ml-java"] = {
+  overview: "Master AI and Machine Learning with Java — from Spring AI and LangChain4j for LLM integration to DJL for deep learning inference. Build production-ready AI-powered applications using the Java ecosystem.",
+  sections: aiMlJavaSections,
+  practiceProblems: [
+    { title: "Build an AI Chatbot with Spring AI", difficulty: "Medium", description: "Create a REST API that uses Spring AI ChatClient with streaming responses and conversation memory" },
+    { title: "Implement RAG Pipeline", difficulty: "Hard", description: "Build a document Q&A system using LangChain4j with vector store, document ingestion, and semantic search" },
+    { title: "Image Classification API", difficulty: "Medium", description: "Create a Spring Boot endpoint that classifies uploaded images using DJL and a pre-trained ResNet model" },
+    { title: "AI Code Review Tool", difficulty: "Hard", description: "Build a service that reviews Java code using structured output parsing to return quality scores and suggestions" },
+    { title: "Semantic Router for AI Queries", difficulty: "Hard", description: "Implement a semantic routing system that directs queries to specialized AI models based on intent" }
+  ]
+};
