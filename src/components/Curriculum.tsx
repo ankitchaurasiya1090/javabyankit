@@ -25,6 +25,7 @@ import {
   Settings,
   Zap,
   FileQuestion,
+  Brain,
 } from "lucide-react";
 
 const allContent = {
@@ -45,6 +46,7 @@ const topics = [
   { id: "system-design", icon: Settings, title: "System Design", description: "Design scalable systems, understand trade-offs, load balancing, caching, and distributed systems.", difficulty: "Advanced" as const, color: "bg-pink-500" },
   { id: "git", icon: GitBranch, title: "Version Control & Git", description: "Master Git workflows, branching strategies, and collaborative development.", difficulty: "Beginner" as const, color: "bg-amber-500" },
   { id: "security", icon: Lock, title: "Security Best Practices", description: "Implement authentication, authorization, OWASP principles, and secure coding practices.", difficulty: "Advanced" as const, color: "bg-teal-500" },
+  { id: "ai-ml-java", icon: Brain, title: "AI & ML with Java", description: "Spring AI, LangChain4j, DJL deep learning — build production AI-powered Java applications.", difficulty: "Advanced" as const, color: "bg-violet-500" },
 ];
 
 const themedTopics: Record<string, typeof oopDesignTheme> = {
