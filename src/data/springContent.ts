@@ -1,4 +1,5 @@
 import { TopicContent } from "./courseContent";
+import { springAdvancedSections } from "./springAdvanced";
 
 export const springContent: TopicContent = {
   overview: "Master Spring Framework and Spring Boot from absolute beginner to enterprise-level expert. This comprehensive course covers Spring Core, Spring MVC, Spring Data JPA, Spring Security, Microservices, and production deployment with complete code examples and real-world projects.",
@@ -4866,3 +4867,18 @@ src/main/java/com/example/
     { title: "Deploy with Docker", difficulty: "Medium", description: "Containerize the application with Docker Compose", solution: "Multi-stage Dockerfile, docker-compose.yml with DB and Redis" }
   ]
 };
+
+// Merge advanced Spring sections
+springContent.sections = [
+  ...springContent.sections,
+  ...springAdvancedSections
+];
+
+springContent.practiceProblems = [
+  ...(springContent.practiceProblems || []),
+  { title: "Build Reactive REST API", difficulty: "Hard", description: "Create a WebFlux API with R2DBC for a chat application with real-time streaming" },
+  { title: "Implement Custom Actuator Endpoint", difficulty: "Medium", description: "Create a custom health indicator and business metrics dashboard" },
+  { title: "Spring Batch CSV Import", difficulty: "Medium", description: "Build a batch job that processes 1M CSV records with error handling and restart capability" },
+  { title: "OAuth2 Resource Server", difficulty: "Hard", description: "Configure JWT validation with custom claims extraction and method-level security" },
+  { title: "Spring Cloud Microservices", difficulty: "Hard", description: "Build 3 microservices with Config Server, Eureka, Gateway, and OpenFeign" }
+];
