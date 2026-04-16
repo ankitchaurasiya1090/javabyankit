@@ -2,6 +2,7 @@ import javaFundamentals from "@/assets/java-fundamentals.jpg";
 import { coreJavaExtendedSections } from "./coreJavaExtended";
 import { coreJavaAdvancedSections } from "./coreJavaAdvanced";
 import { dsaAdvancedSections } from "./dsaAdvanced";
+import { arrayPatternsSections } from "./arrayPatternsContent";
 import { databaseAdvancedSections } from "./databaseAdvanced";
 import { multithreadingContent } from "./multithreadingContent";
 import { microservicesContent } from "./microservicesContent";
@@ -9680,6 +9681,7 @@ if (courseContent["core-java"]) {
 if (courseContent["dsa"]) {
   courseContent["dsa"].sections = [
     ...courseContent["dsa"].sections,
+    ...arrayPatternsSections,
     ...dsaAdvancedSections
   ];
   // Add more practice problems
