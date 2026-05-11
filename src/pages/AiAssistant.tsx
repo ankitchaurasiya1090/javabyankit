@@ -10,7 +10,16 @@ import ReactMarkdown from "react-markdown";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+// Public Supabase URL + anon key. Hardcoded fallbacks ensure the AI Assistant
+// works on any host (Vercel, Netlify, etc.) even if VITE_ env vars aren't
+// injected at build time. These are public values by design.
+const SUPABASE_URL =
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) ||
+  "https://tdtlfumdjiktodczphot.supabase.co";
+const SUPABASE_ANON_KEY =
+  (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkdGxmdW1kamlrdG9kY3pwaG90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU1MzcwNjYsImV4cCI6MjA4MTExMzA2Nn0.8bigkNTG6NcWq_k3e7sXtfhgXpwZ7EREFewf_gp4c-Y";
+const CHAT_URL = `${SUPABASE_URL}/functions/v1/chat`;
 
 const SUGGESTIONS = [
   { icon: Code2, text: "Explain HashMap vs TreeMap", color: "#4ade80" },
@@ -39,7 +48,8 @@ const AiAssistant = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         },
         body: JSON.stringify({ messages: allMessages }),
       });
