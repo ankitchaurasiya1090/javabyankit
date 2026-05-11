@@ -219,7 +219,7 @@ export const DsaContentModal = ({ open, onOpenChange, title, content, topicId }:
                                   className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
                                   style={{ background: `linear-gradient(135deg, ${a.from}, ${a.to})`, boxShadow: `0 8px 24px -8px ${a.from}` }}
                                 >
-                                  <Icon className="w-4.5 h-4.5 text-white" />
+                                  <Icon className="w-[18px] h-[18px] text-white" />
                                 </motion.div>
                                 <h3 className={`text-xl font-bold ${isComplete ? "text-emerald-300" : "text-white"}`}>
                                   {section.title}
