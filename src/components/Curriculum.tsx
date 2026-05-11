@@ -7,6 +7,7 @@ import { SpringContentModal } from "./SpringContentModal";
 import { CoreJavaContentModal } from "./CoreJavaContentModal";
 import { DatabaseContentModal } from "./DatabaseContentModal";
 import { ThemedContentModal } from "./ThemedContentModal";
+import { DsaContentModal } from "./DsaContentModal";
 import { oopDesignTheme, gitTheme, systemDesignTheme, securityTheme, multithreadingTheme, microservicesTheme } from "./topicThemes";
 import { courseContent } from "@/data/courseContent";
 import { interviewQuestionsContent } from "@/data/interviewQuestions";
@@ -74,10 +75,12 @@ export const Curriculum = () => {
   const isSpring = selectedTopic === "spring";
   const isCoreJava = selectedTopic === "core-java";
   const isDatabase = selectedTopic === "database";
+  const isDsa = selectedTopic === "dsa";
   const themedModal = selectedTopic ? themedTopics[selectedTopic] : null;
 
   const renderModal = () => {
     if (!currentContent || !currentTopic) return null;
+    if (isDsa) return <DsaContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
     if (isCoreJava) return <CoreJavaContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
     if (isDatabase) return <DatabaseContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
     if (isInterviewQuestions) return <InterviewContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
