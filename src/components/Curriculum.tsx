@@ -75,10 +75,12 @@ export const Curriculum = () => {
   const isSpring = selectedTopic === "spring";
   const isCoreJava = selectedTopic === "core-java";
   const isDatabase = selectedTopic === "database";
+  const isDsa = selectedTopic === "dsa";
   const themedModal = selectedTopic ? themedTopics[selectedTopic] : null;
 
   const renderModal = () => {
     if (!currentContent || !currentTopic) return null;
+    if (isDsa) return <DsaContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
     if (isCoreJava) return <CoreJavaContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
     if (isDatabase) return <DatabaseContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
     if (isInterviewQuestions) return <InterviewContentModal open={modalOpen} onOpenChange={setModalOpen} title={currentTopic.title} content={currentContent} topicId={currentTopic.id} />;
