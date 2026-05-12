@@ -58,13 +58,15 @@ export const Footer = () => {
           {/* Social links */}
           <div className="flex items-center gap-4">
             {[
-              { icon: Github, href: "#", label: "GitHub" },
-              { icon: Linkedin, href: "#", label: "LinkedIn" },
-              { icon: Mail, href: "#", label: "Email" },
-            ].map(({ icon: SocialIcon, href, label }) => (
+              { icon: Github, href: "https://github.com/ankitchaurasiya1090", label: "GitHub", external: true },
+              { icon: Linkedin, href: "https://www.linkedin.com/in/ankitx8874/", label: "LinkedIn", external: true },
+              { icon: Mail, href: "mailto:ankitchaurasiya109@gmail.com", label: "Email", external: false },
+            ].map(({ icon: SocialIcon, href, label, external }) => (
               <motion.a
                 key={label}
                 href={href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
                 whileHover={{ y: -3, scale: 1.1 }}
                 className="p-2.5 rounded-xl transition-colors duration-300"
                 style={{
