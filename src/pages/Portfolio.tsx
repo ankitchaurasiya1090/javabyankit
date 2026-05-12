@@ -413,13 +413,24 @@ const Portfolio = () => {
               >
                 <span style={{ color: "#e5e5e5" }}>Hi, I'm </span>
                 <br />
-                <span className="text-6xl md:text-8xl lg:text-9xl font-black inline-block" style={{
+                <span className="text-6xl md:text-8xl lg:text-9xl font-black inline-block tracking-tight" style={{
                     background: "linear-gradient(135deg, #dc2626, #ef4444, #3b82f6, #dc2626)",
                     backgroundSize: "300% 300%",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
+                    filter: "drop-shadow(0 0 30px rgba(220,38,38,0.4))",
                   }}>
                   <GlitchText>ANKIT</GlitchText>
+                </span>
+                <br />
+                <span className="text-4xl md:text-6xl lg:text-7xl font-black inline-block tracking-tight" style={{
+                    background: "linear-gradient(135deg, #3b82f6, #60a5fa, #dc2626, #3b82f6)",
+                    backgroundSize: "300% 300%",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    filter: "drop-shadow(0 0 30px rgba(59,130,246,0.4))",
+                  }}>
+                  <GlitchText>CHAURASIYA</GlitchText>
                 </span>
               </motion.h1>
 
