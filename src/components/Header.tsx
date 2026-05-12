@@ -1,4 +1,4 @@
-import { Code2, Terminal, User, Rocket, Bot } from "lucide-react";
+import { Code2, Terminal, User, Rocket, Bot, Music } from "lucide-react";
 import { UserMenu } from "./UserMenu";
 import { Button } from "./ui/button";
 import { motion } from "framer-motion";
