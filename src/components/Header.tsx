@@ -89,6 +89,19 @@ export const Header = () => {
               {item.label}
             </a>
           ))}
+          <button
+            onClick={() => window.dispatchEvent(new Event("ambient-music:toggle"))}
+            className="ml-1 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 hover:scale-105"
+            style={{
+              background: "rgba(74,222,128,0.08)",
+              border: "1px solid rgba(74,222,128,0.25)",
+              color: "#4ade80",
+            }}
+            title="Play / pause ambient music"
+          >
+            <Music className="h-4 w-4" />
+            <span className="hidden lg:inline">Play Music</span>
+          </button>
         </nav>
 
         <div className="flex items-center gap-2">
