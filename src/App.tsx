@@ -10,6 +10,7 @@ import Compiler from "./pages/Compiler";
 import AiAssistant from "./pages/AiAssistant";
 import Portfolio from "./pages/Portfolio";
 import NotFound from "./pages/NotFound";
+import { AmbientMusic } from "./components/AmbientMusic";
 
 const queryClient = new QueryClient();
 
@@ -19,6 +20,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <AmbientMusic />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
