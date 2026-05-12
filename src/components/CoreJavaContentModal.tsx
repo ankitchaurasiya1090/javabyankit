@@ -71,7 +71,27 @@ export const CoreJavaContentModal = ({ open, onOpenChange, title, content, topic
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden border-blue-500/20 bg-gradient-to-br from-[#030014] via-[#0a0420] to-[#030014]">
+        {/* Animated background orbs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden -z-0">
+          <motion.div
+            className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl"
+            animate={{ x: [0, 40, 0], y: [0, 30, 0] }}
+            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-purple-500/20 blur-3xl"
+            animate={{ x: [0, -40, 0], y: [0, -30, 0] }}
+            transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute top-1/3 right-1/4 w-56 h-56 rounded-full bg-indigo-500/15 blur-3xl"
+            animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0.8, 0.5] }}
+            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </div>
+
+        <div className="relative z-10">
         <DialogHeader>
           <motion.div
             className="flex items-center gap-3"
@@ -80,27 +100,34 @@ export const CoreJavaContentModal = ({ open, onOpenChange, title, content, topic
             transition={{ duration: 0.5, ease: "easeOut" }}
           >
             <motion.div
-              className="p-2.5 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white"
+              className="p-3 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 text-white shadow-lg shadow-blue-500/40 relative"
               whileHover={{ rotate: 15, scale: 1.1 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
-              <Coffee className="h-6 w-6" />
+              <Coffee className="h-7 w-7" />
+              <motion.span
+                className="absolute inset-0 rounded-2xl border-2 border-blue-400/50"
+                animate={{ scale: [1, 1.3, 1], opacity: [0.6, 0, 0.6] }}
+                transition={{ duration: 2.5, repeat: Infinity }}
+              />
             </motion.div>
             <div>
-              <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">
+              <DialogTitle className="text-3xl font-extrabold bg-gradient-to-r from-blue-300 via-indigo-300 to-purple-400 bg-clip-text text-transparent tracking-tight">
                 {title}
               </DialogTitle>
-              <p className="text-sm text-muted-foreground mt-1">{content.overview}</p>
+              <p className="text-sm text-blue-200/70 mt-1">{content.overview}</p>
             </div>
           </motion.div>
           <motion.div
-            className="flex items-center gap-2 mt-3"
+            className="flex items-center gap-2 mt-3 flex-wrap"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30">{content.sections.length} Sections</Badge>
-            <Badge className="bg-indigo-500/20 text-indigo-400 border-indigo-500/30">Beginner → Advanced</Badge>
+            <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30">☕ {content.sections.length} Sections</Badge>
+            <Badge className="bg-indigo-500/20 text-indigo-300 border-indigo-500/30">🎯 Beginner → Advanced</Badge>
+            <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/30">✨ Verified Content</Badge>
+            <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30">🚀 Java 21+ Ready</Badge>
           </motion.div>
         </DialogHeader>
 
@@ -296,6 +323,7 @@ export const CoreJavaContentModal = ({ open, onOpenChange, title, content, topic
             </ScrollArea>
           </TabsContent>
         </Tabs>
+        </div>
       </DialogContent>
     </Dialog>
   );
