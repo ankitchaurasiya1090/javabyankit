@@ -323,6 +323,7 @@ export const CoreJavaContentModal = ({ open, onOpenChange, title, content, topic
             </ScrollArea>
           </TabsContent>
         </Tabs>
+        </div>
       </DialogContent>
     </Dialog>
   );
