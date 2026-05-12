@@ -1,4 +1,4 @@
-import { Rocket, Github, Linkedin, Mail, Heart } from "lucide-react";
+import { Rocket, Github, Linkedin, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 
 export const Footer = () => {
@@ -84,9 +84,7 @@ export const Footer = () => {
             className="flex items-center gap-1.5 text-sm font-mono"
             style={{ color: "rgba(148, 163, 184, 0.5)" }}
           >
-            <span>Built with</span>
-            <Heart className="h-3.5 w-3.5" style={{ color: "#ef4444", fill: "#ef4444" }} />
-            <span>by</span>
+            <span>Designed by</span>
             <span style={{ color: "#4ade80" }}>Ankit Chaurasiya</span>
           </div>
         </div>
