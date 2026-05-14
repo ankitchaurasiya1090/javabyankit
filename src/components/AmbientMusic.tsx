@@ -231,7 +231,7 @@ export const AmbientMusic = () => {
                         : "bg-white/5 text-white/60 hover:bg-white/10"
                     }`}
                   >
-                    {e}
+                    {ENGINE_LABELS[e]}
                   </button>
                 ))}
               </div>
