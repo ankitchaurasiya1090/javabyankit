@@ -73,8 +73,27 @@ export const AmbientMusic = () => {
     try {
       const r = await fetch(`${API}/search?q=${encodeURIComponent(query)}&searchEngine=${engine}`);
       const j = await r.json();
-      setResults(Array.isArray(j.response) ? j.response : []);
-    } catch {
+      console.log("[music] search response", j);
+      // API may return { response: [...] } or { data: [...] } or an array directly
+      const raw: any[] = Array.isArray(j)
+        ? j
+        : Array.isArray(j?.response)
+        ? j.response
+        : Array.isArray(j?.data)
+        ? j.data
+        : Array.isArray(j?.results)
+        ? j.results
+        : [];
+      const normalized: Song[] = raw
+        .map((it: any) => ({
+          id: String(it?.id ?? it?.song_id ?? it?.songId ?? it?.url ?? ""),
+          title: String(it?.title ?? it?.name ?? it?.song ?? "Unknown"),
+          img: String(it?.img ?? it?.image ?? it?.thumbnail ?? it?.cover ?? ""),
+        }))
+        .filter((s) => s.id);
+      setResults(normalized);
+    } catch (e) {
+      console.error("[music] search failed", e);
       setResults([]);
     } finally {
       setSearching(false);
