@@ -263,7 +263,7 @@ export const AmbientMusic = () => {
                     <img src={s.img} alt="" className="w-10 h-10 rounded-lg object-cover bg-white/10" onError={(e) => ((e.target as HTMLImageElement).style.visibility = "hidden")} />
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-medium text-white truncate" dangerouslySetInnerHTML={{ __html: s.title }} />
-                      <div className="text-[10px] text-white/40 capitalize">{engine}</div>
+                      <div className="text-[10px] text-white/40">{ENGINE_LABELS[engine]}</div>
                     </div>
                     {current?.id === s.id && loadingSong ? (
                       <Loader2 className="h-4 w-4 animate-spin text-purple-300" />
