@@ -2,6 +2,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Features } from "@/components/Features";
 import { Curriculum } from "@/components/Curriculum";
+import { LeetCodePatterns } from "@/components/LeetCodePatterns";
 import { Footer } from "@/components/Footer";
 
 const Index = () => {
@@ -11,6 +12,7 @@ const Index = () => {
       <Hero />
       <Features />
       <Curriculum />
+      <LeetCodePatterns />
       <Footer />
     </div>
   );
