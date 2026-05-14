@@ -108,7 +108,9 @@ export const AmbientMusic = () => {
     try {
       const r = await fetch(`${API}/fetch?id=${song.id}`);
       const j = await r.json();
-      const url: string = j.response;
+      console.log("[music] fetch response", j);
+      const url: string = typeof j === "string" ? j : (j?.response ?? j?.data ?? j?.url ?? "");
+      if (!url) throw new Error("No stream URL");
       const a = audioRef.current;
       if (!a) return;
       hlsRef.current?.destroy();
