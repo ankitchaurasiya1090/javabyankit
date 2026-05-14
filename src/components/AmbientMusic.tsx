@@ -8,6 +8,14 @@ type Song = { id: string; title: string; img: string };
 
 const API = "https://musicapi.x007.workers.dev";
 
+const ENGINE_LABELS: Record<Engine, string> = {
+  gaama: "Gaama",
+  seevn: "Seevn",
+  hunjama: "Hunjama",
+  mtmusic: "MTMusic",
+  wunk: "Wunk",
+};
+
 export const AmbientMusic = () => {
   const [open, setOpen] = useState(false);
   const [engine, setEngine] = useState<Engine>("gaama");
