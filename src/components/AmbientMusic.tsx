@@ -8,6 +8,14 @@ type Song = { id: string; title: string; img: string };
 
 const API = "https://musicapi.x007.workers.dev";
 
+const ENGINE_LABELS: Record<Engine, string> = {
+  gaama: "Gaama",
+  seevn: "Seevn",
+  hunjama: "Hunjama",
+  mtmusic: "MTMusic",
+  wunk: "Wunk",
+};
+
 export const AmbientMusic = () => {
   const [open, setOpen] = useState(false);
   const [engine, setEngine] = useState<Engine>("gaama");
@@ -65,8 +73,27 @@ export const AmbientMusic = () => {
     try {
       const r = await fetch(`${API}/search?q=${encodeURIComponent(query)}&searchEngine=${engine}`);
       const j = await r.json();
-      setResults(Array.isArray(j.response) ? j.response : []);
-    } catch {
+      console.log("[music] search response", j);
+      // API may return { response: [...] } or { data: [...] } or an array directly
+      const raw: any[] = Array.isArray(j)
+        ? j
+        : Array.isArray(j?.response)
+        ? j.response
+        : Array.isArray(j?.data)
+        ? j.data
+        : Array.isArray(j?.results)
+        ? j.results
+        : [];
+      const normalized: Song[] = raw
+        .map((it: any) => ({
+          id: String(it?.id ?? it?.song_id ?? it?.songId ?? it?.url ?? ""),
+          title: String(it?.title ?? it?.name ?? it?.song ?? "Unknown"),
+          img: String(it?.img ?? it?.image ?? it?.thumbnail ?? it?.cover ?? ""),
+        }))
+        .filter((s) => s.id);
+      setResults(normalized);
+    } catch (e) {
+      console.error("[music] search failed", e);
       setResults([]);
     } finally {
       setSearching(false);
@@ -81,7 +108,9 @@ export const AmbientMusic = () => {
     try {
       const r = await fetch(`${API}/fetch?id=${song.id}`);
       const j = await r.json();
-      const url: string = j.response;
+      console.log("[music] fetch response", j);
+      const url: string = typeof j === "string" ? j : (j?.response ?? j?.data ?? j?.url ?? "");
+      if (!url) throw new Error("No stream URL");
       const a = audioRef.current;
       if (!a) return;
       hlsRef.current?.destroy();
@@ -202,7 +231,7 @@ export const AmbientMusic = () => {
                         : "bg-white/5 text-white/60 hover:bg-white/10"
                     }`}
                   >
-                    {e}
+                    {ENGINE_LABELS[e]}
                   </button>
                 ))}
               </div>
@@ -234,7 +263,7 @@ export const AmbientMusic = () => {
                     <img src={s.img} alt="" className="w-10 h-10 rounded-lg object-cover bg-white/10" onError={(e) => ((e.target as HTMLImageElement).style.visibility = "hidden")} />
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-medium text-white truncate" dangerouslySetInnerHTML={{ __html: s.title }} />
-                      <div className="text-[10px] text-white/40 capitalize">{engine}</div>
+                      <div className="text-[10px] text-white/40">{ENGINE_LABELS[engine]}</div>
                     </div>
                     {current?.id === s.id && loadingSong ? (
                       <Loader2 className="h-4 w-4 animate-spin text-purple-300" />
