@@ -238,6 +238,36 @@ export const LeetCodePatterns = () => {
           </div>
         </motion.div>
 
+        {/* Overall progress strip */}
+        <div className="mb-8 p-4 sm:p-5 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <div className="flex-1">
+            <div className="flex items-center justify-between text-xs text-white/60 mb-2">
+              <span className="font-semibold text-white">Your progress</span>
+              <span>
+                <span className="text-emerald-300 font-mono">{total.solved}</span>
+                <span className="text-white/40"> solved · </span>
+                <span className="text-amber-300 font-mono">{total.skipped}</span>
+                <span className="text-white/40"> skipped · </span>
+                <span className="text-white font-mono">{total.total}</span>
+                <span className="text-white/40"> total · </span>
+                <span className="text-cyan-300 font-mono">{overallPct}%</span>
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-fuchsia-400 transition-all" style={{ width: `${overallPct}%` }} />
+            </div>
+            <p className="text-[11px] text-white/40 mt-2">Saved locally on this device. Mark each problem as Solved or Skip — your progress persists across visits.</p>
+          </div>
+          <button
+            onClick={() => {
+              if (confirm("Reset all LeetCode progress on this device?")) reset();
+            }}
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white/80"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Reset
+          </button>
+        </div>
+
         <div className="grid gap-4 sm:gap-5">
           {leetcodePatterns.map((p, i) => (
             <PatternCard key={p.id} p={p} index={i} />
