@@ -147,25 +147,43 @@ const PatternCard = ({ p, index }: { p: LCPattern; index: number }) => {
                   <h4 className="text-sm font-bold text-white">Practice problems</h4>
                 </div>
                 <div className="grid gap-2">
-                  {p.problems.map((q, i) => (
-                    <a
-                      key={q.url}
-                      href={q.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-start gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10 hover:border-fuchsia-400/40 hover:bg-white/[0.07] transition-all"
-                    >
-                      <span className="text-[10px] font-mono text-white/40 mt-0.5 w-5">{String(i + 1).padStart(2, "0")}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-semibold text-white group-hover:text-fuchsia-200 truncate">{q.name}</span>
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full border ${diffColor[q.difficulty]}`}>{q.difficulty}</span>
+                  {p.problems.map((q, i) => {
+                    const s = getStatus(q.url);
+                    const ringCls =
+                      s === "solved"
+                        ? "border-emerald-400/40 bg-emerald-500/[0.08]"
+                        : s === "skipped"
+                        ? "border-amber-400/40 bg-amber-500/[0.06] opacity-80"
+                        : "border-white/10 bg-white/[0.04] hover:border-fuchsia-400/40 hover:bg-white/[0.07]";
+                    return (
+                      <div
+                        key={q.url}
+                        className={`group flex items-start gap-3 p-3 rounded-xl border transition-all ${ringCls}`}
+                      >
+                        <span className="text-[10px] font-mono text-white/40 mt-0.5 w-5">{String(i + 1).padStart(2, "0")}</span>
+                        <a
+                          href={q.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-w-0"
+                        >
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`text-sm font-semibold truncate ${s === "solved" ? "text-emerald-100" : "text-white group-hover:text-fuchsia-200"}`}>{q.name}</span>
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full border ${diffColor[q.difficulty]}`}>{q.difficulty}</span>
+                            {s === "solved" && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 inline-flex items-center gap-1"><Check className="w-3 h-3" />Solved</span>}
+                            {s === "skipped" && <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 inline-flex items-center gap-1"><SkipForward className="w-3 h-3" />Skipped</span>}
+                          </div>
+                          <p className="text-xs text-white/60 mt-1 leading-relaxed">{q.approach}</p>
+                        </a>
+                        <div className="flex flex-col items-end gap-2 shrink-0">
+                          <StatusPicker status={s} onChange={(ns) => setStatus(q.url, ns)} />
+                          <a href={q.url} target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-fuchsia-300">
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
                         </div>
-                        <p className="text-xs text-white/60 mt-1 leading-relaxed">{q.approach}</p>
                       </div>
-                      <ExternalLink className="w-3.5 h-3.5 text-white/40 group-hover:text-fuchsia-300 mt-1 shrink-0" />
-                    </a>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             </div>
