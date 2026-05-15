@@ -68,9 +68,16 @@ const PatternCard = ({ p, index }: { p: LCPattern; index: number }) => {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] uppercase tracking-widest text-fuchsia-300/80 font-bold">Pattern {String(index + 1).padStart(2, "0")}</span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/60">{p.problems.length} problems</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">{c.solved} solved</span>
+              {c.skipped > 0 && (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200">{c.skipped} skipped</span>
+              )}
             </div>
             <h3 className="text-lg sm:text-xl font-bold text-white mt-1">{p.name}</h3>
             <p className="text-sm text-white/60 mt-1">{p.tagline}</p>
+            <div className="mt-3 h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all" style={{ width: `${pct}%` }} />
+            </div>
           </div>
           <motion.div animate={{ rotate: open ? 180 : 0 }} className="shrink-0 mt-1">
             <ChevronDown className="w-5 h-5 text-white/60" />
