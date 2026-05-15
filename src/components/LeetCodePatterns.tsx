@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ExternalLink, Sparkles, Target, BookOpen, Code2, Clock, Database } from "lucide-react";
+import { ChevronDown, ExternalLink, Sparkles, Target, BookOpen, Code2, Clock, Database, Check, SkipForward, Circle, RotateCcw } from "lucide-react";
 import { leetcodePatterns, type LCPattern } from "@/data/leetcodePatterns";
+import { useLeetcodeProgress, type LCStatus } from "@/hooks/useLeetcodeProgress";
 
 const diffColor: Record<string, string> = {
   Easy: "text-emerald-300 bg-emerald-500/15 border-emerald-400/30",
@@ -9,8 +10,45 @@ const diffColor: Record<string, string> = {
   Hard: "text-rose-300 bg-rose-500/15 border-rose-400/30",
 };
 
+const StatusPicker = ({
+  status,
+  onChange,
+}: {
+  status: LCStatus;
+  onChange: (s: LCStatus) => void;
+}) => {
+  const btn = (s: LCStatus, label: string, Icon: typeof Check, active: string) => (
+    <button
+      key={s}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onChange(status === s ? "not_started" : s);
+      }}
+      title={label}
+      className={`flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-semibold transition-all ${
+        status === s
+          ? active
+          : "border-white/10 bg-white/5 text-white/50 hover:text-white hover:border-white/20"
+      }`}
+    >
+      <Icon className="w-3 h-3" /> {label}
+    </button>
+  );
+  return (
+    <div className="flex items-center gap-1 shrink-0">
+      {btn("solved", "Solved", Check, "border-emerald-400/50 bg-emerald-500/20 text-emerald-200")}
+      {btn("skipped", "Skip", SkipForward, "border-amber-400/50 bg-amber-500/20 text-amber-200")}
+    </div>
+  );
+};
+
 const PatternCard = ({ p, index }: { p: LCPattern; index: number }) => {
   const [open, setOpen] = useState(false);
+  const { getStatus, setStatus, counts } = useLeetcodeProgress();
+  const ids = p.problems.map((q) => q.url);
+  const c = counts(ids);
+  const pct = c.total ? Math.round((c.solved / c.total) * 100) : 0;
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
