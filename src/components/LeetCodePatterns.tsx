@@ -195,6 +195,10 @@ const PatternCard = ({ p, index }: { p: LCPattern; index: number }) => {
 };
 
 export const LeetCodePatterns = () => {
+  const allIds = leetcodePatterns.flatMap((p) => p.problems.map((q) => q.url));
+  const { counts, reset } = useLeetcodeProgress();
+  const total = counts(allIds);
+  const overallPct = total.total ? Math.round((total.solved / total.total) * 100) : 0;
   return (
     <section id="leetcode-patterns" className="relative py-20 sm:py-28 overflow-hidden">
       {/* Background flair */}
