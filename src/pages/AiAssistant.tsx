@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Send, Bot, User, Loader2, Sparkles, Trash2, Code2, Database, BookOpen, Cpu } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
+import { PaywallGate } from "@/components/PaywallGate";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -279,6 +280,7 @@ const AiAssistant = () => {
           </div>
         </Card>
       </main>
+      </PaywallGate>
       <Footer />
     </div>
   );
