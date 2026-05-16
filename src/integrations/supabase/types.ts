@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      pro_unlocks: {
+        Row: {
+          amount: number
+          created_at: string
+          email: string | null
+          id: string
+          note: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          utr: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          email?: string | null
+          id?: string
+          note?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          utr: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          email?: string | null
+          id?: string
+          note?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          utr?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
