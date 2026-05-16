@@ -452,4 +452,122 @@ return x;`,
       { name: "Maximum Product of Word Lengths", difficulty: "Medium", url: "https://leetcode.com/problems/maximum-product-of-word-lengths/", approach: "Encode each word as a 26-bit mask; check mask AND == 0." },
     ],
   },
+  {
+    id: "cyclic-sort",
+    name: "Cyclic Sort",
+    emoji: "🔄",
+    tagline: "Place each number at its index — O(n) without extra space.",
+    theory:
+      "When the input is an array of n integers from a known range like [1..n] or [0..n], you can sort it in place by repeatedly swapping nums[i] with nums[nums[i]-1] until each value sits at its target index. Once sorted, any index whose value doesn't match reveals the missing/duplicate number in O(1).",
+    whenToUse: [
+      "Array contains numbers in a known small range (1..n or 0..n)",
+      "Find missing, duplicate, or smallest missing positive",
+      "You want O(1) extra space",
+    ],
+    template: `int i = 0;
+while (i < nums.length) {
+    int correct = nums[i] - 1;          // target index for nums[i]
+    if (nums[i] > 0 && nums[i] <= nums.length && nums[i] != nums[correct]) {
+        int t = nums[i]; nums[i] = nums[correct]; nums[correct] = t;
+    } else i++;
+}`,
+    complexity: { time: "O(n)", space: "O(1)" },
+    problems: [
+      { name: "Missing Number", difficulty: "Easy", url: "https://leetcode.com/problems/missing-number/", approach: "Cyclic sort, then find index where i != nums[i]." },
+      { name: "Find All Numbers Disappeared in an Array", difficulty: "Easy", url: "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/", approach: "After cyclic sort, indices with mismatch are missing." },
+      { name: "Find the Duplicate Number", difficulty: "Medium", url: "https://leetcode.com/problems/find-the-duplicate-number/", approach: "Cyclic sort (or Floyd's cycle on index graph)." },
+      { name: "First Missing Positive", difficulty: "Hard", url: "https://leetcode.com/problems/first-missing-positive/", approach: "Place each positive ≤n at its slot; first mismatch is the answer." },
+      { name: "Find All Duplicates in an Array", difficulty: "Medium", url: "https://leetcode.com/problems/find-all-duplicates-in-an-array/", approach: "Cyclic sort, collect i where nums[i] != i+1." },
+    ],
+  },
+  {
+    id: "ll-reverse",
+    name: "In-Place Linked List Reversal",
+    emoji: "🔗",
+    tagline: "Rewire next pointers without extra memory.",
+    theory:
+      "Reversing a linked list (or sub-list) in place uses three pointers: prev, curr, next. Walk the list once, flipping curr.next to point at prev. Many advanced problems (reverse in k-groups, reorder list, palindrome check) are just clever applications of this primitive.",
+    whenToUse: [
+      "Reverse a whole list or a contiguous segment",
+      "Reverse k-nodes at a time",
+      "Need O(1) extra space (no stack/recursion)",
+    ],
+    template: `ListNode prev = null, curr = head;
+while (curr != null) {
+    ListNode next = curr.next;
+    curr.next = prev;
+    prev = curr;
+    curr = next;
+}
+return prev;`,
+    complexity: { time: "O(n)", space: "O(1)" },
+    problems: [
+      { name: "Reverse Linked List", difficulty: "Easy", url: "https://leetcode.com/problems/reverse-linked-list/", approach: "Iterative prev/curr/next swap." },
+      { name: "Reverse Linked List II", difficulty: "Medium", url: "https://leetcode.com/problems/reverse-linked-list-ii/", approach: "Walk to position left, reverse left..right, splice back." },
+      { name: "Reverse Nodes in k-Group", difficulty: "Hard", url: "https://leetcode.com/problems/reverse-nodes-in-k-group/", approach: "Reverse each k-group; tie the tail of one group to head of next." },
+      { name: "Swap Nodes in Pairs", difficulty: "Medium", url: "https://leetcode.com/problems/swap-nodes-in-pairs/", approach: "Special k=2 reversal with a dummy head." },
+      { name: "Reorder List", difficulty: "Medium", url: "https://leetcode.com/problems/reorder-list/", approach: "Find middle, reverse second half, interleave." },
+    ],
+  },
+  {
+    id: "kway-merge",
+    name: "K-Way Merge",
+    emoji: "🪢",
+    tagline: "Merge K sorted streams via a min-heap.",
+    theory:
+      "When you need a unified sorted output from K sorted lists/arrays/streams, push the head of each list into a min-heap. Pop the smallest, append to result, push that list's next element. Generalizes the classic 2-way merge of merge-sort.",
+    whenToUse: [
+      "Merge K sorted lists/arrays/iterators",
+      "Find Kth smallest across sorted matrix/lists",
+      "External sort / streaming top-K with sorted shards",
+    ],
+    template: `PriorityQueue<int[]> pq = new PriorityQueue<>((a,b)->a[0]-b[0]);
+for (int i = 0; i < k; i++)
+    if (lists[i] != null) pq.offer(new int[]{lists[i].val, i});
+while (!pq.isEmpty()) {
+    int[] top = pq.poll();
+    out.add(top[0]);
+    ListNode nxt = lists[top[1]] = lists[top[1]].next;
+    if (nxt != null) pq.offer(new int[]{nxt.val, top[1]});
+}`,
+    complexity: { time: "O(N log K)", space: "O(K)" },
+    problems: [
+      { name: "Merge k Sorted Lists", difficulty: "Hard", url: "https://leetcode.com/problems/merge-k-sorted-lists/", approach: "Min-heap of list heads." },
+      { name: "Kth Smallest Element in a Sorted Matrix", difficulty: "Medium", url: "https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/", approach: "Heap of (val, row, col); pop K times." },
+      { name: "Find K Pairs with Smallest Sums", difficulty: "Medium", url: "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/", approach: "Push (nums1[i]+nums2[0], i, 0); pop and push next col." },
+      { name: "Smallest Range Covering Elements from K Lists", difficulty: "Hard", url: "https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/", approach: "Heap of one element from each list, track current max." },
+      { name: "Ugly Number II", difficulty: "Medium", url: "https://leetcode.com/problems/ugly-number-ii/", approach: "K-way merge of 2×, 3×, 5× streams." },
+    ],
+  },
+  {
+    id: "subsets",
+    name: "Subsets / Power Set",
+    emoji: "🧩",
+    tagline: "Generate every combination via BFS or include/exclude DFS.",
+    theory:
+      "Many problems boil down to enumerating all subsets, permutations or combinations. The BFS approach starts with [[]] and, for each new element, clones every existing subset and appends the element to the clone — doubling the result. DFS achieves the same recursively. Permutations swap elements into each position.",
+    whenToUse: [
+      "Enumerate all subsets / combinations / permutations",
+      "Generate strings with constraints (parentheses, palindromes)",
+      "Problems whose solution space is exponential but small",
+    ],
+    template: `List<List<Integer>> res = new ArrayList<>();
+res.add(new ArrayList<>());
+for (int n : nums) {
+    int size = res.size();
+    for (int i = 0; i < size; i++) {
+        List<Integer> sub = new ArrayList<>(res.get(i));
+        sub.add(n);
+        res.add(sub);
+    }
+}`,
+    complexity: { time: "O(N · 2^N)", space: "O(N · 2^N)" },
+    problems: [
+      { name: "Subsets", difficulty: "Medium", url: "https://leetcode.com/problems/subsets/", approach: "BFS doubling or include/exclude DFS." },
+      { name: "Subsets II (duplicates)", difficulty: "Medium", url: "https://leetcode.com/problems/subsets-ii/", approach: "Sort + only extend the newly added subsets when current = previous." },
+      { name: "Permutations", difficulty: "Medium", url: "https://leetcode.com/problems/permutations/", approach: "BFS: insert next number at every position of existing perms." },
+      { name: "Letter Case Permutation", difficulty: "Medium", url: "https://leetcode.com/problems/letter-case-permutation/", approach: "For each letter, branch into upper & lower case." },
+      { name: "Generate Parentheses", difficulty: "Medium", url: "https://leetcode.com/problems/generate-parentheses/", approach: "DFS with counts of open/close used so far." },
+    ],
+  },
 ];

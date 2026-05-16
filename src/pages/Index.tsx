@@ -3,6 +3,8 @@ import { Hero } from "@/components/Hero";
 import { Features } from "@/components/Features";
 import { Curriculum } from "@/components/Curriculum";
 import { LeetCodePatterns } from "@/components/LeetCodePatterns";
+import { SystemDesignConcepts } from "@/components/SystemDesignConcepts";
+import { PaywallGate } from "@/components/PaywallGate";
 import { Footer } from "@/components/Footer";
 
 const Index = () => {
@@ -12,7 +14,12 @@ const Index = () => {
       <Hero />
       <Features />
       <Curriculum />
-      <LeetCodePatterns />
+      <PaywallGate title="Crack LeetCode Blueprint">
+        <LeetCodePatterns />
+      </PaywallGate>
+      <PaywallGate title="System Design Vault">
+        <SystemDesignConcepts />
+      </PaywallGate>
       <Footer />
     </div>
   );

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Send, Bot, User, Loader2, Sparkles, Trash2, Code2, Database, BookOpen, Cpu } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
+import { PaywallGate } from "@/components/PaywallGate";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -128,6 +129,7 @@ const AiAssistant = () => {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(180deg, #030014 0%, #0a0520 50%, #030014 100%)" }}>
       <Header />
+      <PaywallGate title="AI Assistant" blurb="Unlock the AI tutor (plus all 15 LeetCode patterns and 30 System Design concepts) for a one-time ₹49.">
       <main className="flex-1 container max-w-4xl py-6 flex flex-col">
         {/* Title */}
         <motion.div className="text-center mb-6" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
@@ -278,6 +280,7 @@ const AiAssistant = () => {
           </div>
         </Card>
       </main>
+      </PaywallGate>
       <Footer />
     </div>
   );
