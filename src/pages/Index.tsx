@@ -6,6 +6,13 @@ import { LeetCodePatterns } from "@/components/LeetCodePatterns";
 import { SystemDesignConcepts } from "@/components/SystemDesignConcepts";
 import { PaywallGate } from "@/components/PaywallGate";
 import { Footer } from "@/components/Footer";
+import { usePaywall } from "@/hooks/usePaywall";
+
+const PaywallBanner = () => {
+  const { unlocked, loading } = usePaywall();
+  if (loading || unlocked) return null;
+  return <PaywallGate title="Unlock everything" />;
+};
 
 const Index = () => {
   return (
@@ -14,12 +21,9 @@ const Index = () => {
       <Hero />
       <Features />
       <Curriculum />
-      <PaywallGate title="Crack LeetCode Blueprint">
-        <LeetCodePatterns />
-      </PaywallGate>
-      <PaywallGate title="System Design Vault">
-        <SystemDesignConcepts />
-      </PaywallGate>
+      <LeetCodePatterns />
+      <SystemDesignConcepts />
+      <PaywallBanner />
       <Footer />
     </div>
   );
