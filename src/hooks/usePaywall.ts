@@ -4,26 +4,51 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export type UnlockStatus = "none" | "pending" | "approved" | "rejected";
 
+export type UnlockRow = {
+  id: string;
+  user_id: string;
+  email: string | null;
+  utr: string;
+  amount: number;
+  status: UnlockStatus;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export const usePaywall = () => {
   const { user } = useAuth();
   const [status, setStatus] = useState<UnlockStatus>("none");
+  const [history, setHistory] = useState<UnlockRow[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     if (!user) {
       setStatus("none");
+      setHistory([]);
+      setIsAdmin(false);
       setLoading(false);
       return;
     }
     setLoading(true);
-    const { data } = await supabase
-      .from("pro_unlocks")
-      .select("status")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    setStatus(((data?.status as UnlockStatus) ?? "none") as UnlockStatus);
+
+    const [{ data: rows }, { data: roles }] = await Promise.all([
+      supabase
+        .from("pro_unlocks")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase.from("user_roles").select("role").eq("user_id", user.id),
+    ]);
+
+    const list = (rows ?? []) as UnlockRow[];
+    setHistory(list);
+
+    // approved wins; otherwise latest status
+    const approved = list.find((r) => r.status === "approved");
+    setStatus(approved ? "approved" : ((list[0]?.status as UnlockStatus) ?? "none"));
+    setIsAdmin(!!roles?.some((r: any) => r.role === "admin"));
     setLoading(false);
   }, [user]);
 
@@ -31,8 +56,8 @@ export const usePaywall = () => {
     refresh();
   }, [refresh]);
 
-  // Honor system: pending + approved both unlock content; only rejected stays locked.
-  const unlocked = status === "approved" || status === "pending";
+  // ONLY approved unlocks grant access now.
+  const unlocked = status === "approved";
 
   const submitUtr = async (utr: string) => {
     if (!user) throw new Error("Please sign in first");
@@ -54,5 +79,5 @@ export const usePaywall = () => {
     await refresh();
   };
 
-  return { status, unlocked, loading, submitUtr, refresh };
+  return { status, unlocked, loading, history, isAdmin, submitUtr, refresh };
 };
