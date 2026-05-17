@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ExternalLink, Sparkles, Target, BookOpen, Code2, Clock, Database, Check, SkipForward, Circle, RotateCcw } from "lucide-react";
+import { ChevronDown, ExternalLink, Sparkles, Target, BookOpen, Code2, Clock, Database, Check, SkipForward, Circle, RotateCcw, Lock } from "lucide-react";
 import { leetcodePatterns, type LCPattern } from "@/data/leetcodePatterns";
 import { useLeetcodeProgress, type LCStatus } from "@/hooks/useLeetcodeProgress";
+import { usePaywall } from "@/hooks/usePaywall";
+
+const FREE_PREVIEW = 2;
 
 const diffColor: Record<string, string> = {
   Easy: "text-emerald-300 bg-emerald-500/15 border-emerald-400/30",
@@ -197,6 +200,7 @@ const PatternCard = ({ p, index }: { p: LCPattern; index: number }) => {
 export const LeetCodePatterns = () => {
   const allIds = leetcodePatterns.flatMap((p) => p.problems.map((q) => q.url));
   const { counts, reset } = useLeetcodeProgress();
+  const { unlocked } = usePaywall();
   const total = counts(allIds);
   const overallPct = total.total ? Math.round((total.solved / total.total) * 100) : 0;
   return (
@@ -269,10 +273,32 @@ export const LeetCodePatterns = () => {
         </div>
 
         <div className="grid gap-4 sm:gap-5">
-          {leetcodePatterns.map((p, i) => (
-            <PatternCard key={p.id} p={p} index={i} />
-          ))}
+          {leetcodePatterns.map((p, i) => {
+            if (i < FREE_PREVIEW || unlocked) return <PatternCard key={p.id} p={p} index={i} />;
+            return (
+              <div key={p.id} className="relative rounded-2xl overflow-hidden border border-white/10 bg-white/[0.03] p-6 flex items-center gap-4">
+                <div className="text-3xl opacity-40">{p.emoji}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[10px] uppercase tracking-widest text-fuchsia-300/60 font-bold">Pattern {String(i + 1).padStart(2, "0")}</div>
+                  <h3 className="text-lg font-bold text-white/70 mt-0.5 truncate">{p.name}</h3>
+                  <p className="text-xs text-white/40 mt-0.5 truncate">{p.tagline}</p>
+                </div>
+                <a
+                  href="#unlock"
+                  className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-fuchsia-500 to-cyan-500 text-white"
+                >
+                  <Lock className="w-3.5 h-3.5" /> Unlock ₹49
+                </a>
+              </div>
+            );
+          })}
         </div>
+
+        {!unlocked && (
+          <div id="unlock" className="mt-6 text-center text-sm text-white/60">
+            <Lock className="inline w-3.5 h-3.5 mr-1" /> {leetcodePatterns.length - FREE_PREVIEW} more patterns locked — pay ₹49 below to unlock everything.
+          </div>
+        )}
       </div>
     </section>
   );
