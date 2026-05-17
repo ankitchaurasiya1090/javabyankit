@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Server, Sparkles, BookOpen, Target, Lightbulb, GitBranch } from "lucide-react";
+import { ChevronDown, Server, Sparkles, BookOpen, Target, Lightbulb, GitBranch, Lock } from "lucide-react";
 import { systemDesignConcepts, type SDConcept } from "@/data/systemDesignConcepts";
+import { usePaywall } from "@/hooks/usePaywall";
+
+const FREE_PREVIEW = 2;
 
 const catColor: Record<SDConcept["category"], string> = {
   Fundamentals: "from-sky-400 to-indigo-400",
@@ -86,6 +89,7 @@ const CATEGORIES = ["All", "Fundamentals", "Databases", "Caching", "Networking",
 
 export const SystemDesignConcepts = () => {
   const [filter, setFilter] = useState<(typeof CATEGORIES)[number]>("All");
+  const { unlocked } = usePaywall();
   const list = useMemo(
     () => (filter === "All" ? systemDesignConcepts : systemDesignConcepts.filter((c) => c.category === filter)),
     [filter],
@@ -126,10 +130,28 @@ export const SystemDesignConcepts = () => {
         </div>
 
         <div className="grid md:grid-cols-2 gap-4">
-          {list.map((c, i) => (
-            <ConceptCard key={c.id} c={c} i={i} />
-          ))}
+          {list.map((c, i) => {
+            if (i < FREE_PREVIEW || unlocked) return <ConceptCard key={c.id} c={c} i={i} />;
+            return (
+              <div key={c.id} className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 flex items-center gap-3">
+                <div className="text-3xl opacity-40">{c.emoji}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[10px] uppercase tracking-widest text-indigo-300/60 font-bold">#{String(i + 1).padStart(2, "0")} · {c.category}</div>
+                  <h3 className="text-base font-bold text-white/70 mt-0.5 truncate">{c.name}</h3>
+                  <p className="text-xs text-white/40 mt-0.5 truncate">{c.tagline}</p>
+                </div>
+                <a href="#unlock-sd" className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-indigo-500 to-emerald-500 text-white">
+                  <Lock className="w-3 h-3" /> ₹49
+                </a>
+              </div>
+            );
+          })}
         </div>
+        {!unlocked && list.length > FREE_PREVIEW && (
+          <div id="unlock-sd" className="mt-6 text-center text-sm text-white/60">
+            <Lock className="inline w-3.5 h-3.5 mr-1" /> {list.length - FREE_PREVIEW} more concepts locked — pay ₹49 below to unlock.
+          </div>
+        )}
       </div>
     </section>
   );
