@@ -10,6 +10,7 @@ import Compiler from "./pages/Compiler";
 import AiAssistant from "./pages/AiAssistant";
 import Portfolio from "./pages/Portfolio";
 import NotFound from "./pages/NotFound";
+import Admin from "./pages/Admin";
 import { AmbientMusic } from "./components/AmbientMusic";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
             <Route path="/compiler" element={<Compiler />} />
             <Route path="/ai-assistant" element={<AiAssistant />} />
             <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/admin" element={<Admin />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

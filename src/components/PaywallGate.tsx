@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Lock, ShieldCheck, Loader2, Sparkles, Copy, Check, IndianRupee } from "lucide-react";
+import { Lock, ShieldCheck, Loader2, Sparkles, Copy, Check, IndianRupee, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePaywall } from "@/hooks/usePaywall";
+import { MySubmissions } from "@/components/MySubmissions";
 
 // 🔧 Update these to your real UPI handle & display name
 const UPI_ID = "ankitchaurasiya109@oksbi";
@@ -20,11 +21,13 @@ const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=1
 export const PaywallGate = ({
   children,
   title = "Pro content",
-  blurb = "Unlock all 15 LeetCode patterns, the 30 System Design concepts, and the AI Assistant for a one-time ₹49.",
+  blurb = "Unlock all 19 LeetCode patterns, the 30 System Design concepts, and the AI Assistant for a one-time ₹49. Admin verifies your UTR within a few hours.",
+  hideChildren = false,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   title?: string;
   blurb?: string;
+  hideChildren?: boolean;
 }) => {
   const { user } = useAuth();
   const { unlocked, status, loading, submitUtr } = usePaywall();
@@ -42,6 +45,7 @@ export const PaywallGate = ({
   }
 
   if (unlocked) return <>{children}</>;
+  if (hideChildren && false) return null; // children intentionally not rendered when gating preview sections
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,7 +101,12 @@ export const PaywallGate = ({
             </div>
           ) : status === "rejected" ? (
             <div className="mt-6 p-4 rounded-xl border border-rose-400/30 bg-rose-500/10 text-rose-100 text-sm">
-              Your previous submission was marked invalid. Please pay again and submit a fresh UTR.
+              Your previous submission was marked invalid by the admin. Please pay again and submit a fresh UTR.
+            </div>
+          ) : status === "pending" ? (
+            <div className="mt-6 p-4 rounded-xl border border-amber-400/30 bg-amber-500/10 text-amber-100 text-sm flex items-start gap-2">
+              <Clock className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>Your payment is <b>pending admin review</b>. You'll get access as soon as it's approved (usually within a few hours).</span>
             </div>
           ) : null}
 
@@ -171,11 +180,13 @@ export const PaywallGate = ({
                 </div>
                 {err && <div className="text-xs text-rose-300">{err}</div>}
                 <div className="text-[11px] text-white/40 flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3" /> Honor system — fake UTRs are reviewed manually and revoked.
+                  <Sparkles className="w-3 h-3" /> Admin verifies every UTR manually. Approved within a few hours.
                 </div>
               </form>
             </div>
           </div>
+
+          {user && <MySubmissions />}
         </div>
       </motion.div>
     </section>
