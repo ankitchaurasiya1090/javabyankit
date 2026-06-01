@@ -16,6 +16,8 @@ const statusBadge: Record<string, string> = {
 
 type Filter = "all" | "pending" | "approved" | "rejected";
 
+const ADMIN_EMAIL = "ankitchaurasiya109@gmail.com";
+
 const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: paywallLoading } = usePaywall();
@@ -43,14 +45,31 @@ const Admin = () => {
 
   const updateStatus = async (id: string, status: "approved" | "rejected") => {
     setBusyId(id);
+    const row = rows.find((r) => r.id === id);
     const { error } = await supabase
       .from("pro_unlocks")
       .update({ status })
       .eq("id", id);
-    setBusyId(null);
-    if (error) return toast.error(error.message);
-    toast.success(`Marked ${status}`);
+    if (error) {
+      setBusyId(null);
+      return toast.error(error.message);
+    }
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+    // Best-effort email notification
+    if (row?.email) {
+      try {
+        await supabase.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: status === "approved" ? "unlock-approved" : "unlock-rejected",
+            recipientEmail: row.email,
+            idempotencyKey: `unlock-${status}-${row.id}`,
+            templateData: { utr: row.utr, amount: row.amount },
+          },
+        });
+      } catch (_) { /* swallow — admin already updated status */ }
+    }
+    setBusyId(null);
+    toast.success(`Marked ${status}${row?.email ? " · email sent" : ""}`);
   };
 
   const filtered = useMemo(() => {
@@ -82,8 +101,9 @@ const Admin = () => {
       </div>
     );
   }
-  if (!user) return <Navigate to="/auth" replace />;
-  if (!isAdmin) {
+  if (!user) return <Navigate to="/auth?as=admin" replace />;
+  const emailOk = user.email?.toLowerCase() === ADMIN_EMAIL;
+  if (!isAdmin || !emailOk) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center text-center px-6" style={{ background: "#030014" }}>
         <ShieldCheck className="w-12 h-12 text-rose-300 mb-4" />
