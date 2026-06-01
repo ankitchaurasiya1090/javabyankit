@@ -16,6 +16,8 @@ const statusBadge: Record<string, string> = {
 
 type Filter = "all" | "pending" | "approved" | "rejected";
 
+const ADMIN_EMAIL = "ankitchaurasiya109@gmail.com";
+
 const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: paywallLoading } = usePaywall();
