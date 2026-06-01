@@ -101,8 +101,9 @@ const Admin = () => {
       </div>
     );
   }
-  if (!user) return <Navigate to="/auth" replace />;
-  if (!isAdmin) {
+  if (!user) return <Navigate to="/auth?as=admin" replace />;
+  const emailOk = user.email?.toLowerCase() === ADMIN_EMAIL;
+  if (!isAdmin || !emailOk) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center text-center px-6" style={{ background: "#030014" }}>
         <ShieldCheck className="w-12 h-12 text-rose-300 mb-4" />
