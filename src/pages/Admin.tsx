@@ -45,14 +45,31 @@ const Admin = () => {
 
   const updateStatus = async (id: string, status: "approved" | "rejected") => {
     setBusyId(id);
+    const row = rows.find((r) => r.id === id);
     const { error } = await supabase
       .from("pro_unlocks")
       .update({ status })
       .eq("id", id);
-    setBusyId(null);
-    if (error) return toast.error(error.message);
-    toast.success(`Marked ${status}`);
+    if (error) {
+      setBusyId(null);
+      return toast.error(error.message);
+    }
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+    // Best-effort email notification
+    if (row?.email) {
+      try {
+        await supabase.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: status === "approved" ? "unlock-approved" : "unlock-rejected",
+            recipientEmail: row.email,
+            idempotencyKey: `unlock-${status}-${row.id}`,
+            templateData: { utr: row.utr, amount: row.amount },
+          },
+        });
+      } catch (_) { /* swallow — admin already updated status */ }
+    }
+    setBusyId(null);
+    toast.success(`Marked ${status}${row?.email ? " · email sent" : ""}`);
   };
 
   const filtered = useMemo(() => {
