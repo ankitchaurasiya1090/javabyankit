@@ -7,6 +7,7 @@ import { databaseAdvancedSections } from "./databaseAdvanced";
 import { multithreadingContent } from "./multithreadingContent";
 import { microservicesContent } from "./microservicesContent";
 import { aiMlJavaSections } from "./aiMlJavaContent";
+import { coreCsSubjectsContent } from "./coreCsSubjectsContent";
 import dataStructures from "@/assets/data-structures.jpg";
 import springFramework from "@/assets/spring-framework.jpg";
 import systemDesign from "@/assets/system-design.jpg";
@@ -9731,3 +9732,5 @@ courseContent["ai-ml-java"] = {
     { title: "Semantic Router for AI Queries", difficulty: "Hard", description: "Implement a semantic routing system that directs queries to specialized AI models based on intent" }
   ]
 };
+
+courseContent["core-cs"] = coreCsSubjectsContent;
