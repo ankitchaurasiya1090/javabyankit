@@ -8,7 +8,7 @@ import { CoreJavaContentModal } from "./CoreJavaContentModal";
 import { DatabaseContentModal } from "./DatabaseContentModal";
 import { ThemedContentModal } from "./ThemedContentModal";
 import { DsaContentModal } from "./DsaContentModal";
-import { oopDesignTheme, gitTheme, systemDesignTheme, securityTheme, multithreadingTheme, microservicesTheme } from "./topicThemes";
+import { oopDesignTheme, gitTheme, systemDesignTheme, securityTheme, multithreadingTheme, microservicesTheme, coreCsTheme } from "./topicThemes";
 import { courseContent } from "@/data/courseContent";
 import { interviewQuestionsContent } from "@/data/interviewQuestions";
 import { springContent } from "@/data/springContent";
