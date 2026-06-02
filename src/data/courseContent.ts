@@ -7,6 +7,7 @@ import { databaseAdvancedSections } from "./databaseAdvanced";
 import { multithreadingContent } from "./multithreadingContent";
 import { microservicesContent } from "./microservicesContent";
 import { aiMlJavaSections } from "./aiMlJavaContent";
+import { coreCsSubjectsContent } from "./coreCsSubjectsContent";
 import dataStructures from "@/assets/data-structures.jpg";
 import springFramework from "@/assets/spring-framework.jpg";
 import systemDesign from "@/assets/system-design.jpg";
