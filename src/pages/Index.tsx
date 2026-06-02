@@ -4,6 +4,7 @@ import { Features } from "@/components/Features";
 import { Curriculum } from "@/components/Curriculum";
 import { LeetCodePatterns } from "@/components/LeetCodePatterns";
 import { SystemDesignConcepts } from "@/components/SystemDesignConcepts";
+import { Java21AiEra } from "@/components/Java21AiEra";
 import { PaywallGate } from "@/components/PaywallGate";
 import { Footer } from "@/components/Footer";
 import { usePaywall } from "@/hooks/usePaywall";
@@ -21,6 +22,7 @@ const Index = () => {
       <Hero />
       <Features />
       <Curriculum />
+      <Java21AiEra />
       <LeetCodePatterns />
       <SystemDesignConcepts />
       <PaywallBanner />

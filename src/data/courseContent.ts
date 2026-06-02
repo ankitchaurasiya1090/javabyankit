@@ -40,7 +40,7 @@ export const courseContent: Record<string, TopicContent> = {
     sections: [
       {
         title: "1. Introduction to Java",
-        image: javaFundamentals,
+        
         content: `**Topic: Introduction to Java**
 
 **Explanation:**
