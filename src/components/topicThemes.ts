@@ -260,3 +260,42 @@ export const microservicesTheme: ThemeConfig = {
     return null;
   },
 };
+
+// ========== CORE CS SUBJECTS (Fuchsia/Pink — GATE prep) ==========
+export const coreCsTheme: ThemeConfig = {
+  icon: BookOpen,
+  gradientFrom: "from-fuchsia-500",
+  gradientTo: "to-pink-600",
+  titleGradient: "from-fuchsia-400 via-pink-400 to-rose-400",
+  tabBg: "bg-gradient-to-r from-fuchsia-500/10 to-pink-500/10",
+  tabActive:
+    "data-[state=active]:bg-gradient-to-r data-[state=active]:from-fuchsia-500 data-[state=active]:to-pink-600 data-[state=active]:text-white",
+  accentColor: "bg-fuchsia-500/20",
+  accentText: "text-fuchsia-300",
+  borderColor: "border-fuchsia-500/30",
+  codeLabel: "Worked Example",
+  practiceHint: "Solve previous-year GATE questions on this topic",
+  diagramLabel: "Concept Diagram",
+  sectionStyles: [
+    { border: "border-l-fuchsia-500", gradient: "from-fuchsia-500/10 to-transparent", badge: "bg-fuchsia-500/20 text-fuchsia-300", icon: Cpu },
+    { border: "border-l-pink-500", gradient: "from-pink-500/10 to-transparent", badge: "bg-pink-500/20 text-pink-300", icon: Database },
+    { border: "border-l-rose-500", gradient: "from-rose-500/10 to-transparent", badge: "bg-rose-500/20 text-rose-300", icon: Network },
+    { border: "border-l-purple-500", gradient: "from-purple-500/10 to-transparent", badge: "bg-purple-500/20 text-purple-300", icon: FileCode },
+    { border: "border-l-violet-500", gradient: "from-violet-500/10 to-transparent", badge: "bg-violet-500/20 text-violet-300", icon: Cog },
+    { border: "border-l-indigo-500", gradient: "from-indigo-500/10 to-transparent", badge: "bg-indigo-500/20 text-indigo-300", icon: Target },
+  ],
+  getCategoryFn: (title: string) => {
+    const t = title.toLowerCase();
+    if (t.includes("operating")) return "🧠 OS";
+    if (t.includes("dbms") || t.includes("database")) return "🗄️ DBMS";
+    if (t.includes("network")) return "🌐 CN";
+    if (t.includes("theory of computation") || t.includes("automata")) return "🔬 TOC";
+    if (t.includes("organisation") || t.includes("architecture") || t.includes("coa")) return "💻 COA";
+    if (t.includes("compiler")) return "⚙️ Compiler";
+    if (t.includes("discrete")) return "➗ Discrete";
+    if (t.includes("engineering math") || t.includes("mathematics")) return "📐 Math";
+    if (t.includes("strategy") || t.includes("plan")) return "🎯 Strategy";
+    return "📖 GATE";
+  },
+  getDiagramFn: () => null,
+};
