@@ -59,6 +59,7 @@ const themedTopics: Record<string, typeof oopDesignTheme> = {
   security: securityTheme,
   multithreading: multithreadingTheme,
   microservices: microservicesTheme,
+  "core-cs": coreCsTheme,
 };
 
 export const Curriculum = () => {
