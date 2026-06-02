@@ -27,6 +27,7 @@ import {
   Zap,
   FileQuestion,
   Brain,
+  BookOpenCheck,
 } from "lucide-react";
 
 const allContent = {
