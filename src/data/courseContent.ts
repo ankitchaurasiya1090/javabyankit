@@ -9732,3 +9732,5 @@ courseContent["ai-ml-java"] = {
     { title: "Semantic Router for AI Queries", difficulty: "Hard", description: "Implement a semantic routing system that directs queries to specialized AI models based on intent" }
   ]
 };
+
+courseContent["core-cs"] = coreCsSubjectsContent;
