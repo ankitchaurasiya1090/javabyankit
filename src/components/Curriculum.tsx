@@ -39,6 +39,7 @@ const allContent = {
 const topics = [
   { id: "core-java", icon: Code2, title: "Core Java Fundamentals", description: "Master Java basics, OOP concepts, collections, exception handling, and core APIs.", difficulty: "Beginner" as const, color: "bg-blue-500" },
   { id: "dsa", icon: Puzzle, title: "Data Structures & Algorithms", description: "Essential DS&A for coding interviews - arrays, trees, graphs, dynamic programming, and more.", difficulty: "Intermediate" as const, color: "bg-purple-500" },
+  { id: "core-cs", icon: BookOpenCheck, title: "Core CS Subjects (GATE & PSU)", description: "Rapid GATE/PSU prep — OS, DBMS, CN, TOC, COA, Compiler, Discrete Math with formulas & worked examples.", difficulty: "Intermediate" as const, color: "bg-fuchsia-500" },
   { id: "interview-questions", icon: FileQuestion, title: "Interview Questions (Top 40)", description: "Master the 40 most frequently asked coding interview questions with detailed solutions.", difficulty: "Intermediate" as const, color: "bg-emerald-500" },
   { id: "oop-design", icon: Layers, title: "Object-Oriented Design", description: "SOLID principles, design patterns, clean code, and building maintainable systems.", difficulty: "Intermediate" as const, color: "bg-green-500" },
   { id: "multithreading", icon: Zap, title: "Multithreading & Concurrency", description: "Thread management, synchronization, concurrent collections, and parallel programming.", difficulty: "Advanced" as const, color: "bg-red-500" },
