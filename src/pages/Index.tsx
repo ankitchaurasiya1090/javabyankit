@@ -22,6 +22,7 @@ const Index = () => {
       <Hero />
       <Features />
       <Curriculum />
+      <Java21AiEra />
       <LeetCodePatterns />
       <SystemDesignConcepts />
       <PaywallBanner />
