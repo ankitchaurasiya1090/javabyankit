@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { TopicCard } from "./TopicCard";
 import { ContentModal } from "./ContentModal";
 import { InterviewContentModal } from "./InterviewContentModal";
@@ -170,6 +171,47 @@ export const Curriculum = () => {
             ))}
           </motion.div>
         </motion.div>
+        {/* Coal India / GATE / PSU practice CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="mb-10"
+        >
+          <Link
+            to="/practice/core-cs"
+            className="group relative block overflow-hidden rounded-2xl border border-fuchsia-400/30 hover:border-fuchsia-400/60 transition-colors"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(217,70,239,0.15), rgba(139,92,246,0.12) 50%, rgba(236,72,153,0.1))",
+            }}
+          >
+            <div className="absolute inset-0 opacity-30 pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(40% 60% at 10% 20%, rgba(217,70,239,.4), transparent 70%), radial-gradient(40% 60% at 90% 80%, rgba(139,92,246,.3), transparent 70%)",
+              }}
+            />
+            <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 sm:p-7">
+              <div>
+                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-fuchsia-500/30 border border-fuchsia-300/40 text-fuchsia-100 text-[10px] font-bold uppercase tracking-widest mb-2">
+                  New · Practice
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-white">
+                  500+ MCQs for Coal India · GATE · PSU
+                </h3>
+                <p className="text-white/70 text-sm mt-1 max-w-xl">
+                  Concept & numerical questions across OS, DBMS, CN, TOC, COA, Compilers, Digital Logic, Algorithms, Discrete Math, Aptitude — with hidden solutions you can reveal after attempting.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-fuchsia-700 text-sm font-bold group-hover:bg-fuchsia-100 transition-colors whitespace-nowrap">
+                Start practicing →
+              </span>
+            </div>
+          </Link>
+        </motion.div>
+
 
         <motion.div
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
