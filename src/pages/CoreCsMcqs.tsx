@@ -16,6 +16,7 @@ import {
   Brain,
   Trophy,
 } from "lucide-react";
+import { CoalIndiaPyq } from "@/components/CoalIndiaPyq";
 
 type Difficulty = "All" | Mcq["difficulty"];
 type TypeFilter = "All" | Mcq["type"];
@@ -153,6 +154,7 @@ const CoreCsMcqsPage = () => {
   const [query, setQuery] = useState("");
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [limit, setLimit] = useState(40);
+  const [view, setView] = useState<"bank" | "pyq">("bank");
 
   const filtered = useMemo(() => {
     let list = coreCsMcqs.filter((q) => {
@@ -189,7 +191,7 @@ const CoreCsMcqsPage = () => {
           </Link>
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/10 text-fuchsia-200 text-[11px] font-bold uppercase tracking-widest mb-3">
-              <Trophy className="w-3.5 h-3.5" /> Coal India · GATE · PSU Practice
+              <Trophy className="w-3.5 h-3.5" /> GATE · PSU Practice
             </div>
             <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight">
               500+ Core CS MCQs
@@ -198,11 +200,35 @@ const CoreCsMcqsPage = () => {
               </span>
             </h1>
             <p className="text-white/60 mt-3 max-w-2xl text-sm sm:text-base">
-              Mixed bank covering OS, DBMS, CN, TOC, COA, Compilers, Digital Logic, Algorithms, Discrete Math, and Aptitude/General-awareness asked in Coal India systems paper. Tap an option to check yourself, then reveal the worked solution.
+              Mixed bank covering OS, DBMS, CN, TOC, COA, Compilers, Digital Logic, Algorithms, Discrete Math, and Aptitude — the high-yield topics asked across GATE & PSU systems papers. Tap an option to check yourself, then reveal the worked solution.
+            </p>
+            <p className="text-amber-200/80 text-xs sm:text-sm mt-2">
+              Preparing specifically for Coal India MT (Systems)? Switch to the <span className="font-bold text-amber-200">Coal India PYQ</span> tab below for two full previous-year papers.
             </p>
           </motion.div>
 
+          {/* Tab switcher */}
+          <div className="mt-6 inline-flex rounded-2xl border border-white/10 bg-white/5 p-1">
+            <button
+              onClick={() => setView("bank")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                view === "bank" ? "bg-fuchsia-500/30 text-white" : "text-white/60 hover:text-white"
+              }`}
+            >
+              MCQ Bank
+            </button>
+            <button
+              onClick={() => setView("pyq")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                view === "pyq" ? "bg-amber-500/30 text-white" : "text-white/60 hover:text-white"
+              }`}
+            >
+              Coal India PYQ
+            </button>
+          </div>
+
           {/* Stats */}
+          {view === "bank" && (
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
             {[
               { label: "Total MCQs", value: mcqStats.total, icon: BookOpenCheck },
@@ -218,10 +244,12 @@ const CoreCsMcqsPage = () => {
               </div>
             ))}
           </div>
+          )}
         </div>
       </section>
 
       {/* Filters */}
+      {view === "bank" && (
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
           {/* Subject chips */}
@@ -294,30 +322,34 @@ const CoreCsMcqsPage = () => {
           </div>
         </div>
       </section>
+      )}
 
-      {/* List */}
+      {/* Content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-        {filtered.length === 0 ? (
+        {view === "pyq" ? (
+          <CoalIndiaPyq />
+        ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-12 text-center text-white/50">
             No questions match the current filters.
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {visible.map((q, i) => (
-              <McqCard key={q.id} q={q} idx={i} />
-            ))}
-          </div>
-        )}
-
-        {filtered.length > visible.length && (
-          <div className="text-center mt-8">
-            <button
-              onClick={() => setLimit((l) => l + 40)}
-              className="px-5 py-2.5 rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-100 text-sm font-bold"
-            >
-              Load 40 more · {filtered.length - visible.length} remaining
-            </button>
-          </div>
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {visible.map((q, i) => (
+                <McqCard key={q.id} q={q} idx={i} />
+              ))}
+            </div>
+            {filtered.length > visible.length && (
+              <div className="text-center mt-8">
+                <button
+                  onClick={() => setLimit((l) => l + 40)}
+                  className="px-5 py-2.5 rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-100 text-sm font-bold"
+                >
+                  Load 40 more · {filtered.length - visible.length} remaining
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>

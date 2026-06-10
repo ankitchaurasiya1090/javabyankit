@@ -171,7 +171,7 @@ export const Curriculum = () => {
             ))}
           </motion.div>
         </motion.div>
-        {/* Coal India / GATE / PSU practice CTA */}
+        {/* GATE / PSU practice CTA (Coal India PYQ available inside) */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -199,10 +199,10 @@ export const Curriculum = () => {
                   New · Practice
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-white">
-                  500+ MCQs for Coal India · GATE · PSU
+                  500+ MCQs for GATE & PSU
                 </h3>
                 <p className="text-white/70 text-sm mt-1 max-w-xl">
-                  Concept & numerical questions across OS, DBMS, CN, TOC, COA, Compilers, Digital Logic, Algorithms, Discrete Math, Aptitude — with hidden solutions you can reveal after attempting.
+                  Concept & numerical questions across OS, DBMS, CN, TOC, COA, Compilers, Digital Logic, Algorithms, Discrete Math, Aptitude — with hidden solutions you can reveal after attempting. Coal India MT previous-year papers available inside.
                 </p>
               </div>
               <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-fuchsia-700 text-sm font-bold group-hover:bg-fuchsia-100 transition-colors whitespace-nowrap">
