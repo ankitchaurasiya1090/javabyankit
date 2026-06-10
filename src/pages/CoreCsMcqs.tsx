@@ -16,6 +16,7 @@ import {
   Brain,
   Trophy,
 } from "lucide-react";
+import { CoalIndiaPyq } from "@/components/CoalIndiaPyq";
 
 type Difficulty = "All" | Mcq["difficulty"];
 type TypeFilter = "All" | Mcq["type"];
@@ -153,6 +154,7 @@ const CoreCsMcqsPage = () => {
   const [query, setQuery] = useState("");
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [limit, setLimit] = useState(40);
+  const [view, setView] = useState<"bank" | "pyq">("bank");
 
   const filtered = useMemo(() => {
     let list = coreCsMcqs.filter((q) => {
