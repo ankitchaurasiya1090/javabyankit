@@ -228,6 +228,7 @@ const CoreCsMcqsPage = () => {
           </div>
 
           {/* Stats */}
+          {view === "bank" && (
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
             {[
               { label: "Total MCQs", value: mcqStats.total, icon: BookOpenCheck },
@@ -243,6 +244,7 @@ const CoreCsMcqsPage = () => {
               </div>
             ))}
           </div>
+          )}
         </div>
       </section>
 
