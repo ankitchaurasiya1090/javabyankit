@@ -249,6 +249,7 @@ const CoreCsMcqsPage = () => {
       </section>
 
       {/* Filters */}
+      {view === "bank" && (
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4">
           {/* Subject chips */}
