@@ -322,30 +322,34 @@ const CoreCsMcqsPage = () => {
           </div>
         </div>
       </section>
+      )}
 
-      {/* List */}
+      {/* Content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-        {filtered.length === 0 ? (
+        {view === "pyq" ? (
+          <CoalIndiaPyq />
+        ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-12 text-center text-white/50">
             No questions match the current filters.
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {visible.map((q, i) => (
-              <McqCard key={q.id} q={q} idx={i} />
-            ))}
-          </div>
-        )}
-
-        {filtered.length > visible.length && (
-          <div className="text-center mt-8">
-            <button
-              onClick={() => setLimit((l) => l + 40)}
-              className="px-5 py-2.5 rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-100 text-sm font-bold"
-            >
-              Load 40 more · {filtered.length - visible.length} remaining
-            </button>
-          </div>
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {visible.map((q, i) => (
+                <McqCard key={q.id} q={q} idx={i} />
+              ))}
+            </div>
+            {filtered.length > visible.length && (
+              <div className="text-center mt-8">
+                <button
+                  onClick={() => setLimit((l) => l + 40)}
+                  className="px-5 py-2.5 rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-100 text-sm font-bold"
+                >
+                  Load 40 more · {filtered.length - visible.length} remaining
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>
