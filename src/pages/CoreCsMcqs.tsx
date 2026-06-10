@@ -191,7 +191,7 @@ const CoreCsMcqsPage = () => {
           </Link>
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/10 text-fuchsia-200 text-[11px] font-bold uppercase tracking-widest mb-3">
-              <Trophy className="w-3.5 h-3.5" /> Coal India · GATE · PSU Practice
+              <Trophy className="w-3.5 h-3.5" /> GATE · PSU Practice
             </div>
             <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight">
               500+ Core CS MCQs
@@ -200,9 +200,32 @@ const CoreCsMcqsPage = () => {
               </span>
             </h1>
             <p className="text-white/60 mt-3 max-w-2xl text-sm sm:text-base">
-              Mixed bank covering OS, DBMS, CN, TOC, COA, Compilers, Digital Logic, Algorithms, Discrete Math, and Aptitude/General-awareness asked in Coal India systems paper. Tap an option to check yourself, then reveal the worked solution.
+              Mixed bank covering OS, DBMS, CN, TOC, COA, Compilers, Digital Logic, Algorithms, Discrete Math, and Aptitude — the high-yield topics asked across GATE & PSU systems papers. Tap an option to check yourself, then reveal the worked solution.
+            </p>
+            <p className="text-amber-200/80 text-xs sm:text-sm mt-2">
+              Preparing specifically for Coal India MT (Systems)? Switch to the <span className="font-bold text-amber-200">Coal India PYQ</span> tab below for two full previous-year papers.
             </p>
           </motion.div>
+
+          {/* Tab switcher */}
+          <div className="mt-6 inline-flex rounded-2xl border border-white/10 bg-white/5 p-1">
+            <button
+              onClick={() => setView("bank")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                view === "bank" ? "bg-fuchsia-500/30 text-white" : "text-white/60 hover:text-white"
+              }`}
+            >
+              MCQ Bank
+            </button>
+            <button
+              onClick={() => setView("pyq")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                view === "pyq" ? "bg-amber-500/30 text-white" : "text-white/60 hover:text-white"
+              }`}
+            >
+              Coal India PYQ
+            </button>
+          </div>
 
           {/* Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
