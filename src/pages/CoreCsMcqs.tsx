@@ -337,6 +337,8 @@ const CoreCsMcqsPage = () => {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
         {view === "pyq" ? (
           <CoalIndiaPyq />
+        ) : view === "psu" ? (
+          <PsuPyq />
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-12 text-center text-white/50">
             No questions match the current filters.
