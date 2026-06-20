@@ -694,4 +694,9 @@ export const EXTRA_MCQS: Omit<Mcq, "id">[] = [
   M("Aptitude & General","Easy","Concept","Longest river in India:",["Yamuna","Ganga","Brahmaputra","Godavari"],1,"Ganga is the longest river entirely within India."),
   M("Aptitude & General","Easy","Concept","Author of 'Discovery of India':",["Tagore","Nehru","Gandhi","Patel"],1,"Jawaharlal Nehru."),
   M("Aptitude & General","Easy","Concept","First woman President of India:",["Indira Gandhi","Pratibha Patil","Sonia Gandhi","Droupadi Murmu"],1,"Pratibha Patil (2007-12)."),
+  M("Aptitude & General","Easy","Concept","First Indian to win Nobel Prize:",["Tagore","Raman","Mother Teresa","Gandhi"],0,"Rabindranath Tagore (Literature, 1913)."),
+  M("Aptitude & General","Easy","Concept","Indian Constitution adopted on:",["26 Jan 1950","26 Nov 1949","15 Aug 1947","2 Oct 1950"],1,"Adopted 26 Nov 1949; came into force 26 Jan 1950."),
+  M("Aptitude & General","Easy","Concept","Speed of sound in air ≈",["340 m/s","3·10^8 m/s","1500 m/s","100 m/s"],0,"≈343 m/s at 20°C."),
+  M("Aptitude & General","Easy","Numerical","Square of 13:",["169","196","144","225"],0,"13² = 169."),
+  M("Aptitude & General","Easy","Concept","Largest desert in the world:",["Sahara","Antarctic","Arabian","Gobi"],1,"Antarctic polar desert is the largest by area."),
 ];
