@@ -17,6 +17,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { CoalIndiaPyq } from "@/components/CoalIndiaPyq";
+import { PsuPyq } from "@/components/PsuPyq";
 
 type Difficulty = "All" | Mcq["difficulty"];
 type TypeFilter = "All" | Mcq["type"];
