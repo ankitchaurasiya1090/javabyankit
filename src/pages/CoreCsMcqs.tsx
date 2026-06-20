@@ -195,7 +195,7 @@ const CoreCsMcqsPage = () => {
               <Trophy className="w-3.5 h-3.5" /> GATE · PSU Practice
             </div>
             <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight">
-              500+ Core CS MCQs
+              1200+ Core CS MCQs
               <span className="block bg-gradient-to-r from-fuchsia-400 via-pink-400 to-violet-400 bg-clip-text text-transparent">
                 Concepts · Numericals · Solutions
               </span>
@@ -204,7 +204,7 @@ const CoreCsMcqsPage = () => {
               Mixed bank covering OS, DBMS, CN, TOC, COA, Compilers, Digital Logic, Algorithms, Discrete Math, and Aptitude — the high-yield topics asked across GATE & PSU systems papers. Tap an option to check yourself, then reveal the worked solution.
             </p>
             <p className="text-amber-200/80 text-xs sm:text-sm mt-2">
-              Preparing specifically for Coal India MT (Systems)? Switch to the <span className="font-bold text-amber-200">Coal India PYQ</span> tab below for two full previous-year papers.
+              Targeting a specific PSU? Use the <span className="font-bold text-amber-200">Coal India PYQ</span> tab for CIL MT (Systems), or the <span className="font-bold text-cyan-200">PSU PYQ</span> tab for BHEL ET (IT) and ISRO Scientist 'SC' (CS) papers.
             </p>
           </motion.div>
 
