@@ -626,7 +626,9 @@ const RAW: Omit<Mcq, "id">[] = [
   M("Aptitude & General","Easy","Concept","Antonym of 'Diligent':",["Lazy","Careful","Brave","Honest"],0,"Diligent = hardworking; opposite = lazy."),
 ];
 
-export const coreCsMcqs: Mcq[] = RAW.map((q, i) => ({
+import { EXTRA_MCQS } from "./coreCsMcqsExtra";
+
+export const coreCsMcqs: Mcq[] = [...RAW, ...EXTRA_MCQS].map((q, i) => ({
   ...q,
   id: `mcq-${i + 1}`,
 }));
