@@ -628,9 +628,7 @@ const RAW: Omit<Mcq, "id">[] = [
 
 import { EXTRA_MCQS } from "./coreCsMcqsExtra";
 
-const ALL_RAW: Omit<Mcq, "id">[] = [...RAW, ...EXTRA_MCQS];
-
-export const coreCsMcqs: Mcq[] = ALL_RAW.map((q, i) => ({
+export const coreCsMcqs: Mcq[] = [...RAW, ...EXTRA_MCQS].map((q, i) => ({
   ...q,
   id: `mcq-${i + 1}`,
 }));
