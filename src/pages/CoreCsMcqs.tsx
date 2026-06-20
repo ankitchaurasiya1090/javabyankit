@@ -155,7 +155,7 @@ const CoreCsMcqsPage = () => {
   const [query, setQuery] = useState("");
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [limit, setLimit] = useState(40);
-  const [view, setView] = useState<"bank" | "pyq">("bank");
+  const [view, setView] = useState<"bank" | "pyq" | "psu">("bank");
 
   const filtered = useMemo(() => {
     let list = coreCsMcqs.filter((q) => {
