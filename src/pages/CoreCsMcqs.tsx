@@ -226,6 +226,14 @@ const CoreCsMcqsPage = () => {
             >
               Coal India PYQ
             </button>
+            <button
+              onClick={() => setView("psu")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                view === "psu" ? "bg-cyan-500/30 text-white" : "text-white/60 hover:text-white"
+              }`}
+            >
+              PSU PYQ (BHEL · ISRO)
+            </button>
           </div>
 
           {/* Stats */}
